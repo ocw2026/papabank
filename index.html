@@ -3009,8 +3009,8 @@ function kidPageHTML(c){
   var bonus = S.bonus || {};
   var bonusLine = '';
   if(bonus.enabled && bonus.next){
-    bonusLine = '<div class="bonus-line">🎁 つぎの ボーナス <b>' + esc(bonus.next.month_label) + '</b>' +
-      '（' + esc(sched.pay_label || '') + 'の 支払日）' +
+    bonusLine = '<div class="bonus-line">🎁 つぎの ボーナス <b>' +
+      esc(bonus.next.pay_label || bonus.next.month_label) + '</b>' +
       (Number(c.bonus_amount) > 0 ? ' +' + yen(c.bonus_amount) : '') + '</div>';
   } else if(Number(c.bonus_amount) > 0){
     bonusLine = '<div class="bonus-line">🎁 ボーナス ' + yen(c.bonus_amount) + '（'+esc(bonus.label || 'なし')+'）</div>';
@@ -3226,8 +3226,7 @@ function bonusCardHTML(){
   }
   var sched = S.schedule || {};
   var nextLine = b.next
-    ? 'つぎのボーナス: <b>'+esc(b.next.month_label)+'</b>' +
-      (b.next.pay_label ? '（'+esc(b.next.pay_label)+'の支払い）' : '（その月の支払日に 入金）')
+    ? 'つぎのボーナス: <b>'+esc(b.next.pay_label || b.next.month_label)+'</b> に 自動で入金'
     : 'いまは ボーナス オフです（月を選ぶと、その月の支払日に 自動で入金されます）';
   var kidOpts = '<option value="0">全員</option>' + S.children.map(function(c){
     return '<option value="'+c.id+'">'+esc(c.emoji)+' '+esc(c.name) +
