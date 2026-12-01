@@ -1,0 +1,1782 @@
+<!doctype html>
+<!-- お試し版: このファイルは tools/build_preview.py が static/index.html から自動生成します。直接編集せず、index.html を直してから作り直してください。 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>パパバンク（お試し版）｜おてつだいとおこづかい</title>
+<meta name="theme-color" content="#FF7A45">
+<meta name="description" content="おてつだいをボタンで記録して、パパバンクに預けると月利10%でふえる、家族のおこづかい管理アプリ。">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="パパバンク">
+<style>
+:root{
+  --bg:#FFF6EE;
+  --ink:#2E2A3B;
+  --ink-2:#514A5E;
+  --muted:#8E8799;
+  --line:#F0E3D8;
+  --card:#FFFFFF;
+  --coral:#FF7A45;
+  --coral-soft:#FFE6D9;
+  --mint:#2FBFA3;
+  --mint-soft:#DFF7F1;
+  --gold:#F2B23E;
+  --violet:#8B7BF7;
+  --danger:#E5484D;
+  --shadow:0 12px 30px -14px rgba(124,82,52,.28);
+  --shadow-soft:0 6px 18px -10px rgba(124,82,52,.22);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 500px at 8% -8%, #FFE3CE 0%, rgba(255,227,206,0) 60%),
+    radial-gradient(700px 420px at 100% 0%, #E7F8F3 0%, rgba(231,248,243,0) 55%),
+    var(--bg);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));
+}
+body.sheet-open{overflow:hidden}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,p{margin:0}
+button{cursor:pointer}
+.app{max-width:520px;margin:0 auto;position:relative}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 8px;
+  background:linear-gradient(180deg,rgba(255,246,238,.96) 55%,rgba(255,246,238,.55) 100%);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(140deg,#FF9A62,#FF7A45 60%,#F2603A);
+  box-shadow:0 8px 18px -8px rgba(255,122,69,.85);
+}
+.brand-text h1{font-size:17px;font-weight:800;letter-spacing:.02em}
+.brand-text p{font-size:11px;color:var(--muted);margin-top:1px;letter-spacing:.04em}
+.status{
+  margin-left:auto;display:flex;align-items:center;gap:5px;
+  font-size:10.5px;font-weight:700;color:var(--muted);
+  background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 9px;
+}
+.status i{width:6px;height:6px;border-radius:99px;background:var(--muted);display:block}
+.status.on{color:#1E9C84;background:#EDFAF6;border-color:#CCF0E7}
+.status.on i{background:var(--mint);box-shadow:0 0 0 3px rgba(47,191,163,.16)}
+.status.wait i{background:var(--gold)}
+.status.off{color:#B0692F;background:#FFF1E4;border-color:#FFE0C6}
+.status.off i{background:var(--coral)}
+
+/* ---------- layout ---------- */
+.view{padding:4px 16px 0}
+.section{margin-top:20px}
+.section-head{display:flex;align-items:baseline;gap:8px;margin:0 4px 10px}
+.section-head h2{font-size:15px;font-weight:800;letter-spacing:.01em}
+.section-head .muted{font-size:11px;color:var(--muted);margin-left:auto}
+.link{border:0;background:none;color:var(--coral);font-size:12px;font-weight:700;padding:4px 2px;margin-left:auto}
+.muted{color:var(--muted)}
+
+/* ---------- kid switch ---------- */
+.kid-switch{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}
+.kid-switch::-webkit-scrollbar{display:none}
+.kid-chip{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  border-radius:99px;padding:7px 13px 7px 8px;font-size:12.5px;font-weight:700;
+  box-shadow:var(--shadow-soft);transition:transform .15s ease;
+}
+.kid-chip:active{transform:scale(.96)}
+.kid-chip .kc-emoji{
+  width:24px;height:24px;border-radius:99px;display:grid;place-items:center;font-size:14px;
+  background:var(--coral-soft);
+}
+.kid-chip.active{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 8px 18px -10px var(--c)}
+.kid-chip.active .kc-emoji{background:rgba(255,255,255,.25)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  border-radius:26px;padding:18px 18px 16px;
+  background:linear-gradient(145deg,var(--c) 0%,var(--c2) 100%);
+  box-shadow:0 22px 40px -24px var(--c),0 8px 20px -12px rgba(80,50,30,.35);
+}
+.hero::after{
+  content:"";position:absolute;right:-46px;top:-54px;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.42),rgba(255,255,255,0) 70%);
+}
+.hero-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.avatar{
+  width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:27px;
+  background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.34);
+  backdrop-filter:blur(4px);
+}
+.avatar.sm{width:42px;height:42px;border-radius:14px;font-size:21px;background:var(--coral-soft);border:0}
+.hero-id .hero-name{font-size:15px;font-weight:800;letter-spacing:.02em}
+.hero-sub{font-size:11px;opacity:.82;margin-top:2px;letter-spacing:.06em}
+.hero-chip{
+  margin-left:auto;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
+  background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:5px 9px;
+}
+.hero-chip i{width:6px;height:6px;border-radius:99px;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hero-amount{
+  position:relative;z-index:1;
+  font-size:clamp(38px,12vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.05;
+  margin:16px 0 12px;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 12px rgba(120,60,30,.16);
+}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.hero-meta span{
+  font-size:11px;font-weight:700;background:rgba(255,255,255,.2);border-radius:99px;padding:5px 10px;
+}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border-radius:var(--r);padding:16px;
+  box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.9);
+}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-head h2{font-size:14.5px;font-weight:800}
+.card-head p{font-size:11px;color:var(--muted);margin-top:2px}
+.badge{font-size:10.5px;font-weight:800;border-radius:99px;padding:4px 9px;letter-spacing:.02em}
+.badge.mint{color:#12876F;background:var(--mint-soft)}
+.badge.gray{color:var(--muted);background:#F5F1EC}
+
+/* ---------- bank ---------- */
+.bank{margin-top:14px}
+.bank-title{display:flex;align-items:center;gap:10px;flex:1}
+.bank-icon{
+  width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:19px;
+  background:var(--mint-soft);
+}
+.bank-body{display:flex;gap:10px;align-items:flex-end;justify-content:space-between;margin:2px 0 14px}
+.label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+.bank-amount{font-size:28px;font-weight:800;letter-spacing:-.01em;margin-top:3px;font-variant-numeric:tabular-nums}
+.bank-next{
+  text-align:right;background:linear-gradient(135deg,#F0FBF7,#E2F7F0);
+  border-radius:14px;padding:8px 12px;border:1px solid #D8F2EA;
+}
+.next-amount{font-size:17px;font-weight:800;color:#12907A;margin-top:2px;font-variant-numeric:tabular-nums}
+.bank-actions{display:flex;gap:8px}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:0;border-radius:14px;padding:12px 16px;font-size:13.5px;font-weight:800;letter-spacing:.01em;
+  background:#F4EEE8;color:var(--ink);transition:transform .12s ease,filter .12s ease;
+}
+.btn:active{transform:scale(.975)}
+.btn:disabled{opacity:.45}
+.btn.primary{background:linear-gradient(135deg,#FF8F55,#FF6F3C);color:#fff;box-shadow:0 10px 20px -12px rgba(255,111,60,.95)}
+.btn.mint{background:linear-gradient(135deg,#3FD0B2,#22AE92);color:#fff;box-shadow:0 10px 20px -12px rgba(34,174,146,.9)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.btn.soft{background:#FBF5EF;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:#FFF0F0;border:1px solid #FFD9DA;color:var(--danger)}
+.btn.block{display:block;width:100%}
+.btn.flex{flex:1}
+.divider{height:1px;background:var(--line);margin:16px 0}
+
+/* ---------- chores ---------- */
+.chore-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chore{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;
+  box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:2px;overflow:hidden;
+}
+.chore::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ch,var(--coral));opacity:.85;
+}
+.chore[data-code="A"]{--ch:#FF7A45}
+.chore[data-code="B"]{--ch:#F2B23E}
+.chore[data-code="C"]{--ch:#2FBFA3}
+.chore[data-code="D"]{--ch:#8B7BF7}
+.chore-emoji{font-size:19px}
+.chore-label{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:2px}
+.chore-amount{font-size:19px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.hint{
+  display:flex;gap:7px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;
+  background:#FFFBF4;border:1px dashed #F3DFC9;font-size:11.5px;color:#8A6A4D;line-height:1.6;
+}
+.hint span{font-size:13px;line-height:1.3}
+
+/* ---------- list ---------- */
+.card.list{padding:4px 16px}
+.hist{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.hist:last-child{border-bottom:0}
+.hist-icon{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:17px;
+  background:color-mix(in srgb,var(--k) 14%,#fff);flex:0 0 auto;
+}
+.hist-main{flex:1;min-width:0}
+.hist-label{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-child{font-size:10px;font-weight:700;color:var(--muted);background:#F6F2ED;border-radius:99px;padding:2px 7px;margin-left:6px}
+.hist-sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.hist-amt{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist-amt.plus{color:#15967D}
+.hist-amt.minus{color:#C0603A}
+.hist-amt.zero{color:var(--muted)}
+.hist.reverted{opacity:.55}
+.empty{padding:26px 8px;text-align:center;color:var(--muted);font-size:12.5px}
+.empty .big{font-size:26px;display:block;margin-bottom:6px;opacity:.7}
+
+/* ---------- papa ---------- */
+.papa-head{margin:6px 4px 14px}
+.papa-head h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.papa-head p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:11px 10px;box-shadow:var(--shadow-soft)}
+.stat-label{font-size:9.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.stat-val{font-size:15px;font-weight:800;margin-top:4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat-val.mint{color:#12907A}
+.card + .card{margin-top:12px}
+.kid-row{
+  display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px dashed var(--line);
+}
+.kid-row:last-child{border-bottom:0}
+.kid-info{flex:1;min-width:0}
+.kid-name{font-size:13.5px;font-weight:800}
+.kid-sub{font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kid-money{text-align:right;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.kid-money small{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-top:1px}
+.icon-btn{
+  width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:#FBF7F2;
+  display:grid;place-items:center;font-size:14px;flex:0 0 auto;
+}
+.tag-list{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.tag-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.tag-uid{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.04em;
+  background:#F7F3EE;border-radius:8px;padding:5px 8px;
+}
+.tag-row .who{font-weight:700;min-width:64px}
+.tag-row .spacer{flex:1}
+.mini{border:0;background:#F6F1EB;border-radius:9px;padding:6px 9px;font-size:11px;font-weight:800;color:var(--ink-2)}
+.mini.danger{background:#FFF0F0;color:var(--danger)}
+.mini.primary{background:var(--coral-soft);color:#C2542A}
+.unreg{margin-top:10px;padding:11px;border-radius:14px;background:#FFF7EC;border:1px dashed #F2D8B7}
+.unreg-title{font-size:11.5px;font-weight:800;color:#9A6524;margin-bottom:7px}
+.unreg-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}
+.unreg-row + .unreg-row{margin-top:6px}
+.unreg-row .uid{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#fff;border-radius:7px;padding:4px 7px;border:1px solid #F1E0C9}
+.bind-btns{display:flex;gap:4px;margin-left:auto}
+.bind-btns button{border:0;border-radius:8px;padding:5px 7px;font-size:11px;font-weight:800;background:#fff;color:#7A5A2E;border:1px solid #F1E0C9}
+
+/* virtual device */
+.vscan-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
+.vtag{
+  border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;font-size:11.5px;font-weight:800;
+  color:var(--ink-2);box-shadow:var(--shadow-soft);
+}
+.vtag.ghost{border-style:dashed;color:var(--muted);background:#FCFAF7}
+.pad{margin-top:12px;padding:12px;border-radius:16px;background:#FBF7F3;border:1px solid var(--line)}
+.pad-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;margin-bottom:7px}
+.pad-child{color:var(--ink)}
+.pad-left{color:var(--coral);font-variant-numeric:tabular-nums}
+.countdown{height:6px;border-radius:99px;background:#EDE3D9;overflow:hidden;margin-bottom:10px}
+.countdown i{display:block;height:100%;background:linear-gradient(90deg,#FFB37A,#FF6F3C);transition:width .2s linear}
+.pad-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pad-btn{
+  border:0;border-radius:13px;background:#fff;border:1px solid var(--line);padding:11px 8px;
+  display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--ink);
+  box-shadow:var(--shadow-soft);
+}
+.pad-btn .pb-code{
+  width:22px;height:22px;border-radius:7px;background:var(--coral-soft);color:#C2542A;
+  display:grid;place-items:center;font-size:11px;
+}
+.pad-btn .pb-amt{margin-left:auto;color:var(--muted);font-size:11px}
+.pad-btn:disabled{opacity:.4}
+.pad-hint{font-size:11px;color:var(--muted);line-height:1.6}
+.chore-edit{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.chore-edit:last-child{border-bottom:0}
+.chore-edit .ce-code{
+  width:22px;height:22px;border-radius:7px;background:#F7F1EA;display:grid;place-items:center;
+  font-size:11px;font-weight:800;color:var(--ink-2);flex:0 0 auto;
+}
+.chore-edit input{border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:13px;background:#FFFDFB;width:100%}
+.chore-edit .ce-emoji{width:44px;text-align:center;flex:0 0 auto}
+.chore-edit .ce-label{flex:1;min-width:0}
+.chore-edit .ce-amt{width:74px;flex:0 0 auto;text-align:right}
+.chore-edit .ce-save{border:0;background:var(--mint-soft);color:#12876F;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:800;flex:0 0 auto}
+.rules{font-size:11.5px;color:var(--ink-2);line-height:1.85}
+.rules b{color:var(--ink)}
+.rules li{margin-left:-12px}
+.data-row{display:flex;gap:8px;flex-wrap:wrap}
+.fineprint{font-size:10.5px;color:var(--muted);line-height:1.7;margin-top:10px}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;
+  width:100%;max-width:520px;display:flex;gap:6px;
+  padding:9px 16px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(255,250,245,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+}
+.tab{
+  flex:1;border:0;background:transparent;border-radius:15px;padding:8px 4px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10.5px;font-weight:800;color:var(--muted);
+}
+.tab .tab-ico{font-size:18px;line-height:1;filter:grayscale(.55);opacity:.75}
+.tab.active{background:linear-gradient(135deg,#FFEDE3,#FFE2D3);color:#C2542A}
+.tab.active .tab-ico{filter:none;opacity:1}
+
+/* ---------- sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(40,30,45,.42);backdrop-filter:blur(2px);animation:fade .18s ease}
+.sheet{
+  position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;
+  background:#FFFCF9;border-radius:26px 26px 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:0 -20px 50px -20px rgba(60,35,25,.4);animation:up .26s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes up{from{transform:translateY(22px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet-grip{width:38px;height:4px;border-radius:99px;background:#E7D9CC;margin:6px auto 12px}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sheet-head h2{font-size:17px;font-weight:800;flex:1;letter-spacing:-.01em}
+.sheet-close{
+  width:32px;height:32px;border-radius:99px;border:0;background:#F3ECE4;color:var(--ink-2);
+  font-size:14px;font-weight:800;display:grid;place-items:center;flex:0 0 auto;
+}
+.sheet-sub{font-size:12px;color:var(--muted);margin:2px 0 14px}
+.field{display:block;margin-bottom:12px}
+.field > span{display:block;font-size:11.5px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+.field input,.field select{
+  width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-size:16px;
+  background:#fff;color:var(--ink);outline:none;
+}
+.field input:focus,.field select:focus{border-color:#FFB48C;box-shadow:0 0 0 4px rgba(255,122,69,.12)}
+.field-row{display:flex;gap:10px}
+.field-row .field{flex:1}
+.field-row .field.small{flex:0 0 88px}
+.emoji-presets{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.emoji-presets button{border:1px solid var(--line);background:#fff;border-radius:10px;width:36px;height:32px;font-size:16px}
+.amount-box{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:10px 56px;margin:6px 0 12px;
+}
+.amount-box .yen{
+  position:absolute;left:18px;top:50%;transform:translateY(-50%);
+  font-size:22px;font-weight:800;color:var(--muted);
+}
+.amount-input{
+  border:0;outline:none;background:transparent;width:100%;font-size:34px;font-weight:800;text-align:center;
+  letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 0;
+}
+.amount-input::-webkit-outer-spin-button,.amount-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.amount-input{appearance:textfield;-moz-appearance:textfield}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.chip{
+  border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:800;
+  color:var(--ink-2);
+}
+.chip:active{background:#FFF1E8}
+.seg{display:flex;gap:6px;background:#F5EEE7;border-radius:13px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.seg button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(80,50,30,.3)}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet-list{padding-bottom:4px}
+.hist-actions{margin-top:2px}
+.sheet .empty{padding:34px 8px}
+
+/* ---------- toast / fx ---------- */
+.toast-root{position:fixed;left:0;right:0;top:calc(12px + env(safe-area-inset-top));z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 16px}
+.toast{
+  max-width:440px;width:fit-content;background:#2E2A3B;color:#fff;font-size:12.5px;font-weight:700;line-height:1.5;
+  padding:10px 15px;border-radius:14px;box-shadow:0 14px 30px -14px rgba(0,0,0,.5);
+  animation:toastIn .22s ease;text-align:center;
+}
+.toast.ok{background:#22866F}
+.toast.err{background:#C13F44}
+.toast.scan{background:linear-gradient(135deg,#FF7A45,#F2542D);font-size:13.5px}
+.toast.out{animation:toastOut .25s ease forwards}
+@keyframes toastIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastOut{to{transform:translateY(-6px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+.confetti{position:fixed;top:46%;width:8px;height:8px;border-radius:2px;animation:burst .9s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes burst{
+  from{transform:translate(0,0) rotate(0);opacity:1}
+  to{transform:translate(var(--dx),-170px) rotate(var(--rot));opacity:0}
+}
+
+/* ---------- misc ---------- */
+.loading{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px}
+.loading .dot{display:inline-block;animation:blink 1.1s infinite}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar" id="topbar"></header>
+  <main class="view" id="view"><div class="loading">よみこみ中<span class="dot">…</span></div></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root"></div>
+<div id="fx"></div>
+<noscript><div style="padding:24px">このアプリはJavaScriptが必要です。</div></noscript>
+<script>
+window.APP_MODE = "offline";
+(function(){
+'use strict';
+
+var MODE = window.APP_MODE || 'server';
+var RATE = 10;
+var SCAN_WINDOW = 10;
+var LS_KEY = 'papaBank.v1';
+var KINDS = {
+  chore:    {icon:'🙌', color:'#FF7A45', name:'お手伝い'},
+  salary:   {icon:'💰', color:'#E9A23B', name:'基本給'},
+  interest: {icon:'🏦', color:'#2FBFA3', name:'利息'},
+  deposit:  {icon:'📥', color:'#4C8DFF', name:'預け入れ'},
+  withdraw: {icon:'📤', color:'#9B7BFF', name:'引き出し'},
+  cashout:  {icon:'👛', color:'#FF7A9C', name:'現金で出金'},
+  adjust:   {icon:'⚙️', color:'#8A8497', name:'調整'},
+  revert:   {icon:'↩️', color:'#8A8497', name:'取り消し'}
+};
+
+/* ------------------------------------------------------------------ */
+/* utils                                                               */
+/* ------------------------------------------------------------------ */
+function $(sel, root){ return (root||document).querySelector(sel); }
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function yen(n){ return '¥' + Number(n||0).toLocaleString('ja-JP'); }
+function pct(n){ return Math.round(n) + '%'; }
+function mixWhite(hex, ratio){
+  var h = String(hex||'#FF8A5B').replace('#','');
+  if(h.length!==6) return '#FFB08C';
+  var r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  function m(v){ return Math.round(v + (255-v)*ratio); }
+  function x(v){ return ('0'+m(v).toString(16)).slice(-2); }
+  return '#'+x(r)+x(g)+x(b);
+}
+function monthLabel(m){
+  if(!m) return '';
+  var p = String(m).split('-');
+  return p[0] + '年' + Number(p[1]) + '月';
+}
+function pad2(n){ return (n<10?'0':'')+n; }
+function dateKey(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function monthKey(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1); }
+function isoLocal(d){
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+
+    pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+}
+function fmtWhen(iso){
+  if(!iso) return '';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return String(iso);
+  var now = new Date();
+  function same(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+  var y = new Date(now.getTime() - 86400000);
+  var hm = pad2(d.getHours())+':'+pad2(d.getMinutes());
+  if(same(d,now)) return 'きょう '+hm;
+  if(same(d,y)) return 'きのう '+hm;
+  return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
+}
+function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function randomUid(){
+  var s='';
+  for(var i=0;i<8;i++) s += '0123456789ABCDEF'[Math.floor(Math.random()*16)];
+  return '04'+s.slice(2);
+}
+
+/* ------------------------------------------------------------------ */
+/* ローカル保存版（preview_standalone.html 用）                        */
+/* ------------------------------------------------------------------ */
+function shiftDate(offset){
+  var d = new Date();
+  if(!offset) return d;
+  var day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth()+offset);
+  var dim = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(day, dim));
+  return d;
+}
+
+function LocalStore(){
+  this.listeners = [];
+  this.status = 'local';
+  this.db = this.load();
+}
+LocalStore.prototype.load = function(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw) {
+      var db = JSON.parse(raw);
+      if(db && db.v === 1 && db.children && db.children.length) return db;
+    }
+  }catch(e){}
+  var fresh = this.seed();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(fresh)); }catch(e){}
+  return fresh;
+};
+LocalStore.prototype.persist = function(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(this.db)); }catch(e){}
+};
+LocalStore.prototype.subscribe = function(fn){ this.listeners.push(fn); };
+LocalStore.prototype.emit = function(){
+  var st = this.buildState();
+  var self = this;
+  this.listeners.forEach(function(fn){ try{ fn(st); }catch(e){ console.error(e); } });
+};
+LocalStore.prototype.now = function(){ return shiftDate(this.db.monthOffset); };
+LocalStore.prototype.monthKey = function(){ return monthKey(this.now()); };
+LocalStore.prototype.save = function(){ this.persist(); };
+
+LocalStore.prototype.seed = function(){
+  var db = {
+    v:1, monthOffset:0, seq:1, version:1,
+    children: [], chores: [], ledger: [], scans: [],
+    meta: {last_uid:'', last_child_id:null, last_scan_ts:0}
+  };
+  var now = new Date();
+  var prev = new Date(now.getFullYear(), now.getMonth()-1, 15, 17, 0, 0);
+  var prevMonth = monthKey(prev);
+  var day = function(n){ return new Date(now.getTime() - n*86400000); };
+
+  db.children = [
+    {id:1, name:'子ども1', emoji:'🐣', color:'#FF8A5B', nfc_uid:'04A1B2C3', base_salary:500, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:1},
+    {id:2, name:'子ども2', emoji:'🐼', color:'#2FBFA3', nfc_uid:'04D4E5F6', base_salary:500, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:2},
+    {id:3, name:'子ども3', emoji:'🦊', color:'#7C8CF8', nfc_uid:'04AABBCC', base_salary:500, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:3}
+  ];
+  db.chores = [
+    {code:'A', label:'お風呂そうじ', amount:100, emoji:'🛁', sort:0},
+    {code:'B', label:'お皿あらい', amount:50, emoji:'🍽️', sort:1},
+    {code:'C', label:'ふとんたたみ', amount:30, emoji:'🛏️', sort:2},
+    {code:'D', label:'くつそろえ', amount:10, emoji:'👟', sort:3}
+  ];
+
+  var p15 = new Date(prev.getFullYear(), prev.getMonth(), 15, 16, 30, 0);
+  var p20 = new Date(prev.getFullYear(), prev.getMonth(), 20, 18, 10, 0);
+  var self = this;
+  var add = function(cid, kind, label, opts){
+    self._addLedger(db, cid, kind, label, opts);
+  };
+
+  add(1,'adjust','くりこし（デモ）',{wallet:1000, at:isoLocal(p15)});
+  add(1,'chore','お風呂そうじ',{wallet:100, code:'A', at:isoLocal(p20)});
+  add(1,'chore','お皿あらい',{wallet:50, code:'B', at:isoLocal(new Date(p20.getTime()+3600000))});
+  add(1,'deposit','パパバンクへあずける',{wallet:-800, savings:800, at:isoLocal(day(1))});
+
+  add(2,'adjust','くりこし（デモ）',{wallet:600, at:isoLocal(p15)});
+  add(2,'chore','ふとんたたみ',{wallet:30, code:'C', at:isoLocal(p20)});
+  add(2,'chore','くつそろえ',{wallet:10, code:'D', at:isoLocal(day(2))});
+  add(2,'deposit','パパバンクへあずける',{wallet:-400, savings:400, at:isoLocal(day(1))});
+
+  add(3,'adjust','くりこし（デモ）',{wallet:1200, at:isoLocal(p15)});
+  add(3,'chore','お風呂そうじ',{wallet:100, code:'A', at:isoLocal(day(3))});
+  add(3,'deposit','パパバンクへあずける',{wallet:-1000, savings:1000, at:isoLocal(day(1))});
+
+  return db;
+};
+
+LocalStore.prototype._addLedger = function(db, childId, kind, label, opts){
+  opts = opts || {};
+  var c = null;
+  for(var i=0;i<db.children.length;i++){ if(db.children[i].id===childId) c = db.children[i]; }
+  if(!c) throw new Error('子どもが見つかりません');
+  var wd = opts.wallet||0, sd = opts.savings||0, cd = opts.cash||0;
+  var nw = c.wallet + wd, ns = c.savings + sd;
+  if(nw < 0) throw new Error('手元のお小遣いが足りません（今 '+yen(c.wallet)+'）');
+  if(ns < 0) throw new Error('パパバンクの残高が足りません（今 '+yen(c.savings)+'）');
+  c.wallet = nw; c.savings = ns;
+  var row = {
+    id: db.seq++, child_id: childId, kind: kind, label: label, code: opts.code||null,
+    wallet_delta: wd, savings_delta: sd, cash_delta: cd,
+    wallet_after: nw, savings_after: ns, month: opts.month||null, note: opts.note||null,
+    reverted: false, ref_id: opts.refId||null,
+    created_at: opts.at || isoLocal(this.now())
+  };
+  db.ledger.push(row);
+  return row;
+};
+
+LocalStore.prototype.addLedger = function(childId, kind, label, opts){
+  var row = this._addLedger(this.db, childId, kind, label, opts);
+  this.db.version++;
+  this.persist();
+  return row;
+};
+
+LocalStore.prototype.monthly = function(){
+  var db = this.db;
+  var month = this.monthKey();
+  var changed = false;
+  for(var i=0;i<db.children.length;i++){
+    var c = db.children[i];
+    if(c.interest_month !== month){
+      var interest = Math.floor(c.savings * RATE / 100);
+      if(interest > 0) this._addLedger(db, c.id, 'interest', 'パパバンクの利息（月利'+RATE+'%）', {savings:interest, month:month});
+      c.interest_month = month;
+      changed = true;
+    }
+    if(c.salary_month !== month){
+      if(c.base_salary > 0) this._addLedger(db, c.id, 'salary', '今月の基本給', {wallet:c.base_salary, month:month});
+      c.salary_month = month;
+      changed = true;
+    }
+  }
+  if(changed){ db.version++; this.persist(); }
+};
+
+LocalStore.prototype.child = function(id){
+  for(var i=0;i<this.db.children.length;i++){ if(this.db.children[i].id === Number(id)) return this.db.children[i]; }
+  return null;
+};
+
+LocalStore.prototype.rowView = function(r){
+  var c = this.child(r.child_id);
+  return {
+    id:r.id, child_id:r.child_id, child_name:c?c.name:'', kind:r.kind, label:r.label, code:r.code,
+    wallet_delta:r.wallet_delta, savings_delta:r.savings_delta, cash_delta:r.cash_delta,
+    amount: Math.abs(r.wallet_delta || r.savings_delta || r.cash_delta || 0),
+    wallet_after:r.wallet_after, savings_after:r.savings_after, note:r.note,
+    reverted: !!r.reverted, created_at:r.created_at, month:r.month
+  };
+};
+
+LocalStore.prototype.buildState = function(message){
+  this.monthly();
+  var db = this.db, self = this;
+  var now = this.now(), today = dateKey(now), month = this.monthKey();
+  var nowSec = Date.now()/1000;
+
+  var children = db.children.map(function(c){
+    var recent = db.ledger.filter(function(l){ return l.child_id===c.id; })
+      .sort(function(a,b){ return b.id-a.id; }).slice(0,6)
+      .map(function(l){ return self.rowView(l); });
+    var choresToday = db.ledger.filter(function(l){
+      return l.child_id===c.id && l.kind==='chore' && String(l.created_at).slice(0,10)===today;
+    }).length;
+    var earned = db.ledger.filter(function(l){
+      return l.child_id===c.id && (l.kind==='chore'||l.kind==='salary') && String(l.created_at).slice(0,7)===month;
+    }).reduce(function(s,l){ return s + l.wallet_delta; }, 0);
+    return {
+      id:c.id, name:c.name, emoji:c.emoji, color:c.color, nfc_uid:c.nfc_uid||'',
+      base_salary:c.base_salary, wallet:c.wallet, savings:c.savings, total:c.wallet+c.savings,
+      next_interest: Math.floor(c.savings * RATE / 100),
+      salary_paid: c.salary_month===month, interest_paid: c.interest_month===month,
+      chores_today: choresToday, earned_this_month: earned, recent: recent
+    };
+  });
+
+  var scan = {uid:'', child_id:null, at:null, ts:0, age:null, window:SCAN_WINDOW, active:false};
+  if(db.meta.last_scan_ts){
+    var age = Math.max(0, nowSec - db.meta.last_scan_ts);
+    scan = {
+      uid: db.meta.last_uid||'', child_id: db.meta.last_child_id||null,
+      at: new Date(db.meta.last_scan_ts*1000).toISOString(),
+      ts: db.meta.last_scan_ts, age: Math.round(age*10)/10, window:SCAN_WINDOW,
+      active: age <= SCAN_WINDOW && !!db.meta.last_child_id
+    };
+  }
+  var unregistered = [];
+  var seen = {};
+  db.scans.filter(function(s){ return !s.child_id && (nowSec - s.ts) < 3600; })
+    .sort(function(a,b){ return b.ts-a.ts; })
+    .forEach(function(s){
+      if(seen[s.uid]) return;
+      seen[s.uid] = true;
+      if(unregistered.length < 6) unregistered.push({uid:s.uid, at:new Date(s.ts*1000).toISOString(), age:Math.round(nowSec-s.ts)});
+    });
+
+  var activity = db.ledger.slice().sort(function(a,b){ return b.id-a.id; }).slice(0,15).map(function(l){ return self.rowView(l); });
+
+  var totals = {
+    wallet: children.reduce(function(s,c){ return s+c.wallet; },0),
+    savings: children.reduce(function(s,c){ return s+c.savings; },0),
+    salary: children.reduce(function(s,c){ return s+c.base_salary; },0),
+    interest_projected: children.reduce(function(s,c){ return s+c.next_interest; },0)
+  };
+
+  var st = {
+    ok:true, app:{name:'パパバンク', version:'1.0.0'},
+    now: isoLocal(now), date: today, month: month,
+    interest:{rate_pct:RATE, rounding:'floor', rounding_label:'1円未満は切り捨て', schedule:'毎月1日'},
+    chores: db.chores.slice().sort(function(a,b){ return a.sort-b.sort; }),
+    children: children, scan: scan, unregistered: unregistered, activity: activity,
+    totals: totals, version: db.version,
+    demo: {month_offset: db.monthOffset}
+  };
+  if(message) st.message = message;
+  return st;
+};
+
+LocalStore.prototype.history = function(childId, limit){
+  var self = this;
+  limit = limit || 100;
+  return this.db.ledger.filter(function(l){ return childId ? l.child_id===Number(childId) : true; })
+    .sort(function(a,b){ return b.id-a.id; }).slice(0, limit)
+    .map(function(l){ return self.rowView(l); });
+};
+
+LocalStore.prototype.opScan = function(uid){
+  uid = String(uid||'').toUpperCase().replace(/[:\-\s]/g,'');
+  var db = this.db;
+  var child = null;
+  for(var i=0;i<db.children.length;i++){ if(db.children[i].nfc_uid === uid) child = db.children[i]; }
+  var ts = Date.now()/1000;
+  db.scans.push({uid:uid, child_id:child?child.id:null, ts:ts, created_at:isoLocal(this.now())});
+  if(child){
+    db.meta.last_uid = uid;
+    db.meta.last_child_id = child.id;
+    db.meta.last_scan_ts = ts;
+  }
+  db.version++;
+  this.persist();
+  if(child) return {message: child.name+' さん、'+SCAN_WINDOW+'秒以内にボタンを押してね', registered:true};
+  return {message:'未登録のタグです（'+uid+'）。パパの画面で登録できます', registered:false};
+};
+
+LocalStore.prototype.opButton = function(code){
+  var db = this.db;
+  var age = db.meta.last_scan_ts ? (Date.now()/1000 - db.meta.last_scan_ts) : 999;
+  if(!db.meta.last_child_id || age > SCAN_WINDOW) throw new Error('先にキーホルダーをかざしてください（'+SCAN_WINDOW+'秒以内）');
+  var c = this.child(db.meta.last_child_id);
+  var chore = null;
+  for(var i=0;i<db.chores.length;i++){ if(db.chores[i].code===String(code).toUpperCase()) chore = db.chores[i]; }
+  if(!chore) throw new Error('お手伝い '+code+' が見つかりません');
+  if(chore.amount <= 0) throw new Error(chore.label+' の金額が0円に設定されています');
+  this._addLedger(db, c.id, 'chore', chore.label, {wallet:chore.amount, code:chore.code});
+  db.meta.last_scan_ts = 0;   // 1スキャン1回
+  db.version++;
+  this.persist();
+  return {message: chore.label+' を記録しました（+'+yen(chore.amount)+'）', amount:chore.amount, label:chore.label, child_name:c.name};
+};
+
+LocalStore.prototype.request = function(method, path, body){
+  var self = this;
+  body = body || {};
+  var parts = String(path).split('?');
+  var p = parts[0];
+  var params = new URLSearchParams(parts[1]||'');
+  var db = this.db;
+
+  if(method === 'GET'){
+    if(p === '/api/state') return Promise.resolve(this.buildState());
+    if(p === '/api/history'){
+      return Promise.resolve({ok:true, items:this.history(params.get('child_id'), Number(params.get('limit')||100))});
+    }
+    return Promise.reject(new Error('未対応のAPI: '+p));
+  }
+
+  try{
+    var msg = null;
+    var extra = {};
+    var m;
+    if(p === '/api/scan'){ var r = this.opScan(body.uid); msg = r.message; extra = r; }
+    else if(p === '/api/button'){ var r2 = this.opButton(body.code); msg = r2.message; extra = r2; }
+    else if(p === '/api/chore'){
+      var chore = null;
+      for(var i=0;i<db.chores.length;i++){ if(db.chores[i].code===String(body.code).toUpperCase()) chore = db.chores[i]; }
+      if(!chore) throw new Error('お手伝いが見つかりません');
+      this._addLedger(db, Number(body.child_id), 'chore', chore.label, {wallet:chore.amount, code:chore.code});
+      db.version++; this.persist();
+      msg = chore.label+' を記録しました（+'+yen(chore.amount)+'）';
+    }
+    else if(p === '/api/deposit'){
+      var amount = this._amount(body.amount, '預ける金額');
+      var c = this.child(body.child_id);
+      if(c.wallet < amount) throw new Error('手元のお小遣いが足りません（今 '+yen(c.wallet)+'）');
+      this._addLedger(db, c.id, 'deposit', 'パパバンクへあずける', {wallet:-amount, savings:amount});
+      db.version++; this.persist();
+      msg = yen(amount)+'をパパバンクにあずけました';
+    }
+    else if(p === '/api/withdraw'){
+      var amount2 = this._amount(body.amount, 'おろす金額');
+      var c2 = this.child(body.child_id);
+      if(c2.savings < amount2) throw new Error('パパバンクの残高が足りません（今 '+yen(c2.savings)+'）');
+      this._addLedger(db, c2.id, 'withdraw', 'パパバンクからおろす', {wallet:amount2, savings:-amount2});
+      db.version++; this.persist();
+      msg = yen(amount2)+'をパパバンクからおろしました';
+    }
+    else if(p === '/api/cashout'){
+      var amount3 = this._amount(body.amount, '現金で出す金額');
+      var c3 = this.child(body.child_id);
+      if(c3.wallet < amount3) throw new Error('手元のお小遣いが足りません（今 '+yen(c3.wallet)+'）');
+      this._addLedger(db, c3.id, 'cashout', '現金でうけとった', {wallet:-amount3, cash:amount3, note:body.note||null});
+      db.version++; this.persist();
+      msg = yen(amount3)+'を現金で出しました';
+    }
+    else if(p === '/api/adjust'){
+      var amount4 = Number(body.amount);
+      if(!amount4) throw new Error('金額を入れてください');
+      var c4 = this.child(body.child_id);
+      this._addLedger(db, c4.id, 'adjust', '残高の調整', {wallet:amount4, note:body.note||null});
+      db.version++; this.persist();
+      msg = '手元の残高を'+(amount4>0?yen(amount4)+'プラス':yen(-amount4)+'マイナス')+'しました';
+    }
+    else if(p === '/api/salary/pay'){
+      var c5 = this.child(body.child_id);
+      var mk = this.monthKey();
+      if(c5.salary_month === mk) throw new Error(c5.name+' の今月分の基本給はすでに支給済みです（二重支給はしません）');
+      if(c5.base_salary <= 0) throw new Error('基本給が0円に設定されています');
+      this._addLedger(db, c5.id, 'salary', '今月の基本給', {wallet:c5.base_salary, month:mk});
+      c5.salary_month = mk;
+      db.version++; this.persist();
+      msg = c5.name+' に今月の基本給 '+yen(c5.base_salary)+' を支給しました';
+    }
+    else if(p === '/api/interest/run'){
+      var c6 = this.child(body.child_id);
+      var mk2 = this.monthKey();
+      if(c6.interest_month === mk2) throw new Error(c6.name+' の今月分の利息はすでに付与済みです');
+      var interest = Math.floor(c6.savings * RATE / 100);
+      if(interest <= 0){
+        c6.interest_month = mk2; db.version++; this.persist();
+        msg = c6.name+' のパパバンク残高が0円のため、利息はつきませんでした（今月分は処理済みにしました）';
+      } else {
+        this._addLedger(db, c6.id, 'interest', 'パパバンクの利息（月利'+RATE+'%）', {savings:interest, month:mk2});
+        c6.interest_month = mk2;
+        db.version++; this.persist();
+        msg = c6.name+' にパパバンクの利息 '+yen(interest)+' を付与しました';
+      }
+    }
+    else if(p === '/api/bind'){
+      var uid = String(body.uid||'').toUpperCase().replace(/[:\-\s]/g,'');
+      var target = this.child(body.child_id);
+      var other = null;
+      for(var j=0;j<db.children.length;j++){ if(db.children[j].nfc_uid===uid && db.children[j].id!==target.id) other = db.children[j]; }
+      if(other) throw new Error('このタグは '+other.name+' に登録済みです');
+      if(!uid) throw new Error('NFCタグのUIDが空です');
+      target.nfc_uid = uid;
+      db.scans.forEach(function(s){ if(s.uid===uid) s.child_id = target.id; });
+      db.version++; this.persist();
+      msg = target.name+' にタグ '+uid+' を登録しました';
+    }
+    else if((m = p.match(/^\/api\/children\/(\d+)$/))){
+      var c7 = this.child(m[1]);
+      if(body.name !== undefined){
+        var nm = String(body.name).trim();
+        if(!nm || nm.length>20) throw new Error('名前は1〜20文字で入力してください');
+        c7.name = nm;
+      }
+      if(body.emoji !== undefined) c7.emoji = String(body.emoji).trim() || '🙂';
+      if(body.base_salary !== undefined){
+        var bs = Number(body.base_salary);
+        if(isNaN(bs) || bs<0 || bs>1000000) throw new Error('基本給は0〜1,000,000円で入力してください');
+        c7.base_salary = Math.floor(bs);
+      }
+      if(body.nfc_uid !== undefined){
+        var nu = String(body.nfc_uid||'').toUpperCase().replace(/[:\-\s]/g,'');
+        if(nu){
+          for(var k=0;k<db.children.length;k++){
+            if(db.children[k].nfc_uid===nu && db.children[k].id!==c7.id) throw new Error('このタグは '+db.children[k].name+' に登録済みです');
+          }
+        }
+        c7.nfc_uid = nu;
+      }
+      db.version++; this.persist();
+      msg = c7.name+' の設定を保存しました';
+    }
+    else if((m = p.match(/^\/api\/chores\/([A-Za-z])$/))){
+      var code = m[1].toUpperCase();
+      var ch = null;
+      for(var n=0;n<db.chores.length;n++){ if(db.chores[n].code===code) ch = db.chores[n]; }
+      if(!ch) throw new Error('お手伝いが見つかりません');
+      if(body.label !== undefined && String(body.label).trim()) ch.label = String(body.label).trim().slice(0,20);
+      if(body.amount !== undefined){
+        var am = Number(body.amount);
+        if(isNaN(am) || am<0 || am>1000000) throw new Error('金額は0〜1,000,000円で入力してください');
+        ch.amount = Math.floor(am);
+      }
+      if(body.emoji !== undefined && String(body.emoji).trim()) ch.emoji = String(body.emoji).trim().slice(0,4);
+      db.version++; this.persist();
+      msg = code+' を「'+ch.label+' '+yen(ch.amount)+'」に変更しました';
+    }
+    else if((m = p.match(/^\/api\/ledger\/(\d+)\/revert$/))){
+      var row = null;
+      for(var q=0;q<db.ledger.length;q++){ if(db.ledger[q].id === Number(m[1])) row = db.ledger[q]; }
+      if(!row) throw new Error('記録が見つかりません');
+      if(row.reverted) throw new Error('この記録はすでに取り消し済みです');
+      if(row.kind === 'revert') throw new Error('取り消しの記録は取り消せません');
+      var child = this.child(row.child_id);
+      this._addLedger(db, row.child_id, 'revert', '取り消し: '+row.label,
+        {wallet:-row.wallet_delta, savings:-row.savings_delta, cash:-row.cash_delta, code:row.code,
+         note:'記録 #'+row.id+' を取り消し', refId:row.id});
+      row.reverted = true;
+      db.version++; this.persist();
+      msg = child.name+' の「'+row.label+'」を取り消しました';
+    }
+    else if(p === '/api/monthly/run'){
+      this.monthly();
+      msg = '月次処理を実行しました';
+    }
+    else if(p === '/api/reset'){
+      if(body.confirm !== 'RESET') throw new Error('初期化するには確認文字 RESET が必要です');
+      this.db = this.seed();
+      this.persist();
+      msg = 'すべてのデータを初期化しました';
+    }
+    else if(p === '/api/test/advance'){
+      db.monthOffset = (db.monthOffset||0) + 1;
+      db.version++;
+      this.monthly();
+      this.persist();
+      msg = '1ヶ月すすめて、'+monthLabel(this.monthKey())+'の支給と利息を反映しました';
+    }
+    else {
+      throw new Error('未対応のAPI: '+p);
+    }
+    var st = this.buildState(msg);
+    for(var key in extra){ if(key!=='message') st[key] = extra[key]; }
+    return Promise.resolve(st);
+  }catch(e){
+    return Promise.reject(e);
+  }
+};
+
+LocalStore.prototype._amount = function(v, label){
+  var n = Number(v);
+  if(isNaN(n) || n !== Math.floor(n) || n <= 0) throw new Error(label+'は1円以上の整数で入力してください');
+  if(n > 1000000) throw new Error(label+'が大きすぎます');
+  return n;
+};
+
+LocalStore.prototype.backup = function(){
+  return {app:'パパバンク', version:'1.0.0', exported_at:isoLocal(new Date()), data:this.db};
+};
+
+LocalStore.prototype.advanceMonth = function(){ return this.request('POST','/api/test/advance',{}); };
+
+/* ------------------------------------------------------------------ */
+/* サーバー版                                                          */
+/* ------------------------------------------------------------------ */
+function ServerStore(){
+  this.listeners = [];
+  this.status = 'connecting';
+  this.es = null;
+  this.timer = null;
+  this.onStatus = null;
+}
+ServerStore.prototype.subscribe = function(fn){ this.listeners.push(fn); };
+ServerStore.prototype.emit = function(st){
+  this.listeners.forEach(function(fn){ try{ fn(st); }catch(e){ console.error(e); } });
+};
+ServerStore.prototype.setStatus = function(s){
+  if(this.status === s) return;
+  this.status = s;
+  if(this.onStatus) this.onStatus(s);
+};
+ServerStore.prototype.init = function(){
+  var self = this;
+  return this.request('GET','/api/state').then(function(st){
+    self.emit(st);
+    self.connect();
+  });
+};
+ServerStore.prototype.connect = function(){
+  var self = this;
+  if(!('EventSource' in window)){ this.startPoll(); this.setStatus('polling'); return; }
+  try{
+    this.es = new EventSource('/api/events');
+    this.es.onopen = function(){ self.setStatus('online'); self.stopPoll(); };
+    this.es.onerror = function(){ self.setStatus('reconnecting'); self.startPoll(); };
+    this.es.onmessage = function(ev){
+      try{ self.emit(JSON.parse(ev.data)); }catch(e){}
+    };
+  }catch(e){ this.startPoll(); }
+};
+ServerStore.prototype.startPoll = function(){
+  if(this.timer) return;
+  var self = this;
+  this.timer = setInterval(function(){
+    self.request('GET','/api/state').then(function(st){ self.emit(st); }).catch(function(){});
+  }, 2000);
+};
+ServerStore.prototype.stopPoll = function(){
+  if(this.timer){ clearInterval(this.timer); this.timer = null; }
+};
+ServerStore.prototype.request = function(method, path, body){
+  var init = {method:method, headers:{'Accept':'application/json'}, cache:'no-store'};
+  if(body !== undefined && method !== 'GET'){
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  return fetch(path, init).then(function(res){
+    return res.json().catch(function(){ return {ok:false, error:'サーバーの応答が読めませんでした'}; })
+      .then(function(data){
+        if(!res.ok || data.ok === false) throw new Error(data.error || ('通信エラー ('+res.status+')'));
+        return data;
+      });
+  }).catch(function(err){
+    if(err instanceof TypeError) throw new Error('サーバーにつながりません。Wi-FiとZero 2 Wを確認してください');
+    throw err;
+  });
+};
+
+/* ------------------------------------------------------------------ */
+/* アプリ状態                                                          */
+/* ------------------------------------------------------------------ */
+var store = null;
+var S = null;
+var ui = {tab:'kid', kidId:null, sheet:null, form:{}, hist:null, padExpired:false, noAutoSwitchUntil:0, randomUid:randomUid()};
+var topbarEl, viewEl, tabbarEl, modalEl, toastEl, fxEl;
+
+function boot(){
+  topbarEl = $('#topbar'); viewEl = $('#view'); tabbarEl = $('#tabbar');
+  modalEl = $('#modal-root'); toastEl = $('#toast-root'); fxEl = $('#fx');
+
+  if(MODE === 'offline'){
+    store = new LocalStore();
+    store.subscribe(applyState);
+    store.init = function(){ store.monthly(); store.emit(); };
+    Promise.resolve().then(function(){ store.init(); });
+  } else {
+    store = new ServerStore();
+    store.subscribe(applyState);
+    store.onStatus = function(){ renderTop(); renderView(); };
+    store.init().catch(function(err){
+      toast(err.message || 'サーバーにつながりません', 'err');
+    });
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('/sw.js').catch(function(){});
+    }
+  }
+
+  document.addEventListener('click', onClick);
+  document.addEventListener('submit', onSubmit);
+  document.addEventListener('input', onInput);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
+  setInterval(tickPad, 250);
+  renderTop();
+  renderTabbar();
+}
+
+function applyState(st){
+  if(!st) return;
+  var prev = S;
+  st._at = Date.now();
+  S = st;
+  if(!ui.kidId || !S.children.some(function(c){ return c.id === ui.kidId; })){
+    ui.kidId = S.children.length ? S.children[0].id : null;
+  }
+  var sc = S.scan;
+  if(sc && sc.active && sc.child_id && Date.now() > ui.noAutoSwitchUntil &&
+     (!prev || !prev.scan || prev.scan.ts !== sc.ts)){
+    var child = S.children.filter(function(c){ return c.id === sc.child_id; })[0];
+    ui.kidId = sc.child_id;
+    ui.tab = 'kid';
+    ui.sheet = null;
+    if(child){
+      toast('ピッ！ '+child.emoji+' '+child.name+' のページ', 'scan');
+      vibrate([14,40,14]);
+    }
+  }
+  render();
+}
+
+function childById(id){
+  if(!S) return null;
+  return S.children.filter(function(c){ return c.id === Number(id); })[0] || null;
+}
+
+function render(){
+  if(!S) return;
+  renderTop(); renderTabbar(); renderView(); renderSheet();
+  document.body.classList.toggle('sheet-open', !!ui.sheet);
+}
+
+/* ------------------------------------------------------------------ */
+/* ヘッダー / タブ                                                     */
+/* ------------------------------------------------------------------ */
+function statusInfo(){
+  if(MODE === 'offline') return {cls:'off', label:'オフライン試用版'};
+  var s = store ? store.status : 'connecting';
+  if(s === 'online') return {cls:'on', label:'つながってる'};
+  return {cls:'wait', label:'せつぞく中…'};
+}
+
+function renderTop(){
+  if(!topbarEl) return;
+  var st = statusInfo();
+  var sub = S ? (S.month ? monthLabel(S.month) : '') : '';
+  if(MODE === 'offline') sub = 'お試し版・データはこの端末に保存';
+  topbarEl.innerHTML =
+    '<div class="brand">' +
+      '<div class="brand-icon">🐷</div>' +
+      '<div class="brand-text"><h1>パパバンク</h1><p>'+esc(sub)+'</p></div>' +
+      '<span class="status '+st.cls+'"><i></i>'+esc(st.label)+'</span>' +
+    '</div>';
+}
+
+function renderTabbar(){
+  if(!tabbarEl) return;
+  tabbarEl.innerHTML =
+    '<button class="tab '+(ui.tab==='kid'?'active':'')+'" data-act="tab" data-tab="kid">' +
+      '<span class="tab-ico">🏠</span><span>こども</span></button>' +
+    '<button class="tab '+(ui.tab==='papa'?'active':'')+'" data-act="tab" data-tab="papa">' +
+      '<span class="tab-ico">👨‍👧</span><span>パパ管理</span></button>';
+}
+
+function renderView(){
+  if(!viewEl || !S) return;
+  viewEl.innerHTML = ui.tab === 'kid' ? kidHTML() : papaHTML();
+}
+
+function offlineBanner(){
+  if(MODE !== 'offline') return '';
+  return '<div class="hint" style="margin:2px 0 12px"><span>🧪</span>サーバーなしで動くお試し版です。データはこの端末の localStorage に保存されます。</div>';
+}
+
+/* ------------------------------------------------------------------ */
+/* こどもビュー                                                        */
+/* ------------------------------------------------------------------ */
+function kidHTML(){
+  if(!S.children.length){
+    return '<div class="card"><div class="empty">こどもが登録されていません</div></div>';
+  }
+  var c = childById(ui.kidId) || S.children[0];
+  var live = S.scan && S.scan.active && S.scan.child_id === c.id;
+  var chips = S.children.map(function(k){
+    return '<button class="kid-chip '+(k.id===c.id?'active':'')+'" data-act="kid" data-id="'+k.id+'" style="--c:'+esc(k.color)+'">' +
+      '<span class="kc-emoji">'+esc(k.emoji)+'</span><span>'+esc(k.name)+'</span></button>';
+  }).join('');
+
+  var chores = S.chores.map(function(ch){
+    return '<div class="chore" data-code="'+esc(ch.code)+'">' +
+      '<div class="chore-emoji">'+esc(ch.emoji)+'</div>' +
+      '<div class="chore-label">'+esc(ch.label)+'</div>' +
+      '<div class="chore-amount">'+yen(ch.amount)+'</div>' +
+    '</div>';
+  }).join('');
+
+  var recent = c.recent.length
+    ? c.recent.map(function(r){ return histRow(r, false); }).join('')
+    : '<div class="empty"><span class="big">🌱</span>まだ記録がないよ。お手伝いして ピッ！してみよう</div>';
+
+  return '' + offlineBanner() +
+  '<div class="kid-switch">'+chips+'</div>' +
+  '<section class="hero" style="--c:'+esc(c.color)+';--c2:'+mixWhite(c.color,.4)+'">' +
+    '<div class="hero-top">' +
+      '<div class="avatar">'+esc(c.emoji)+'</div>' +
+      '<div class="hero-id"><div class="hero-name">'+esc(c.name)+'</div><div class="hero-sub">つかえるお金</div></div>' +
+      (live ? '<span class="hero-chip"><i></i>ボタン入力中</span>' : '') +
+    '</div>' +
+    '<div class="hero-amount">'+yen(c.wallet)+'</div>' +
+    '<div class="hero-meta">' +
+      '<span>今月 +'+yen(c.earned_this_month)+'</span>' +
+      '<span>きょう お手伝い '+c.chores_today+'回</span>' +
+      '<span>あわせて '+yen(c.total)+'</span>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="card bank">' +
+    '<div class="card-head">' +
+      '<div class="bank-title"><span class="bank-icon">🏦</span>' +
+        '<div><h2>パパバンク</h2><p>あずけると ふえるよ</p></div></div>' +
+      '<span class="badge mint">月利'+S.interest.rate_pct+'%</span>' +
+    '</div>' +
+    '<div class="bank-body">' +
+      '<div><div class="label">あずけているお金</div><div class="bank-amount">'+yen(c.savings)+'</div></div>' +
+      '<div class="bank-next"><div class="label">らいげつ もらえる利息</div>' +
+        '<div class="next-amount">+'+yen(c.next_interest)+'</div></div>' +
+    '</div>' +
+    '<div class="bank-actions">' +
+      '<button class="btn primary flex" data-act="sheet" data-sheet="deposit" data-id="'+c.id+'">あずける</button>' +
+      '<button class="btn ghost flex" data-act="sheet" data-sheet="withdraw" data-id="'+c.id+'">おろす</button>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>きょうのおてつだい</h2><span class="muted">リビングのボタンで ピッ！</span></div>' +
+    '<div class="chore-grid">'+chores+'</div>' +
+    '<div class="hint"><span>💡</span>キーホルダーをかざして、10秒以内に A〜D のボタンを押すと、このページにお金が足されるよ。</div>' +
+  '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>さいきんの記録</h2>' +
+      '<button class="link" data-act="history" data-id="'+c.id+'">すべて見る</button></div>' +
+    '<div class="card list">'+recent+'</div>' +
+  '</section>';
+}
+
+function kindOf(r){
+  var k = KINDS[r.kind] || {icon:'💠', color:'#8A8497', name:r.kind};
+  if(r.kind === 'chore' && r.code && S){
+    var ch = S.chores.filter(function(x){ return x.code === r.code; })[0];
+    if(ch) k = {icon:ch.emoji, color:'#FF7A45', name:'お手伝い'};
+  }
+  return k;
+}
+
+function histSub(r){
+  if(r.kind === 'deposit') return 'パパバンクへ';
+  if(r.kind === 'withdraw') return 'パパバンクから';
+  if(r.kind === 'interest') return 'パパバンク';
+  if(r.kind === 'cashout') return r.note ? esc(r.note) : '現金でうけとり';
+  if(r.kind === 'adjust' && r.note) return esc(r.note);
+  if(r.kind === 'revert') return '取り消し';
+  return '';
+}
+
+function histRow(r, withChild, actionHTML){
+  var k = kindOf(r);
+  var amt = r.wallet_delta !== 0 ? r.wallet_delta : (r.savings_delta !== 0 ? r.savings_delta : r.cash_delta);
+  var sign = amt > 0 ? '+' : (amt < 0 ? '−' : '');
+  var cls = amt > 0 ? 'plus' : (amt < 0 ? 'minus' : 'zero');
+  var sub = histSub(r);
+  var childTag = withChild && r.child_name ? '<span class="hist-child">'+esc(r.child_name)+'</span>' : '';
+  return '<div class="hist '+(r.reverted?'reverted':'')+'">' +
+    '<div class="hist-icon" style="--k:'+k.color+'">'+k.icon+'</div>' +
+    '<div class="hist-main">' +
+      '<div class="hist-label">'+esc(r.label || k.name)+childTag+'</div>' +
+      '<div class="hist-sub">'+fmtWhen(r.created_at)+(sub?' ・ '+sub:'')+'</div>' +
+    '</div>' +
+    '<div class="hist-amt '+cls+'">'+(r.reverted?'<s>'+sign+yen(Math.abs(amt))+'</s>':sign+yen(Math.abs(amt)))+'</div>' +
+    (actionHTML || '') +
+  '</div>';
+}
+
+/* ------------------------------------------------------------------ */
+/* パパビュー                                                          */
+/* ------------------------------------------------------------------ */
+function papaHTML(){
+  var t = S.totals;
+
+  var kids = S.children.map(function(c){
+    return '<div class="kid-row">' +
+      '<div class="avatar sm" style="background:'+mixWhite(c.color,.8)+'">'+esc(c.emoji)+'</div>' +
+      '<div class="kid-info"><div class="kid-name">'+esc(c.name)+'</div>' +
+        '<div class="kid-sub">基本給 '+yen(c.base_salary)+'/月 ・ '+(c.nfc_uid?'タグ '+esc(c.nfc_uid):'タグ未登録')+'</div></div>' +
+      '<div class="kid-money">'+yen(c.wallet)+'<small>バンク '+yen(c.savings)+'</small></div>' +
+      '<button class="icon-btn" data-act="sheet" data-sheet="child" data-id="'+c.id+'" aria-label="設定">✏️</button>' +
+    '</div>';
+  }).join('');
+
+  var unreg = (S.unregistered||[]).map(function(u){
+    var btns = S.children.map(function(c){
+      return '<button data-act="bind" data-uid="'+esc(u.uid)+'" data-cid="'+c.id+'">'+esc(c.emoji)+' '+esc(c.name)+'</button>';
+    }).join('');
+    return '<div class="unreg-row"><span class="uid">'+esc(u.uid)+'</span>' +
+      '<span class="muted" style="font-size:10.5px">'+Math.round(u.age/60)+'分前</span>' +
+      '<span class="bind-btns">'+btns+'</span></div>';
+  }).join('');
+  var unregBox = (S.unregistered && S.unregistered.length)
+    ? '<div class="unreg"><div class="unreg-title">はじめてのタグがきました。だれのタグか選んでね</div>'+unreg+'</div>'
+    : '<p class="fineprint">まだ登録されていないタグはありません。登録したいタグをZero 2 Wにかざすと、ここに出てきます。</p>';
+
+  var tags = S.children.map(function(c){
+    return '<div class="tag-row"><span class="who">'+esc(c.emoji)+' '+esc(c.name)+'</span>' +
+      (c.nfc_uid
+        ? '<span class="tag-uid">'+esc(c.nfc_uid)+'</span><span class="spacer"></span>' +
+          '<button class="mini danger" data-act="cleartag" data-id="'+c.id+'">解除</button>'
+        : '<span class="muted" style="font-size:11px">未登録</span><span class="spacer"></span>' +
+          '<button class="mini primary" data-act="sheet" data-sheet="child" data-id="'+c.id+'">登録</button>') +
+    '</div>';
+  }).join('');
+
+  var vtags = S.children.map(function(c){
+    return '<button class="vtag" data-act="vscan" data-uid="'+esc(c.nfc_uid||('DEMO'+c.id))+'">'+esc(c.emoji)+' '+esc(c.name)+'のタグ</button>';
+  }).join('') + '<button class="vtag ghost" data-act="vscan" data-uid="'+esc(ui.randomUid)+'">❓ 未登録タグ</button>';
+
+  var editRows = S.chores.map(function(ch){
+    return '<form class="chore-edit" data-form="chore" data-code="'+esc(ch.code)+'">' +
+      '<span class="ce-code">'+esc(ch.code)+'</span>' +
+      '<input class="ce-emoji" name="emoji" value="'+esc(ch.emoji)+'" maxlength="4" aria-label="アイコン">' +
+      '<input class="ce-label" name="label" value="'+esc(ch.label)+'" maxlength="20" aria-label="ラベル">' +
+      '<input class="ce-amt" name="amount" type="number" inputmode="numeric" value="'+Number(ch.amount)+'" aria-label="金額">' +
+      '<button class="ce-save" type="submit">保存</button>' +
+    '</form>';
+  }).join('');
+
+  return '' + offlineBanner() +
+  '<div class="papa-head"><h2>パパの管理画面</h2><p>'+monthLabel(S.month)+' ・ こども '+S.children.length+'人</p></div>' +
+  '<div class="stat-grid">' +
+    '<div class="stat"><div class="stat-label">手元合計</div><div class="stat-val">'+yen(t.wallet)+'</div></div>' +
+    '<div class="stat"><div class="stat-label">パパバンク</div><div class="stat-val mint">'+yen(t.savings)+'</div></div>' +
+    '<div class="stat"><div class="stat-label">らいげつ利息</div><div class="stat-val">+'+yen(t.interest_projected)+'</div></div>' +
+  '</div>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>こどもたち</h2><span class="muted">タップで設定</span></div>' +
+    '<div class="card">'+kids+'</div>' +
+  '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>NFCタグ</h2><span class="muted">キーホルダーの登録</span></div>' +
+    '<div class="card">' +
+      '<div class="tag-list">'+tags+'</div>' + unregBox +
+    '</div>' +
+  '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>仮想デバイス（テスト）</h2><span class="muted">本物のボタンなしで</span></div>' +
+    '<div class="card">' +
+      '<p class="fineprint" style="margin-top:0">下のボタンが「タグをかざす」の代わりです。10秒以内に A〜D を押すと、本物と同じように記録されます。</p>' +
+      '<div class="vscan-row">'+vtags+'</div>' +
+      virtualPadHTML() +
+    '</div>' +
+  '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>お手伝いメニュー</h2><span class="muted">名前と金額を変更</span></div>' +
+    '<div class="card">'+editRows+'</div>' +
+  '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>お金のルール</h2></div>' +
+    '<div class="card rules">' +
+      '<ul style="margin:0;padding-left:16px">' +
+        '<li><b>基本給</b>：毎月1日に、子どもごとの基本給が手元に入ります。</li>' +
+        '<li><b>パパバンク</b>：預けたお金に毎月1日、<b>月利'+S.interest.rate_pct+'%</b>の利息がつきます。</li>' +
+        '<li><b>利息の端数</b>は1円未満を<b>切り捨て</b>（例：¥2,150 → +¥215）。</li>' +
+        '<li>同じ月に2回は支給されません（月ごとに記録しています）。</li>' +
+        '<li>次の利息予定＝今のパパバンク残高 × '+S.interest.rate_pct+'%（切り捨て）。</li>' +
+      '</ul>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>データ</h2></div>' +
+    '<div class="card">' +
+      '<div class="data-row">' +
+        '<button class="btn ghost flex" data-act="backup">バックアップを保存</button>' +
+        (MODE === 'offline'
+          ? '<button class="btn ghost flex" data-act="advance">1ヶ月すすめる</button>'
+          : '<button class="btn ghost flex" data-act="ask-reset">初期化</button>') +
+      '</div>' +
+      (MODE === 'offline'
+        ? '<div class="data-row" style="margin-top:8px"><button class="btn ghost flex" data-act="ask-reset">デモを初期化</button></div>' +
+          '<p class="fineprint">「1ヶ月すすめる」を押すと、翌月の基本給とパパバンク利息（月利10%）が実際に計算されて付与されます。何度でも試せます。</p>'
+        : '<p class="fineprint">データはZero 2 Wの <code>data/pocket_money.db</code> に保存されます。初期化すると元に戻せません。</p>') +
+    '</div>' +
+  '</section>' +
+  '<div style="height:8px"></div>';
+}
+
+function virtualPadHTML(){
+  var sc = S.scan || {};
+  var remain = 0;
+  if(sc.active && sc.child_id){
+    remain = Math.max(0, SCAN_WINDOW - ((sc.age||0) + (Date.now() - (S._at||Date.now()))/1000));
+  }
+  if(!sc.active || !sc.child_id || remain <= 0){
+    return '<div class="pad"><div class="pad-hint">まだタグがかざされていません。「〜のタグ」を押すと、ここに A〜D ボタンが出ます。</div></div>';
+  }
+  var c = childById(sc.child_id);
+  var width = Math.max(0, Math.min(100, remain / SCAN_WINDOW * 100));
+  var btns = S.chores.map(function(ch){
+    return '<button class="pad-btn" data-act="vpress" data-code="'+esc(ch.code)+'">' +
+      '<span class="pb-code">'+esc(ch.code)+'</span><span>'+esc(ch.label)+'</span>' +
+      '<span class="pb-amt">'+yen(ch.amount)+'</span></button>';
+  }).join('');
+  return '<div class="pad">' +
+    '<div class="pad-head"><span class="pad-child">'+(c?esc(c.emoji)+' '+esc(c.name):'')+' が入力中</span>' +
+      '<span class="pad-left" id="scan-left">あと '+remain.toFixed(1)+'秒</span></div>' +
+    '<div class="countdown"><i id="scan-bar" style="width:'+width+'%"></i></div>' +
+    '<div class="pad-grid">'+btns+'</div>' +
+  '</div>';
+}
+
+function tickPad(){
+  var el = document.getElementById('scan-left'), bar = document.getElementById('scan-bar');
+  if(!el || !bar || !S || !S.scan || !S.scan.active) return;
+  var remain = Math.max(0, SCAN_WINDOW - ((S.scan.age||0) + (Date.now() - (S._at||Date.now()))/1000));
+  el.textContent = 'あと ' + remain.toFixed(1) + '秒';
+  bar.style.width = (remain / SCAN_WINDOW * 100) + '%';
+  if(remain <= 0 && !ui.padExpired){
+    ui.padExpired = true;
+    setTimeout(function(){ ui.padExpired = false; render(); }, 30);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* シート（モーダル）                                                  */
+/* ------------------------------------------------------------------ */
+var MONEY = {
+  deposit:  {title:'パパバンクにあずける', submit:'あずける', path:'/api/deposit', avail:'wallet', availLabel:'手元', note:false, sign:false},
+  withdraw: {title:'パパバンクからおろす', submit:'おろす', path:'/api/withdraw', avail:'savings', availLabel:'パパバンク', note:false, sign:false},
+  cashout:  {title:'現金でうけとる', submit:'現金で出す', path:'/api/cashout', avail:'wallet', availLabel:'手元', note:true, sign:false},
+  adjust:   {title:'残高を調整する', submit:'調整する', path:'/api/adjust', avail:'wallet', availLabel:'手元', note:true, sign:true}
+};
+
+function openSheet(spec){
+  ui.sheet = spec;
+  ui.form = {sign:1};
+  if(spec.type === 'history'){
+    ui.hist = null;
+    loadHistory(spec.kid, spec.allowRevert);
+  }
+  render();
+}
+
+function closeSheet(){
+  ui.sheet = null;
+  ui.hist = null;
+  render();
+}
+
+function loadHistory(kid, allowRevert){
+  var q = kid ? '/api/history?child_id='+kid+'&limit=100' : '/api/history?limit=100';
+  store.request('GET', q).then(function(res){
+    if(ui.sheet && ui.sheet.type === 'history'){
+      ui.hist = res.items || [];
+      render();
+    }
+  }).catch(function(err){
+    if(ui.sheet && ui.sheet.type === 'history'){ ui.hist = []; render(); toast(err.message, 'err'); }
+  });
+}
+
+function renderSheet(){
+  if(!modalEl) return;
+  if(!ui.sheet){ modalEl.innerHTML = ''; return; }
+  var s = ui.sheet;
+  // 入力中に状態更新（SSE/ポーリング）で書きかけの文字が消えないようにする
+  var focused = document.activeElement;
+  var key = s.type + ':' + (s.id || '') + ':' + (s.mode || '');
+  if(focused && modalEl.contains(focused) &&
+     (focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA') &&
+     modalEl.querySelector('.sheet') && s._renderedKey === key){
+    return;
+  }
+  s._renderedKey = key;
+  var body = '';
+  if(s.type === 'child') body = childSheet(s);
+  else if(s.type === 'money') body = moneySheet(s);
+  else if(s.type === 'history') body = historySheet(s);
+  else if(s.type === 'confirm') body = confirmSheet(s);
+  modalEl.innerHTML = '<div class="sheet-wrap"><div class="sheet-backdrop" data-act="close"></div>' +
+    '<div class="sheet"><div class="sheet-grip"></div>'+body+'</div></div>';
+}
+
+function sheetHead(title){
+  return '<div class="sheet-head"><h2>'+esc(title)+'</h2><button class="sheet-close" data-act="close" aria-label="閉じる">✕</button></div>';
+}
+
+function childSheet(s){
+  var c = childById(s.id);
+  if(!c) return sheetHead('設定');
+  var emojis = ['🐣','🐼','🦊','🐰','🐻','🐨','🦁','🐯','🐸','🐧'];
+  return sheetHead(c.emoji+' '+c.name+' の設定') +
+    '<form data-form="child" data-id="'+c.id+'">' +
+      '<div class="field-row">' +
+        '<label class="field small"><span>アイコン</span><input name="emoji" value="'+esc(c.emoji)+'" maxlength="4"></label>' +
+        '<label class="field"><span>名前</span><input name="name" value="'+esc(c.name)+'" maxlength="20"></label>' +
+      '</div>' +
+      '<div class="emoji-presets">'+emojis.map(function(e){ return '<button type="button" data-act="emoji" data-val="'+e+'">'+e+'</button>'; }).join('')+'</div>' +
+      '<label class="field"><span>毎月の基本給（円）</span>' +
+        '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'"></label>' +
+      '<label class="field"><span>NFCタグのUID</span>' +
+        '<input name="nfc_uid" value="'+esc(c.nfc_uid)+'" placeholder="例: 04A1B2C3" autocomplete="off">' +
+      '</label>' +
+      '<button class="btn primary block" type="submit">保存する</button>' +
+    '</form>' +
+    '<div class="divider"></div>' +
+    '<div class="quick-grid">' +
+      '<button class="btn soft" data-act="salary" data-id="'+c.id+'">今月の基本給を支給</button>' +
+      '<button class="btn soft" data-act="interest" data-id="'+c.id+'">利息を付与（テスト）</button>' +
+      '<button class="btn soft" data-act="sheet" data-sheet="cashout" data-id="'+c.id+'">現金で出す</button>' +
+      '<button class="btn soft" data-act="sheet" data-sheet="adjust" data-id="'+c.id+'">残高を調整</button>' +
+      '<button class="btn soft" data-act="history" data-id="'+c.id+'">記録を見る</button>' +
+      '<button class="btn soft danger" data-act="cleartag" data-id="'+c.id+'">タグを解除</button>' +
+    '</div>' +
+    '<p class="fineprint">支給と利息は月に1回だけ。すでに今月分が済んでいるときは二重に付与しません。タグを登録するには、Zero 2 Wにタグをかざしてから「パパ管理」→「NFCタグ」で紐付けるのが簡単です。</p>';
+}
+
+function moneySheet(s){
+  var c = childById(s.id);
+  var m = MONEY[s.mode];
+  if(!c || !m) return sheetHead('お金の移動');
+  var avail = Number(c[m.avail] || 0);
+  var amount = ui.form.amount != null ? ui.form.amount : '';
+  var sign = ui.form.sign || 1;
+  var noteField = m.note
+    ? '<label class="field"><span>メモ（任意）</span><input name="note" maxlength="60" placeholder="'+(s.mode==='cashout'?'例: おかしを買った':'例: 計算まちがいの修正')+'" value="'+esc(ui.form.note||'')+'"></label>'
+    : '';
+  var seg = m.sign
+    ? '<div class="seg">' +
+        '<button type="button" class="'+(sign>0?'active':'')+'" data-act="sign" data-sign="1">＋ ふやす</button>' +
+        '<button type="button" class="'+(sign<0?'active':'')+'" data-act="sign" data-sign="-1">− へらす</button>' +
+      '</div>'
+    : '';
+  var submitLabel = m.submit;
+  if(m.sign) submitLabel = sign > 0 ? 'プラスする' : 'マイナスする';
+  return sheetHead(m.title) +
+    '<p class="sheet-sub">'+esc(c.emoji)+' '+esc(c.name)+' ・ '+m.availLabel+' '+yen(avail)+'</p>' +
+    '<form data-form="money" data-mode="'+s.mode+'" data-id="'+c.id+'">' +
+      '<div class="amount-box"><span class="yen">¥</span>' +
+        '<input class="amount-input" name="amount" type="number" inputmode="numeric" min="1" step="1" value="'+esc(amount)+'" placeholder="0"></div>' +
+      '<div class="chips">' +
+        [100,300,500,1000].map(function(v){ return '<button type="button" class="chip" data-act="quick" data-val="'+v+'">'+v+'</button>'; }).join('') +
+        '<button type="button" class="chip" data-act="quick" data-val="'+avail+'">全部（'+yen(avail)+'）</button>' +
+      '</div>' +
+      seg + noteField +
+      '<button class="btn primary block" type="submit">'+esc(submitLabel)+'</button>' +
+    '</form>' +
+    (s.mode==='deposit'
+      ? '<p class="fineprint">預けたお金は毎月1日に10%ふえます（1円未満切り捨て）。</p>'
+      : (s.mode==='withdraw' ? '<p class="fineprint">おろしたお金は、すぐ使える手元のお金にもどります。</p>' : ''));
+}
+
+function historySheet(s){
+  var c = s.kid ? childById(s.kid) : null;
+  var title = c ? c.emoji+' '+c.name+' の記録' : 'みんなの記録';
+  var items = ui.hist;
+  var body;
+  if(items === null){
+    body = '<div class="empty">よみこみ中…</div>';
+  } else if(!items.length){
+    body = '<div class="empty"><span class="big">🌱</span>まだ記録がありません</div>';
+  } else {
+    body = items.map(function(r){
+      var btn = (s.allowRevert && !r.reverted && r.kind !== 'revert')
+        ? '<button class="mini danger hist-actions" data-act="ask-revert" data-id="'+r.id+'">取り消す</button>'
+        : '';
+      return histRow(r, !c, btn);
+    }).join('');
+  }
+  return sheetHead(title) + '<div class="sheet-list">'+body+'</div>';
+}
+
+function confirmSheet(s){
+  return sheetHead(s.title || '確認') +
+    '<p class="sheet-sub" style="line-height:1.8">'+s.body+'</p>' +
+    '<div class="quick-grid" style="margin-top:6px">' +
+      '<button class="btn ghost" data-act="close">やめる</button>' +
+      '<button class="btn danger" data-act="confirm">'+esc(s.label || '実行する')+'</button>' +
+    '</div>';
+}
+
+/* ------------------------------------------------------------------ */
+/* イベント                                                            */
+/* ------------------------------------------------------------------ */
+function onClick(e){
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  var id = el.getAttribute('data-id');
+
+  switch(act){
+    case 'close': closeSheet(); break;
+    case 'tab':
+      ui.tab = el.getAttribute('data-tab');
+      renderTabbar(); renderView(); break;
+    case 'kid':
+      ui.kidId = Number(id);
+      renderView(); renderTabbar(); break;
+    case 'sheet': {
+      var kindSheet = el.getAttribute('data-sheet');
+      if(kindSheet === 'child') openSheet({type:'child', id:Number(id)});
+      else openSheet({type:'money', mode:kindSheet, id:Number(id)});
+      break;
+    }
+    case 'history':
+      openSheet({type:'history', kid:id?Number(id):null, allowRevert: ui.tab === 'papa'});
+      break;
+    case 'quick': {
+      var input = document.querySelector('.amount-input');
+      if(input){ input.value = el.getAttribute('data-val'); ui.form.amount = input.value; input.focus(); }
+      break;
+    }
+    case 'emoji': {
+      var inp = document.querySelector('form[data-form="child"] input[name="emoji"]');
+      if(inp) inp.value = el.getAttribute('data-val');
+      break;
+    }
+    case 'sign':
+      ui.form.sign = Number(el.getAttribute('data-sign'));
+      renderSheet();
+      break;
+    case 'salary': call('POST','/api/salary/pay',{child_id:Number(id)}); break;
+    case 'interest': call('POST','/api/interest/run',{child_id:Number(id)}); break;
+    case 'cleartag': {
+      var c = childById(id);
+      if(c) call('POST','/api/children/'+c.id,{nfc_uid:''}).then(function(res){ if(res && ui.sheet) closeSheet(); });
+      break;
+    }
+    case 'bind': {
+      var uid = el.getAttribute('data-uid'), cid = Number(el.getAttribute('data-cid'));
+      call('POST','/api/bind',{uid:uid, child_id:cid});
+      break;
+    }
+    case 'vscan': {
+      ui.noAutoSwitchUntil = Date.now() + 8000;
+      call('POST','/api/scan',{uid:el.getAttribute('data-uid')}, {type:'scan'});
+      break;
+    }
+    case 'vpress': {
+      call('POST','/api/button',{code:el.getAttribute('data-code')}, {celebrate:true});
+      break;
+    }
+    case 'ask-revert': {
+      var hs = ui.sheet || {};
+      openSheet({type:'confirm', title:'この記録を取り消しますか？', body:'取り消すと、増えた（減った）お金が元にもどります。あとから「取り消し」の記録が残るので、あとで見返せます。', label:'取り消す', action:{kind:'revert', id:Number(id), kid:hs.kid, allowRevert:hs.allowRevert}});
+      break;
+    }
+    case 'confirm': {
+      var a = (ui.sheet && ui.sheet.action) || {};
+      if(a.kind === 'revert'){
+        var target = a.id, kid = a.kid, allow = a.allowRevert;
+        closeSheet();
+        call('POST','/api/ledger/'+target+'/revert',{}).then(function(res){
+          if(res) openSheet({type:'history', kid:kid || null, allowRevert:allow});
+        });
+      } else if(a.kind === 'reset'){
+        closeSheet();
+        call('POST','/api/reset',{confirm:'RESET'}).then(function(){ ui.tab='kid'; ui.kidId=null; });
+      }
+      break;
+    }
+    case 'backup': doBackup(); break;
+    case 'ask-reset':
+      openSheet({type:'confirm', title:'初期化しますか？', body:'すべての子ども・記録・残高が消えて、最初の状態にもどります。この操作は元に戻せません。必要なら先に「バックアップを保存」してください。', label:'初期化する', action:{kind:'reset'}});
+      break;
+    case 'advance':
+      call('POST','/api/test/advance',{}).then(function(){ toast('1ヶ月すすみました', 'ok'); });
+      break;
+  }
+}
+
+function onSubmit(e){
+  var f = e.target.closest('form[data-form]');
+  if(!f) return;
+  e.preventDefault();
+  var kind = f.getAttribute('data-form');
+  var fd = new FormData(f);
+
+  if(kind === 'money'){
+    var amount = Number(fd.get('amount'));
+    if(!amount || amount <= 0 || amount !== Math.floor(amount)){
+      toast('金額は1円以上の整数で入れてください', 'err');
+      return;
+    }
+    var mode = f.getAttribute('data-mode');
+    var cid = Number(f.getAttribute('data-id'));
+    var sign = ui.form.sign || 1;
+    var payload = {child_id: cid, amount: mode === 'adjust' ? amount * sign : amount};
+    if(MONEY[mode].note) payload.note = (fd.get('note') || '').toString();
+    call('POST', MONEY[mode].path, payload, {}).then(function(res){ if(res) closeSheet(); });
+    return;
+  }
+
+  if(kind === 'child'){
+    var cid2 = Number(f.getAttribute('data-id'));
+    var name = (fd.get('name') || '').toString().trim();
+    var emoji = (fd.get('emoji') || '').toString().trim();
+    var base = Number(fd.get('base_salary'));
+    var nfc = (fd.get('nfc_uid') || '').toString().toUpperCase().replace(/[:\-\s]/g,'');
+    if(!name){ toast('名前を入れてください', 'err'); return; }
+    if(isNaN(base) || base < 0){ toast('基本給は0円以上で入れてください', 'err'); return; }
+    call('POST','/api/children/'+cid2, {name:name, emoji:emoji, base_salary:base, nfc_uid:nfc})
+      .then(function(res){ if(res){ closeSheet(); }});
+    return;
+  }
+
+  if(kind === 'chore'){
+    var code = f.getAttribute('data-code');
+    var chAmt = Number(fd.get('amount'));
+    if(isNaN(chAmt) || chAmt < 0 || chAmt !== Math.floor(chAmt)){ toast('金額は0円以上の整数で入れてください', 'err'); return; }
+    call('POST','/api/chores/'+code, {
+      label:(fd.get('label')||'').toString().trim(),
+      amount:chAmt,
+      emoji:(fd.get('emoji')||'').toString().trim()
+    });
+    return;
+  }
+}
+
+function onInput(e){
+  var el = e.target;
+  if(el && el.name === 'amount' && el.classList.contains('amount-input')) ui.form.amount = el.value;
+  if(el && el.name === 'note') ui.form.note = el.value;
+}
+
+/* ------------------------------------------------------------------ */
+/* アクション                                                          */
+/* ------------------------------------------------------------------ */
+function call(method, path, body, opts){
+  opts = opts || {};
+  return store.request(method, path, body).then(function(res){
+    if(res && res.children) applyState(res);
+    if(res && res.message) toast(res.message, opts.type || 'ok');
+    if(opts.celebrate){
+      confetti();
+      vibrate([12,30,12]);
+    }
+    return res;
+  }).catch(function(err){
+    toast(err.message || 'できませんでした', 'err');
+    return null;
+  });
+}
+
+function toast(message, type){
+  if(!toastEl) return;
+  while(toastEl.children.length >= 3){
+    toastEl.removeChild(toastEl.firstChild);
+  }
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || 'ok');
+  el.textContent = message;
+  toastEl.appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); }, 2300);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 2650);
+}
+
+function confetti(){
+  if(!fxEl) return;
+  try{ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  var colors = ['#FF7A45','#FFC24B','#2FBFA3','#7C8CF8','#FF6FA8'];
+  for(var i=0;i<18;i++){
+    var s = document.createElement('i');
+    s.className = 'confetti';
+    s.style.left = (50 + (Math.random()*36-18)) + '%';
+    s.style.background = colors[i % colors.length];
+    s.style.setProperty('--dx', (Math.random()*170-85) + 'px');
+    s.style.setProperty('--rot', (Math.random()*540-270) + 'deg');
+    s.style.animationDelay = (Math.random()*110) + 'ms';
+    fxEl.appendChild(s);
+    (function(node){ setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); }, 1400); })(s);
+  }
+}
+
+function doBackup(){
+  var stamp = isoLocal(new Date()).replace(/[:T]/g,'-').slice(0,16);
+  var data, name;
+  if(MODE === 'offline'){
+    data = store.backup();
+    name = 'papa-bank-backup-' + stamp + '.json';
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast('バックアップを保存しました', 'ok');
+  } else {
+    var link = document.createElement('a');
+    link.href = '/api/backup';
+    document.body.appendChild(link); link.click(); link.remove();
+    toast('バックアップのダウンロードを開始しました', 'ok');
+  }
+}
+
+/* start */
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+
+})();
+</script>
+</body>
+</html>
