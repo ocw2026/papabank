@@ -1244,6 +1244,7 @@ LocalStore.prototype.nextBonus = function(){
     var d = payDay ? Math.min(payDay, dim) : dim;
     var pay = new Date(m.getFullYear(), m.getMonth(), d);
     if(pay.getTime() < today.getTime()) continue;
+    if(pay.getTime() === today.getTime() && this.db.meta.payday_done_month === monthKey(m)) continue;
     var wd = '日月火水木金土'[pay.getDay()];
     return {month:m.getMonth()+1, year:m.getFullYear(), pay:dateKey(pay),
             pay_label:(pay.getMonth()+1)+'月'+pay.getDate()+'日（'+wd+'）',
