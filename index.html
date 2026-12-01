@@ -182,6 +182,73 @@ button{cursor:pointer}
 }
 .bonus-line b{font-size:12.5px}
 
+/* ---------- 点数（おてつだい点数・ボーナスの点数制） ---------- */
+.points-card{margin-top:12px;padding:14px 16px;border:1px solid #FCE3C7;background:linear-gradient(160deg,#FFFBF2,#FFF4E6)}
+.pc-title{display:flex;align-items:center;gap:8px;min-width:0}
+.pc-title h2{font-size:13.5px;font-weight:800}
+.pc-title p{font-size:10.5px;color:var(--muted);margin-top:2px}
+.pc-icon{
+  width:34px;height:34px;border-radius:12px;background:#FFEFD6;display:grid;place-items:center;font-size:18px;flex:0 0 auto;
+}
+.pc-main{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.pc-big{font-size:34px;font-weight:900;letter-spacing:-.03em;color:#8A5316;font-variant-numeric:tabular-nums;line-height:1}
+.pc-big span{font-size:14px;font-weight:800;margin-left:2px;color:#B0763A}
+.pc-right{text-align:right;font-size:11px;line-height:1.6}
+.pc-rank b{font-size:14px;color:#C46A16}
+.pc-next{color:var(--ink-2)}
+.pc-next b{color:#C46A16}
+.pc-bonus{
+  margin-top:10px;padding:9px 11px;border-radius:12px;background:#fff;border:1px dashed #F3D6B2;
+  font-size:11.5px;font-weight:700;color:#7A4E1C;
+}
+.pc-bonus b{font-size:15px;color:#B33F6E}
+.pc-meta{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.pc-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}
+
+.kid-points{
+  font-size:10px;line-height:1.55;color:#8A5316;background:#FFF8EC;border:1px dashed #F2DEC4;
+  border-radius:9px;padding:5px 8px;margin:-6px 4px 8px;white-space:normal;font-weight:700;
+}
+.ce-pts-wrap{display:flex;align-items:center;gap:1px;flex:0 0 auto}
+.chore-edit .ce-pts{width:46px;flex:0 0 auto;text-align:right;padding:8px 5px}
+.ce-pts-unit{font-size:9.5px;font-weight:800;color:var(--muted)}
+
+.bonus-rules{margin:12px 0 10px;padding:11px;border-radius:14px;background:#FFF9F1;border:1px solid #F6E2CB}
+.switch-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#FFF7EC;border:1px solid #F6E2CB}
+.switch-row input{width:22px;height:22px;accent-color:#22AE92;flex:0 0 auto}
+.switch-name{font-size:12.5px;font-weight:800;flex:1}
+.switch-state{font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted);background:#F3EEE8;border-radius:99px;padding:3px 9px}
+.switch-state.on{color:#12876F;background:var(--mint-soft)}
+.round-box{margin-top:10px}
+.round-head{font-size:10.5px;font-weight:800;color:var(--muted);margin-bottom:2px}
+.round-row{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line)}
+.round-row:last-of-type{border-bottom:0}
+.round-row input{width:20px;height:20px;accent-color:#FF7A45;flex:0 0 auto}
+.round-name{font-size:11.5px;font-weight:800;flex:0 0 auto}
+.round-when{font-size:9.5px;color:var(--muted);margin-left:auto;text-align:right}
+.be-block{border:1px solid #F3E1CA;border-radius:12px;background:#fff;padding:7px 10px;margin-top:7px}
+.be-block:first-child{margin-top:0}
+.be-block summary{font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer;line-height:1.5}
+.be-when{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.be-grid{display:grid;grid-template-columns:14px minmax(0,1fr) auto minmax(0,1fr) auto;gap:5px 5px;align-items:center;margin-top:7px;font-size:9.5px;color:var(--muted)}
+.be-grid input{
+  width:100%;min-width:0;border:1px solid var(--line);border-radius:7px;padding:4px 5px;
+  font-size:11.5px;font-weight:800;text-align:right;background:#FFFDFB;color:var(--ink);outline:none;
+}
+.be-grid input:focus{border-color:#FFB48C;box-shadow:0 0 0 2px rgba(255,122,69,.12)}
+.be-grid input:disabled{background:#F7F3EE;color:var(--muted)}
+.be-rank{font-weight:800;color:var(--muted);text-align:center}
+.be-unit{font-size:9px;white-space:nowrap}
+.be-sub{font-size:10px;font-weight:800;color:#8A5316;margin-top:8px}
+.be-note{font-size:9.5px;line-height:1.6;color:var(--muted);margin-top:6px}
+
+.pt-table{margin-top:2px}
+.pt-head{font-size:10.5px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.pt-row{display:flex;flex-direction:column;gap:1px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:10.5px;color:var(--ink-2);line-height:1.6}
+.pt-row:last-child{border-bottom:0}
+.pt-kid{font-size:11.5px;font-weight:800;color:var(--ink)}
+.pt-cell b{color:#8A5316;font-variant-numeric:tabular-nums}
+
 /* ---------- buttons ---------- */
 .btn{
   border:0;border-radius:14px;padding:12px 16px;font-size:13.5px;font-weight:800;letter-spacing:.01em;
@@ -713,9 +780,12 @@ var MODE = window.APP_MODE || 'server';
 var RATE = 10;
 var SCAN_WINDOW = 10;
 var KID_IDLE = 60;
-var DEFAULT_BONUS_MONTHS = [4, 8, 12];   // 年3回のボーナス月（初期値）
-var BONUS_AMOUNT_DEFAULT = 1000;         // 子どもごとのボーナス金額（円）の初期値
+var DEFAULT_BONUS_MONTHS = [6, 12, 1];   // 年3回のボーナス月（初期値: 上半期6月・下半期12月・お年玉1月）
+var BONUS_AMOUNT_DEFAULT = 1000;         // 「金額を決めて支給」するときの基準額（円）の初期値
 var MAX_BONUS_MONTHS = 3;
+var POINTS_UNIT = 10;                    // 0.1点 = 1 の整数で計算する（誤差を出さない）
+var POINTS_MAX = 1000;
+var DEFAULT_GRADE_AVG = 60;              // 評定平均（%）の初期値
 var LS_KEY = 'papaBank.v1';
 var FAMILY_KEY = 'papaBank.family';   // この端末を ファミリーに つないだ記録
 var KEEP_KEY = 'papaBank.keep';       // こども画面を 60秒で とじない設定
@@ -824,6 +894,234 @@ function interestOn(amount, c){
   return Math.floor(base * rateOf(c) / 100);
 }
 
+/* ------------------------------------------------------------------ */
+/* お手伝いの点数と ボーナス（点数制）のルール                          */
+/*   内部では 0.1点 = 1 の整数（tenths）で足し算する。                 */
+/* ------------------------------------------------------------------ */
+var BONUS_KINDS = ['first_half', 'second_half', 'annual'];
+var BONUS_RULES = {
+  first_half: {kind:'first_half', label:'上半期ボーナス', short:'上半期', emoji:'🎁', pay_month:6,
+               period_label:'その年の1/1〜5/31'},
+  second_half:{kind:'second_half', label:'下半期ボーナス', short:'下半期', emoji:'🎁', pay_month:12,
+               period_label:'その年の6/1〜11/30'},
+  annual:     {kind:'annual', label:'お年玉', short:'お年玉', emoji:'🎍', pay_month:1,
+               period_label:'前年の1/1〜12/31'}
+};
+var BONUS_KIND_BY_MONTH = {6:'first_half', 12:'second_half', 1:'annual'};
+/* 点数ルールの初期値（管理画面から あとで変えられる） */
+var DEFAULT_BONUS_CFG = {
+  first_half: {tiers:[[120,2.0],[70,1.5],[30,1.0],[0,0.5]]},
+  second_half:{tiers:[[150,2.5],[85,1.5],[35,1.0],[0,0.5]]},
+  annual:     {tiers:[[300,6.0],[200,4.0],[80,3.0],[0,2.0]]},
+  point_coef: [[300,1.3],[200,1.2],[80,1.0],[0,0.9]],
+  grade_coef: [[91,1.3],[71,1.2],[51,1.0],[0,0.9]]
+};
+var BONUS_CFG = null;
+var DEFAULT_CHORE_POINTS = {A:3.0, B:1.5, C:0.9, D:0.1};   // 最初のお手伝いの点数
+
+function defaultBonusCfg(){ return JSON.parse(JSON.stringify(DEFAULT_BONUS_CFG)); }
+function normTiers(list, valueKey){
+  var out = [];
+  (list || []).forEach(function(t){
+    if(t == null) return;
+    var mn, vl;
+    if(Object.prototype.toString.call(t) === '[object Array]'){ mn = Number(t[0]); vl = Number(t[1]); }
+    else { mn = Number(t.min); vl = Number(t[valueKey] != null ? t[valueKey] : t.value); }
+    if(isNaN(mn) || isNaN(vl)) return;
+    out.push([Math.round(mn * 10) / 10, Math.round(vl * 10) / 10]);
+  });
+  out.sort(function(a, b){ return b[0] - a[0]; });
+  return out;
+}
+function normalizeBonusCfg(cfg){
+  var base = defaultBonusCfg();
+  if(!cfg) return base;
+  var out = {first_half:{}, second_half:{}, annual:{}, point_coef:[], grade_coef:[]};
+  BONUS_KINDS.forEach(function(kind){
+    var sec = cfg[kind];
+    var tiers = sec && (sec.tiers || sec);
+    out[kind] = {tiers: normTiers(tiers, 'mult')};
+    if(out[kind].tiers.length < 2) out[kind].tiers = base[kind].tiers;
+  });
+  out.point_coef = normTiers(cfg.point_coef || cfg.point_coef_tiers, 'coef');
+  if(out.point_coef.length < 2) out.point_coef = base.point_coef;
+  out.grade_coef = normTiers(cfg.grade_coef || cfg.grade_coef_tiers, 'coef');
+  if(out.grade_coef.length < 2) out.grade_coef = base.grade_coef;
+  return out;
+}
+function setBonusCfg(cfg){ BONUS_CFG = normalizeBonusCfg(cfg); }
+function bonusCfg(){ if(!BONUS_CFG) BONUS_CFG = defaultBonusCfg(); return BONUS_CFG; }
+/* 保存する形（{min, mult} / {min, coef}）にそろえる */
+function cfgToPublic(cfg){
+  var out = {};
+  BONUS_KINDS.forEach(function(kind){
+    out[kind] = {tiers: cfg[kind].tiers.map(function(t){ return {min:t[0], mult:t[1]}; })};
+  });
+  out.point_coef = cfg.point_coef.map(function(t){ return {min:t[0], coef:t[1]}; });
+  out.grade_coef = cfg.grade_coef.map(function(t){ return {min:t[0], coef:t[1]}; });
+  return out;
+}
+function checkBonusCfg(cfg, label){
+  function bad(msg){ throw new Error((label ? label + ': ' : '') + msg); }
+  BONUS_KINDS.forEach(function(kind){
+    var t = cfg[kind].tiers;
+    if(t.length < 2 || t.length > 6) bad(BONUS_RULES[kind].short + 'は2〜6段階で入れてください');
+    if(t[t.length-1][0] !== 0) bad(BONUS_RULES[kind].short + 'の いちばん下の段は 0点にしてください');
+    for(var i=1;i<t.length;i++){ if(t[i][0] >= t[i-1][0]) bad(BONUS_RULES[kind].short + 'のしきい値が 重なっています'); }
+    t.forEach(function(x){ if(!(x[1] > 0) || x[1] > 100) bad(BONUS_RULES[kind].short + 'の倍率は0より大きく100までで入れてください'); });
+  });
+  [['point_coef','点数係数'], ['grade_coef','評定平均係数']].forEach(function(pair){
+    var t = cfg[pair[0]];
+    if(t.length < 2 || t.length > 6) bad(pair[1] + 'は2〜6段階で入れてください');
+    if(t[t.length-1][0] !== 0) bad(pair[1] + 'の いちばん下の段は 0にしてください');
+    for(var i=1;i<t.length;i++){ if(t[i][0] >= t[i-1][0]) bad(pair[1] + 'のしきい値が 重なっています'); }
+    t.forEach(function(x){ if(!(x[1] > 0) || x[1] > 10) bad(pair[1] + 'は0より大きく10までで入れてください'); });
+  });
+  return cfg;
+}
+
+function pointsTenths(v){ return Math.round(Number(v == null ? 0 : v) * 10); }
+function fmtPoints(t){ return (Math.round(Number(t == null ? 0 : t)) / 10).toFixed(1); }
+function tierIndex(tiers, tenths){
+  for(var i=0;i<tiers.length;i++){ if(tenths >= Math.round(tiers[i][0] * 10)) return i; }
+  return tiers.length - 1;
+}
+function pointCoef(tenths){ var t = bonusCfg().point_coef; return t[tierIndex(t, tenths)][1]; }
+function gradeOf(c){
+  var g = (c && c.grade_avg != null) ? Number(c.grade_avg) : DEFAULT_GRADE_AVG;
+  if(isNaN(g) || g < 0 || g > 100) g = DEFAULT_GRADE_AVG;
+  return Math.round(g * 10) / 10;
+}
+function gradeCoef(grade){
+  var t = bonusCfg().grade_coef;
+  var g10 = Math.round(Number(grade || 0) * 10);
+  for(var i=0;i<t.length;i++){
+    if(g10 >= Math.round(t[i][0] * 10)) return t[i][1];
+  }
+  return t[t.length-1][1];
+}
+function bonusMult(kind, tenths){
+  var r = bonusCfg()[kind] || bonusCfg().first_half;
+  return r.tiers[tierIndex(r.tiers, tenths)][1];
+}
+function bonusFactor(kind, tenths, grade){
+  if(kind !== 'annual') return 1;
+  return Math.round(((pointCoef(tenths) + gradeCoef(grade)) / 2) * 100) / 100;
+}
+/* 金額（円・1円未満切り捨て）。お年玉だけ 計数（点数係数と評定平均係数の平均）をかける。
+   例: 基本給 500円 × 6.0 × 1.3 = 3,900円 */
+function bonusAmount(kind, tenths, grade, base){
+  var b = Math.max(0, Math.floor(Number(base || 0)));
+  var mult = Math.round(bonusMult(kind, tenths) * 10);
+  if(kind === 'annual'){
+    var f20 = Math.round(pointCoef(tenths) * 10) + Math.round(gradeCoef(grade) * 10);
+    return Math.floor(b * mult * f20 / (POINTS_UNIT * 10 * 2));
+  }
+  return Math.floor(b * mult / POINTS_UNIT);
+}
+function bonusPeriod(kind, year){
+  if(kind === 'first_half') return {start:new Date(year,0,1), end:new Date(year,4,31)};
+  if(kind === 'second_half') return {start:new Date(year,5,1), end:new Date(year,10,30)};
+  return {start:new Date(year,0,1), end:new Date(year,11,31)};
+}
+function currentPointsKind(now){
+  var m = (now || new Date()).getMonth() + 1;
+  if(m === 12) return 'annual';
+  return m >= 6 ? 'second_half' : 'first_half';
+}
+function bonusCalcView(kind, tenths, base, grade, start, end){
+  var rule = BONUS_RULES[kind];
+  var tiers = bonusCfg()[kind].tiers;
+  var idx = tierIndex(tiers, tenths);
+  var next = null;
+  if(idx > 0){
+    var nt = tiers[idx-1];
+    next = {min:nt[0], mult:nt[1], to_next:Math.round((Math.round(nt[0]*10) - tenths)) / 10};
+  }
+  var view = {
+    kind:kind, label:rule.short, title:rule.label, emoji:rule.emoji, pay_month:rule.pay_month,
+    points:Math.round(tenths)/10, base:Number(base||0),
+    mult:bonusMult(kind, tenths), amount:bonusAmount(kind, tenths, grade, base), next:next,
+    period_start:dateKey(start), period_end:dateKey(end),
+    period_label:(start.getMonth()+1)+'/'+start.getDate()+'〜'+(end.getMonth()+1)+'/'+end.getDate(),
+    period_year:start.getFullYear()
+  };
+  if(kind === 'annual'){
+    var coefTiers = bonusCfg().point_coef;
+    var pidx = tierIndex(coefTiers, tenths);
+    var pnext = null;
+    if(pidx > 0){
+      var pt = coefTiers[pidx-1];
+      pnext = {min:pt[0], coef:pt[1], to_next:Math.round(Math.round(pt[0]*10) - tenths) / 10};
+    }
+    view.point_coef = pointCoef(tenths);
+    view.grade_coef = gradeCoef(grade);
+    view.factor = bonusFactor(kind, tenths, grade);
+    view.point_next = pnext;
+  }
+  return view;
+}
+function bonusCalcFor(ledger, c, now){
+  now = now || new Date();
+  var year = now.getFullYear();
+  var grade = gradeOf(c);
+  var out = {year:year, grade_avg:grade};
+  BONUS_KINDS.forEach(function(kind){
+    var p = bonusPeriod(kind, year);
+    var t = 0;
+    ledger.forEach(function(l){
+      if(l.child_id !== c.id || l.kind !== 'chore' || l.reverted) return;
+      var k = String(l.created_at).slice(0,10);
+      if(k < dateKey(p.start) || k > dateKey(p.end)) return;
+      t += pointsTenths(l.points);
+    });
+    out[kind] = bonusCalcView(kind, t, c.base_salary, grade, p.start, p.end);
+  });
+  var nowKind = currentPointsKind(now);
+  var cur = {};
+  for(var key in out[nowKind]) cur[key] = out[nowKind][key];
+  out.current = cur;
+  return out;
+}
+function bonusPointText(p){
+  if(!p) return '-';
+  return fmtPoints(pointsTenths(p.points)) + '点';
+}
+function bonusAmountText(p){
+  if(!p) return '-';
+  return yen(p.amount);
+}
+function fmtFactor(f){
+  var s = Number(f || 0).toFixed(2).replace(/0+$/, '');
+  if(s.charAt(s.length-1) === '.') s += '0';
+  return s;
+}
+function bonusLabelText(kind, tenths, grade){
+  var r = BONUS_RULES[kind];
+  var mult = bonusMult(kind, tenths).toFixed(1);
+  if(kind === 'annual'){
+    return r.emoji + ' ' + r.label + '（' + fmtPoints(tenths) + '点・' + mult + '倍 × 計数' +
+      fmtFactor(bonusFactor(kind, tenths, grade)) + '）';
+  }
+  return r.emoji + ' ' + r.label + '（' + fmtPoints(tenths) + '点・' + mult + '倍）';
+}
+function bonusRulesPublic(){
+  var cfg = bonusCfg();
+  var rules = {};
+  BONUS_KINDS.forEach(function(kind){
+    var r = BONUS_RULES[kind];
+    rules[kind] = {kind:kind, label:r.label, short:r.short, emoji:r.emoji, pay_month:r.pay_month,
+                   period_label:r.period_label,
+                   tiers:cfg[kind].tiers.map(function(t){ return {min:t[0], mult:t[1]}; })};
+  });
+  rules.point_coef = cfg.point_coef.map(function(t){ return {min:t[0], coef:t[1]}; });
+  rules.grade_coef = cfg.grade_coef.map(function(t){ return {min:t[0], coef:t[1]}; });
+  rules.defaults = cfgToPublic(defaultBonusCfg());
+  rules.grade_default = DEFAULT_GRADE_AVG;
+  rules.points_max = POINTS_MAX;
+  return rules;
+}
+
 /* お試し版（localStorage）用のかんたんなハッシュ。
    本番（server.py）は PBKDF2-SHA256 で保存します。 */
 function simpleHash(s){
@@ -886,12 +1184,36 @@ LocalStore.prototype.ensureDb = function(db){
   if(!db.meta) db.meta = {};
   if(db.meta.close_day == null) db.meta.close_day = 0;
   if(db.meta.pay_day == null) db.meta.pay_day = 1;
+  if(db.meta.bonus_enabled == null) db.meta.bonus_enabled = true;
   if(!db.meta.bonus_months) db.meta.bonus_months = DEFAULT_BONUS_MONTHS.slice();
+  if(db.meta.bonus_months_v2 == null){
+    /* 旧い初期値（4・8・12月）のままなら、新しい初期値（6・12・1月）にする */
+    var bm0 = db.meta.bonus_months;
+    if(bm0 && bm0.length === 3 && bm0.slice().sort(function(a,b){ return a-b; }).join(',') === '4,8,12'){
+      db.meta.bonus_months = DEFAULT_BONUS_MONTHS.slice();
+    }
+    db.meta.bonus_months_v2 = 1;
+  }
   var self = this;
+  (db.chores || []).forEach(function(ch){
+    if(ch.points == null){
+      ch.points = (DEFAULT_CHORE_POINTS[String(ch.code)] != null)
+        ? DEFAULT_CHORE_POINTS[String(ch.code)]
+        : Math.round(Number(ch.amount || 0) * 0.03 * 10) / 10;
+    }
+  });
+  (db.ledger || []).forEach(function(l){
+    if(l.kind !== 'chore' || l.points != null) return;
+    for(var i=0;i<(db.chores||[]).length;i++){
+      if(db.chores[i].code === l.code){ l.points = db.chores[i].points; return; }
+    }
+    l.points = 0;
+  });
   (db.children || []).forEach(function(c){
     if(c.interest_rate == null) c.interest_rate = 10;
     if(c.bonus_amount == null) c.bonus_amount = BONUS_AMOUNT_DEFAULT;
     if(c.bonus_month === undefined) c.bonus_month = null;
+    if(c.grade_avg == null) c.grade_avg = DEFAULT_GRADE_AVG;
     self.ensureKidPw(c);
   });
   if(!db.admins || !db.admins.length){
@@ -1022,17 +1344,17 @@ LocalStore.prototype.seed = function(){
   var day = function(n){ return new Date(now.getTime() - n*86400000); };
 
   db.children = [
-    {id:1, name:'子ども1', emoji:'🐣', color:'#FF8A5B', nfc_uid:'04A1B2C3', base_salary:500, interest_rate:10, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:1},
-    {id:2, name:'子ども2', emoji:'🐼', color:'#2FBFA3', nfc_uid:'04D4E5F6', base_salary:500, interest_rate:10, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:2},
-    {id:3, name:'子ども3', emoji:'🦊', color:'#7C8CF8', nfc_uid:'04AABBCC', base_salary:500, interest_rate:10, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:3}
+    {id:1, name:'子ども1', emoji:'🐣', color:'#FF8A5B', nfc_uid:'04A1B2C3', base_salary:500, interest_rate:10, grade_avg:60, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:1},
+    {id:2, name:'子ども2', emoji:'🐼', color:'#2FBFA3', nfc_uid:'04D4E5F6', base_salary:500, interest_rate:10, grade_avg:72, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:2},
+    {id:3, name:'子ども3', emoji:'🦊', color:'#7C8CF8', nfc_uid:'04AABBCC', base_salary:500, interest_rate:10, grade_avg:85, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:3}
   ];
   var self0 = this;
   db.children.forEach(function(c){ self0.ensureKidPw(c); });
   db.chores = [
-    {code:'A', label:'お風呂そうじ', amount:100, emoji:'🛁', sort:0},
-    {code:'B', label:'お皿あらい', amount:50, emoji:'🍽️', sort:1},
-    {code:'C', label:'ふとんたたみ', amount:30, emoji:'🛏️', sort:2},
-    {code:'D', label:'くつそろえ', amount:10, emoji:'👟', sort:3}
+    {code:'A', label:'お風呂そうじ', amount:100, emoji:'🛁', points:3.0, sort:0},
+    {code:'B', label:'お皿あらい', amount:50, emoji:'🍽️', points:1.5, sort:1},
+    {code:'C', label:'ふとんたたみ', amount:30, emoji:'🛏️', points:0.9, sort:2},
+    {code:'D', label:'くつそろえ', amount:10, emoji:'👟', points:0.1, sort:3}
   ];
 
   var p15 = new Date(prev.getFullYear(), prev.getMonth(), 15, 16, 30, 0);
@@ -1043,17 +1365,17 @@ LocalStore.prototype.seed = function(){
   };
 
   add(1,'adjust','くりこし（デモ）',{wallet:1000, at:isoLocal(p15)});
-  add(1,'chore','お風呂そうじ',{wallet:100, code:'A', at:isoLocal(p20)});
-  add(1,'chore','お皿あらい',{wallet:50, code:'B', at:isoLocal(new Date(p20.getTime()+3600000))});
+  add(1,'chore','お風呂そうじ',{wallet:100, code:'A', points:3.0, at:isoLocal(p20)});
+  add(1,'chore','お皿あらい',{wallet:50, code:'B', points:1.5, at:isoLocal(new Date(p20.getTime()+3600000))});
   add(1,'deposit','パパバンクへあずける',{wallet:-800, savings:800, at:isoLocal(day(1))});
 
   add(2,'adjust','くりこし（デモ）',{wallet:600, at:isoLocal(p15)});
-  add(2,'chore','ふとんたたみ',{wallet:30, code:'C', at:isoLocal(p20)});
-  add(2,'chore','くつそろえ',{wallet:10, code:'D', at:isoLocal(day(2))});
+  add(2,'chore','ふとんたたみ',{wallet:30, code:'C', points:0.9, at:isoLocal(p20)});
+  add(2,'chore','くつそろえ',{wallet:10, code:'D', points:0.1, at:isoLocal(day(2))});
   add(2,'deposit','パパバンクへあずける',{wallet:-400, savings:400, at:isoLocal(day(1))});
 
   add(3,'adjust','くりこし（デモ）',{wallet:1200, at:isoLocal(p15)});
-  add(3,'chore','お風呂そうじ',{wallet:100, code:'A', at:isoLocal(day(3))});
+  add(3,'chore','お風呂そうじ',{wallet:100, code:'A', points:3.0, at:isoLocal(day(3))});
   add(3,'deposit','パパバンクへあずける',{wallet:-1000, savings:1000, at:isoLocal(day(1))});
 
   return db;
@@ -1074,6 +1396,7 @@ LocalStore.prototype._addLedger = function(db, childId, kind, label, opts){
     wallet_delta: wd, savings_delta: sd, cash_delta: cd,
     wallet_after: nw, savings_after: ns, month: opts.month||null, note: opts.note||null,
     reverted: false, ref_id: opts.refId||null,
+    points: (opts.points == null ? null : Math.round(Number(opts.points)*10)/10),
     created_at: opts.at || isoLocal(this.now())
   };
   db.ledger.push(row);
@@ -1108,11 +1431,19 @@ LocalStore.prototype.monthly = function(force){
       c.salary_month = month;
       changed = true;
     }
-    /* ボーナス（年3回の設定月の支払日） */
+    /* ボーナス（年3回の設定月の支払日）: お手伝いの点数から自動計算 */
     var bMonths = this.bonusMonths();
-    if(bMonths.indexOf(this.now().getMonth()+1) >= 0 && c.bonus_month !== month){
-      var bonus = Number(c.bonus_amount || 0);
-      if(bonus > 0) this._addLedger(db, c.id, 'bonus', '🎁 ボーナス（'+(this.now().getMonth()+1)+'月）', {savings:bonus, month:month});
+    if(this.bonusMaster() && bMonths.indexOf(this.now().getMonth()+1) >= 0 && c.bonus_month !== month){
+      var bkind = BONUS_KIND_BY_MONTH[this.now().getMonth()+1];
+      var bonus = 0, blabel = '';
+      if(bkind){
+        var bres = this.bonusPaymentFor(c, bkind, this.now().getFullYear());
+        bonus = bres.amount; blabel = bres.label;
+      } else {
+        bonus = Number(c.bonus_amount || 0);
+        blabel = '🎁 ボーナス（'+(this.now().getMonth()+1)+'月）';
+      }
+      if(bonus > 0) this._addLedger(db, c.id, 'bonus', blabel, {savings:bonus, month:month});
       c.bonus_month = month;
       changed = true;
     }
@@ -1220,7 +1551,26 @@ LocalStore.prototype.child = function(id){
   return null;
 };
 
+/* その回のボーナスの金額とラベル（お試し版）。payYear は 支給する年 */
+LocalStore.prototype.bonusPaymentFor = function(c, kind, payYear){
+  var year = payYear - (kind === 'annual' ? 1 : 0);
+  var p = bonusPeriod(kind, year);
+  var grade = gradeOf(c);
+  var s = dateKey(p.start), e = dateKey(p.end), t = 0;
+  this.db.ledger.forEach(function(l){
+    if(l.child_id !== c.id || l.kind !== 'chore' || l.reverted) return;
+    var k = String(l.created_at).slice(0,10);
+    if(k < s || k > e) return;
+    t += pointsTenths(l.points);
+  });
+  return {points:Math.round(t)/10, amount:bonusAmount(kind, t, grade, c.base_salary),
+          label:bonusLabelText(kind, t, grade)};
+};
+
 /* ---- ボーナス（年3回・お試し版） ---- */
+LocalStore.prototype.bonusMaster = function(){
+  return this.db.meta.bonus_enabled !== false;
+};
 LocalStore.prototype.bonusMonths = function(){
   var m = this.db.meta && this.db.meta.bonus_months;
   if(!m || !m.length) return [];
@@ -1246,9 +1596,13 @@ LocalStore.prototype.nextBonus = function(){
     if(pay.getTime() < today.getTime()) continue;
     if(pay.getTime() === today.getTime() && this.db.meta.payday_done_month === monthKey(m)) continue;
     var wd = '日月火水木金土'[pay.getDay()];
+    var bkind = BONUS_KIND_BY_MONTH[m.getMonth()+1] || '';
     return {month:m.getMonth()+1, year:m.getFullYear(), pay:dateKey(pay),
             pay_label:(pay.getMonth()+1)+'月'+pay.getDate()+'日（'+wd+'）',
-            month_label:(m.getMonth()+1)+'月'};
+            month_label:(m.getMonth()+1)+'月', kind:bkind,
+            kind_label: bkind ? BONUS_RULES[bkind].short : 'ボーナス',
+            kind_title: bkind ? BONUS_RULES[bkind].label : 'ボーナス',
+            rule: bkind ? BONUS_RULES[bkind].period_label : ''};
   }
   return null;
 };
@@ -1310,6 +1664,7 @@ LocalStore.prototype.rowView = function(r){
 };
 
 LocalStore.prototype.buildState = function(message){
+  setBonusCfg(this.db.meta && this.db.meta.bonus_rules);
   this.monthly();
   var db = this.db, self = this;
   var now = this.now(), today = dateKey(now), month = this.monthKey();
@@ -1342,6 +1697,7 @@ LocalStore.prototype.buildState = function(message){
     return {
       id:c.id, name:c.name, emoji:c.emoji, color:c.color, nfc_uid:c.nfc_uid||'',
       base_salary:c.base_salary, interest_rate: rateOf(c),
+      grade_avg: gradeOf(c), points: bonusCalcFor(db.ledger, c, self.now()),
       bonus_amount: Number(c.bonus_amount || 0),
       bonus_paid: c.bonus_month===month,
       wallet:c.wallet, savings:c.savings, total:c.wallet+c.savings,
@@ -1390,17 +1746,28 @@ LocalStore.prototype.buildState = function(message){
   pend.forEach(function(p){ pendingList = pendingList.concat(pendOf(p.child_id).filter(function(x){ return x.id===p.id; })); });
 
   var st = {
-    ok:true, app:{name:'パパバンク', version:'1.4.0'},
+    ok:true, app:{name:'パパバンク', version:'1.5.0'},
     now: isoLocal(now), date: today, month: month,
     interest:{rate_pct:RATE, rounding:'floor', rounding_label:'1円未満は切り捨て',
               method:'daily_average', method_label:'日割り平均残高',
               schedule:'毎月'+(sched.pay_day?sched.pay_day+'日':'末日')},
     schedule: sched,
-    bonus: {enabled: this.bonusMonths().length > 0, months: this.bonusMonths(),
-            label: this.bonusLabel(), max_months: MAX_BONUS_MONTHS,
-            amount_default: BONUS_AMOUNT_DEFAULT, next: this.nextBonus()},
+    bonus: (function(self){
+      var months = self.bonusMonths(), master = self.bonusMaster();
+      var rounds = {};
+      BONUS_KINDS.forEach(function(kind){
+        rounds[kind] = !!(master && months.indexOf(BONUS_RULES[kind].pay_month) >= 0);
+      });
+      var active = !!(master && months.length);
+      return {master:master, enabled:active, active:active,
+              count:BONUS_KINDS.filter(function(k){ return rounds[k]; }).length,
+              rounds:rounds, months:months, label:self.bonusLabel(),
+              max_months:MAX_BONUS_MONTHS, amount_default:BONUS_AMOUNT_DEFAULT,
+              next: active ? self.nextBonus() : null, rules: bonusRulesPublic()};
+    })(this),
     chores: db.chores.slice().sort(function(a,b){ return a.sort-b.sort; }).map(function(ch){
       return {code:ch.code, label:ch.label, amount:ch.amount, emoji:ch.emoji,
+              points: Math.round(Number(ch.points || 0)*10)/10,
               fixed: 'ABCD'.indexOf(String(ch.code)) >= 0};
     }),
     children: children, scan: scan, unregistered: unregistered, activity: activity,
@@ -1464,6 +1831,7 @@ LocalStore.prototype.opButton = function(code){
   if(!db.pending) db.pending = [];
   db.pending.push({
     id: db.seq++, child_id: c.id, code: chore.code, label: chore.label, amount: chore.amount,
+    points: Math.round(Number(chore.points || 0)*10)/10,
     status: 'pending', created_at: isoLocal(this.now()), decided_at: null, ledger_id: null
   });
   db.meta.last_scan_ts = 0;   // 1スキャン1回
@@ -1485,7 +1853,8 @@ LocalStore.prototype.opApprove = function(pid){
   if(p.status === 'canceled') throw new Error('この しんせい は こどもが とりけしました');
   var c = this.child(p.child_id);
   var row = this._addLedger(db, p.child_id, 'chore', p.label,
-    {wallet:p.amount, code:p.code, note:'承認待ち #' + p.id + ' を ' + (this.adminName || 'パパ') + ' が承認'});
+    {wallet:p.amount, code:p.code, points:p.points,
+     note:'承認待ち #' + p.id + ' を ' + (this.adminName || 'パパ') + ' が承認'});
   p.status = 'approved'; p.decided_at = isoLocal(this.now()); p.ledger_id = row.id;
   db.version++; this.persist();
   return {message: c.name+' の「'+p.label+'」'+yen(p.amount)+'を承認しました', amount:p.amount};
@@ -1728,6 +2097,7 @@ LocalStore.prototype.request = function(method, path, body){
       if(!db.pending) db.pending = [];
       /* 同じお手伝いは 承認待ちがあっても 何度でも 追加で しんせいできる */
       db.pending.push({id: db.seq++, child_id: kc4.id, code: kch.code, label: kch.label, amount: kch.amount,
+                       points: Math.round(Number(kch.points || 0)*10)/10,
                        status:'pending', created_at: isoLocal(this.now()), decided_at:null, ledger_id:null});
       db.version++; this.persist();
       var kst2 = this.buildState('⏳ パパに しんせいしたよ！「'+kch.label+'」'+yen(kch.amount));
@@ -1830,7 +2200,8 @@ LocalStore.prototype.request = function(method, path, body){
       var chore = null;
       for(var i=0;i<db.chores.length;i++){ if(db.chores[i].code===String(body.code).toUpperCase()) chore = db.chores[i]; }
       if(!chore) throw new Error('お手伝いが見つかりません');
-      this._addLedger(db, Number(body.child_id), 'chore', chore.label, {wallet:chore.amount, code:chore.code});
+      this._addLedger(db, Number(body.child_id), 'chore', chore.label,
+                      {wallet:chore.amount, code:chore.code, points:chore.points});
       db.version++; this.persist();
       msg = chore.label+' を記録しました（+'+yen(chore.amount)+'）';
     }
@@ -1922,6 +2293,11 @@ LocalStore.prototype.request = function(method, path, body){
         if(isNaN(ir) || ir<0 || ir>100 || ir !== Math.floor(ir)) throw new Error('月利は0〜100の整数（%）で入力してください');
         c7.interest_rate = ir;
       }
+      if(body.grade_avg !== undefined){
+        var ga = Number(body.grade_avg);
+        if(isNaN(ga) || ga<0 || ga>100) throw new Error('評定平均は0〜100で入力してください');
+        c7.grade_avg = Math.round(ga*10)/10;
+      }
       if(body.nfc_uid !== undefined){
         var nu = String(body.nfc_uid||'').toUpperCase().replace(/[:\-\s]/g,'');
         if(nu){
@@ -1957,6 +2333,8 @@ LocalStore.prototype.request = function(method, path, body){
       if(isNaN(newBase) || newBase<0 || newBase>1000000 || newBase !== Math.floor(newBase)) throw new Error('基本給は0〜1,000,000円の整数で入力してください');
       var newRate = Number(body.interest_rate == null || body.interest_rate === '' ? 10 : body.interest_rate);
       if(isNaN(newRate) || newRate<0 || newRate>100 || newRate !== Math.floor(newRate)) throw new Error('月利は0〜100の整数（%）で入力してください');
+      var newGrade = Number(body.grade_avg == null || body.grade_avg === '' ? DEFAULT_GRADE_AVG : body.grade_avg);
+      if(isNaN(newGrade) || newGrade<0 || newGrade>100) throw new Error('評定平均は0〜100で入力してください');
       var palette = ['#FF8A5B','#2FBFA3','#7C8CF8','#F2B23E','#FF6FA8','#4C8DFF','#9B7BFF','#31B36B'];
       var usedColors = db.children.map(function(c){ return c.color; });
       var newColor = palette.filter(function(c){ return usedColors.indexOf(c) < 0; })[0] || palette[db.children.length % palette.length];
@@ -1967,7 +2345,8 @@ LocalStore.prototype.request = function(method, path, body){
         do { newUid = randomUid(); } while(db.children.some(function(c){ return c.nfc_uid === newUid; }));
       }
       var nc = {id:newId, name:newName, emoji:newEmoji.slice(0,4), color:newColor, nfc_uid:newUid,
-                base_salary:newBase, interest_rate:newRate, wallet:0, savings:0, salary_month:null, interest_month:null, sort:newSort};
+                base_salary:newBase, interest_rate:newRate, grade_avg:Math.round(newGrade*10)/10,
+                wallet:0, savings:0, salary_month:null, interest_month:null, sort:newSort};
       var newPw = String(body.kid_password||'').trim();
       if(newPw){
         if(newPw.length < 4) throw new Error('パスワードは4文字以上にしてください');
@@ -2002,15 +2381,18 @@ LocalStore.prototype.request = function(method, path, body){
       var chAmount = Number(body.amount == null ? 0 : body.amount);
       if(isNaN(chAmount) || chAmount < 0 || chAmount > 1000000 || chAmount !== Math.floor(chAmount)) throw new Error('金額は0〜1,000,000円の整数で入れてください');
       var chEmoji = String(body.emoji == null ? '' : body.emoji).trim() || '⭐';
+      var chPoints = Number(body.points == null || body.points === '' ? Math.round(chAmount * 0.03 * 10) / 10 : body.points);
+      if(isNaN(chPoints) || chPoints < 0 || chPoints > POINTS_MAX) throw new Error('点数は0〜' + POINTS_MAX + '点で入れてください');
       var chFree = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(function(c){
         return !db.chores.some(function(x){ return x.code === c; });
       });
       if(!chFree.length) throw new Error('あいている お手伝いの番号が ありません');
       var chCode = chFree[0];
       var chSort = db.chores.reduce(function(mx,c){ return Math.max(mx, c.sort||0); }, 0) + 1;
-      db.chores.push({code:chCode, label:chLabel, amount:chAmount, emoji:chEmoji.slice(0,4), sort:chSort});
+      db.chores.push({code:chCode, label:chLabel, amount:chAmount, emoji:chEmoji.slice(0,4),
+                      points:Math.round(chPoints*10)/10, sort:chSort});
       db.version++; this.persist();
-      msg = 'お手伝い「'+chLabel+'」（'+yen(chAmount)+'・'+chCode+'）を追加しました';
+      msg = 'お手伝い「'+chLabel+'」（'+yen(chAmount)+'・'+fmtPoints(pointsTenths(chPoints))+'点・'+chCode+'）を追加しました';
       extra = {code: chCode};
     }
     else if((m = p.match(/^\/api\/chores\/([A-Za-z])\/delete$/))){
@@ -2036,8 +2418,13 @@ LocalStore.prototype.request = function(method, path, body){
         ch.amount = Math.floor(am);
       }
       if(body.emoji !== undefined && String(body.emoji).trim()) ch.emoji = String(body.emoji).trim().slice(0,4);
+      if(body.points !== undefined){
+        var pv = Number(body.points);
+        if(isNaN(pv) || pv < 0 || pv > POINTS_MAX) throw new Error('点数は0〜' + POINTS_MAX + '点で入れてください');
+        ch.points = Math.round(pv*10)/10;
+      }
       db.version++; this.persist();
-      msg = code+' を「'+ch.label+' '+yen(ch.amount)+'」に変更しました';
+      msg = code+' を「'+ch.label+' '+yen(ch.amount)+'・'+fmtPoints(pointsTenths(ch.points))+'点」に変更しました';
     }
     else if((m = p.match(/^\/api\/ledger\/(\d+)\/revert$/))){
       var row = null;
@@ -2056,8 +2443,10 @@ LocalStore.prototype.request = function(method, path, body){
     else if(p === '/api/bulk'){
       var kList = body.children || [], cList = body.chores || [], sched = body.schedule || null;
       var bMonthsIn = body.bonus_months;
+      var bRulesIn = body.bonus_rules;
+      var bEnabledIn = body.bonus_enabled;
       var kidNew = [], chNew = [], bi, kk;
-      if(!kList.length && !cList.length && !sched && bMonthsIn == null) throw new Error('保存する内容がありません');
+      if(!kList.length && !cList.length && !sched && bMonthsIn == null && bRulesIn == null) throw new Error('保存する内容がありません');
       for(bi=0; bi<kList.length; bi++){
         kk = this.child(kList[bi].id);
         if(!kk) throw new Error('子どもが見つかりません');
@@ -2069,7 +2458,9 @@ LocalStore.prototype.request = function(method, path, body){
         if(isNaN(kr) || kr<0 || kr>100 || kr !== Math.floor(kr)) throw new Error('月利は0〜100の整数（%）で入力してください');
         var kb = Number(kList[bi].bonus_amount == null || kList[bi].bonus_amount === '' ? (kk.bonus_amount || 0) : kList[bi].bonus_amount);
         if(isNaN(kb) || kb<0 || kb>1000000 || kb !== Math.floor(kb)) throw new Error('ボーナス金額は0〜1,000,000円の整数で入力してください');
-        kidNew.push({row:kk, name:kn, salary:ks, rate:kr, bonus:kb});
+        var kg = Number(kList[bi].grade_avg == null || kList[bi].grade_avg === '' ? gradeOf(kk) : kList[bi].grade_avg);
+        if(isNaN(kg) || kg<0 || kg>100) throw new Error('評定平均は0〜100で入力してください');
+        kidNew.push({row:kk, name:kn, salary:ks, rate:kr, bonus:kb, grade:kg});
       }
       var pwNew = [];
       for(bi=0; bi<kList.length; bi++){
@@ -2088,7 +2479,9 @@ LocalStore.prototype.request = function(method, path, body){
         var ca = Number(cList[bi].amount == null ? cc.amount : cList[bi].amount);
         if(isNaN(ca) || ca<0 || ca>1000000 || ca !== Math.floor(ca)) throw new Error('金額は0〜1,000,000円の整数で入力してください');
         var cem = String(cList[bi].emoji == null ? cc.emoji : cList[bi].emoji).trim() || cc.emoji;
-        chNew.push({row:cc, label:cl, amount:ca, emoji:cem.slice(0,4)});
+        var cpt = Number(cList[bi].points == null || cList[bi].points === '' ? (cc.points || 0) : cList[bi].points);
+        if(isNaN(cpt) || cpt < 0 || cpt > POINTS_MAX) throw new Error('点数は0〜' + POINTS_MAX + '点で入れてください');
+        chNew.push({row:cc, label:cl, amount:ca, emoji:cem.slice(0,4), points:Math.round(cpt*10)/10});
       }
       var schedNew = null;
       if(sched){
@@ -2097,8 +2490,8 @@ LocalStore.prototype.request = function(method, path, body){
         if((scd < 0 || scd > 28) || (spd < 0 || spd > 28)) throw new Error('日は1〜28日、または末日で選んでください');
         schedNew = [scd, spd];
       }
-      kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; k.row.interest_rate = k.rate; k.row.bonus_amount = k.bonus; });
-      chNew.forEach(function(c){ c.row.label = c.label; c.row.amount = c.amount; c.row.emoji = c.emoji; });
+      kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; k.row.interest_rate = k.rate; k.row.bonus_amount = k.bonus; k.row.grade_avg = Math.round(k.grade*10)/10; });
+      chNew.forEach(function(c){ c.row.label = c.label; c.row.amount = c.amount; c.row.emoji = c.emoji; c.row.points = c.points; });
       pwNew.forEach(function(p){ this._setKidPw(p.row, p.pw); }, this);
       if(schedNew){ db.meta.close_day = schedNew[0]; db.meta.pay_day = schedNew[1]; }
       var bmNew = null;
@@ -2121,7 +2514,26 @@ LocalStore.prototype.request = function(method, path, body){
       if(chNew.length) parts.push('お手伝い ' + chNew.length + '件');
       if(schedNew) parts.push('締め日 ' + (schedNew[0]?schedNew[0]+'日':'末日') + '・支払日 ' + (schedNew[1]?schedNew[1]+'日':'末日'));
       if(bmNew){ db.meta.bonus_months = bmNew; parts.push('ボーナス ' + (bmNew.length ? bmNew.map(function(x){ return x+'月'; }).join('・') : 'なし')); }
+      if(bEnabledIn != null){
+        this.db.meta.bonus_enabled = !!bEnabledIn;
+        parts.push('ボーナス機能 ' + (bEnabledIn ? 'ON' : 'OFF'));
+      }
+      if(bRulesIn != null){
+        var cfgNew = (typeof bRulesIn === 'string') ? defaultBonusCfg() : normalizeBonusCfg(bRulesIn);
+        checkBonusCfg(cfgNew, '点数ルール');
+        db.meta.bonus_rules = cfgToPublic(cfgNew);
+        setBonusCfg(db.meta.bonus_rules);
+        parts.push('点数ルール');
+      }
       msg = parts.join('・') + ' の設定をまとめて保存しました';
+    }
+    else if(p === '/api/bonus/toggle'){
+      this._requireAdmin();
+      var ben = body.enabled;
+      if(typeof ben === 'string') ben = !(ben.trim().toLowerCase() === '0' || ben.trim().toLowerCase() === 'false' || ben.trim().toLowerCase() === 'off');
+      this.db.meta.bonus_enabled = !!ben;
+      db.version++; this.persist();
+      msg = ben ? 'ボーナス機能を ON にしました' : 'ボーナス機能を OFF にしました（点数・ボーナスは 支給されません）';
     }
     else if(p === '/api/bonus/run'){
       var bTarget = body.child_id;
@@ -2130,26 +2542,52 @@ LocalStore.prototype.request = function(method, path, body){
       if(bWhere !== 'savings' && bWhere !== 'wallet') throw new Error('入金先は「パパバンク」か「つかえるお金」から選んでください');
       var bNote = String(body.note == null ? '' : body.note).trim();
       if(bNote.length > 20) throw new Error('メモは20文字までにしてください');
+      if(!this.bonusMaster()) throw new Error('ボーナス機能がオフです。管理画面で ボーナスを ON にしてください');
+      var bMode = String(body.mode || 'amount').trim();
+      var bKind = null;
+      if(BONUS_RULES[bMode]){ bKind = bMode; bMode = 'points'; }
+      if(bMode === 'points'){
+        bKind = String(body.kind || bKind || '').trim();
+        if(!BONUS_RULES[bKind]) throw new Error('上半期・下半期・お年玉の どれかを選んでください');
+      } else if(bMode !== 'amount' && bMode !== 'manual' && bMode !== ''){
+        throw new Error('支給のしかたが正しくありません');
+      }
       var bAmount = null;
-      if(body.amount != null && body.amount !== ''){
+      if(bMode !== 'points' && body.amount != null && body.amount !== ''){
         bAmount = Number(body.amount);
         if(isNaN(bAmount) || bAmount < 1 || bAmount > 1000000 || bAmount !== Math.floor(bAmount)) throw new Error('ボーナス金額は1〜1,000,000円の整数で入力してください');
       }
       var bRows = bAll ? this.db.children.slice() : [this.child(bTarget)];
       if(!bRows.length || (bRows.length===1 && !bRows[0])) throw new Error('子どもが見つかりません');
       var bLabel = '🎁 ボーナス' + (bNote ? '（' + bNote + '）' : '');
-      var bPaid = [], selfB = this;
+      var bPaid = [], selfB = this, bYear = this.now().getFullYear();
       bRows.forEach(function(c){
-        var amt = bAmount == null ? Number(c.bonus_amount || 0) : bAmount;
+        var amt, rowLabel;
+        if(bKind){
+          var bp = bonusPeriod(bKind, bYear);
+          var bt = 0;
+          db.ledger.forEach(function(l){
+            if(l.child_id !== c.id || l.kind !== 'chore' || l.reverted) return;
+            var k = String(l.created_at).slice(0,10);
+            if(k < dateKey(bp.start) || k > dateKey(bp.end)) return;
+            bt += pointsTenths(l.points);
+          });
+          amt = bonusAmount(bKind, bt, gradeOf(c), c.base_salary);
+          rowLabel = bonusLabelText(bKind, bt, gradeOf(c)) + (bNote ? '（' + bNote + '）' : '');
+        } else {
+          amt = bAmount == null ? Number(c.bonus_amount || 0) : bAmount;
+          rowLabel = bLabel;
+        }
         if(amt <= 0) return;
-        if(bWhere === 'wallet') selfB._addLedger(db, c.id, 'bonus', bLabel, {wallet:amt});
-        else selfB._addLedger(db, c.id, 'bonus', bLabel, {savings:amt});
+        if(bWhere === 'wallet') selfB._addLedger(db, c.id, 'bonus', rowLabel, {wallet:amt});
+        else selfB._addLedger(db, c.id, 'bonus', rowLabel, {savings:amt});
         bPaid.push({name:c.name, amount:amt});
       });
       if(!bPaid.length) throw new Error('支給するボーナスが0円です。金額を入れてください');
       db.version++; this.persist();
       var bTotal = bPaid.reduce(function(s,x){ return s+x.amount; }, 0);
-      msg = bPaid.map(function(x){ return x.name; }).join('、') + ' に ' + yen(bTotal) + ' のボーナスを支給しました（' + (bWhere === 'savings' ? 'パパバンク' : 'つかえるお金') + '）';
+      var bWhat = bKind ? BONUS_RULES[bKind].label : 'ボーナス';
+      msg = bPaid.map(function(x){ return x.name; }).join('、') + ' に ' + yen(bTotal) + ' の' + bWhat + 'を支給しました（' + (bWhere === 'savings' ? 'パパバンク' : 'つかえるお金') + '）';
     }
     else if(p === '/api/monthly/run'){
       this.monthly(true);
@@ -2278,7 +2716,7 @@ var ui = {
   randomUid:randomUid(),
   adminAuthed:false, adminToken:null,
   kidUnlocked:null, kidLastTouch:0,
-  pendingView:false, bulkDirty:false,
+  pendingView:false, bulkDirty:false, draft:{},
   family:null, familyVerified:false, keepLogin:false, pendingUid:null,
   papaView:'top', papaChildId:null,
   adminName:'', adminIcon:'', seenResolved:{}, seenResolvedReady:false,
@@ -2298,7 +2736,7 @@ function boot(){
   } else {
     store = new ServerStore();
     store.subscribe(applyState);
-    store.onStatus = function(){ renderTop(); renderView(); };
+    store.onStatus = function(){ renderTop(); render(); };
     store.init().then(function(){ initFamily(); }).catch(function(err){
       toast(err.message || 'サーバーにつながりません', 'err');
       initFamily();
@@ -2332,6 +2770,7 @@ function applyState(st){
   if(!st) return;
   var prev = S;
   st._at = Date.now();
+  if(st.bonus && st.bonus.rules) setBonusCfg(st.bonus.rules);
   if(st.kid_token) ui.kidToken = st.kid_token;
   S = st;
   if(!ui.kidId || !S.children.some(function(c){ return c.id === ui.kidId; })){
@@ -2796,7 +3235,38 @@ function renderTabbar(){
 function renderView(){
   if(!viewEl || !S) return;
   viewEl.innerHTML = ui.tab === 'kid' ? kidHTML() : papaHTML();
+  applyDraft();
   if(ui.tab === 'papa' && ui.adminAuthed) loadSettings(false);
+}
+
+/* 一括保存まえの 入力（下書き）を、描き直しても 消えないようにする。
+   SSE で状態が変わったときや 接続が切れたときにも、書きかけの数字が のこります。 */
+function draftKey(el){
+  if(!el || !el.getAttribute) return '';
+  var f = el.getAttribute('data-field');
+  if(!f) return '';
+  var row = el.closest ? (el.closest('[data-bulk-kid]') || el.closest('[data-bulk-chore]')) : null;
+  var ctx = '';
+  if(row){
+    ctx = row.hasAttribute('data-bulk-kid') ? ('k' + row.getAttribute('data-bulk-kid'))
+                                            : ('c' + row.getAttribute('data-bulk-chore'));
+  }
+  return ctx + '|' + f;
+}
+function saveDraft(el){
+  var k = draftKey(el);
+  if(!k) return;
+  ui.draft[k] = (el.type === 'checkbox') ? (el.checked ? '1' : '0') : el.value;
+}
+function clearDraft(){ ui.draft = {}; }
+function applyDraft(){
+  if(!viewEl || !ui.draft) return;
+  Array.prototype.forEach.call(viewEl.querySelectorAll('[data-field]'), function(el){
+    var k = draftKey(el);
+    if(!k || !Object.prototype.hasOwnProperty.call(ui.draft, k)) return;
+    if(el.type === 'checkbox') el.checked = (ui.draft[k] === '1');
+    else el.value = ui.draft[k];
+  });
 }
 
 function offlineBanner(){
@@ -3009,10 +3479,19 @@ function kidPageHTML(c){
   var sched = S.schedule || {};
   var bonus = S.bonus || {};
   var bonusLine = '';
-  if(bonus.enabled && bonus.next){
-    bonusLine = '<div class="bonus-line">🎁 つぎの ボーナス <b>' +
+  if(!bonusOn()){
+    bonusLine = '';
+  } else if(bonus.enabled && bonus.next){
+    var nKind = bonus.next.kind;
+    var nCalc = (nKind && c.points) ? c.points[nKind] : null;
+    var nAmt = nCalc ? nCalc.amount : (Number(c.bonus_amount) || 0);
+    bonusLine = '<div class="bonus-line">' + (nKind === 'annual' ? '🎍' : '🎁') +
+      ' つぎの ' + (nKind === 'annual' ? 'お年玉' : 'ボーナス') + ' <b>' +
       esc(bonus.next.pay_label || bonus.next.month_label) + '</b>' +
-      (Number(c.bonus_amount) > 0 ? ' +' + yen(c.bonus_amount) : '') + '</div>';
+      (nKind && nKind !== 'annual' ? '（' + esc(bonus.next.kind_label || '') + '）' : '') +
+      (nAmt > 0 ? ' よそう +' + yen(nAmt) : '') +
+      (nCalc ? '<br><span class="muted">いま ' + fmtPoints(pointsTenths(nCalc.points)) + '点</span>' : '') +
+      '</div>';
   } else if(Number(c.bonus_amount) > 0){
     bonusLine = '<div class="bonus-line">🎁 ボーナス ' + yen(c.bonus_amount) + '（'+esc(bonus.label || 'なし')+'）</div>';
   }
@@ -3046,6 +3525,7 @@ function kidPageHTML(c){
       (c.pending_count > 0 ? '<span>⏳ しょうにんまち '+c.pending_count+'件</span>' : '') +
     '</div>' +
   '</section>' +
+  pointsCardHTML(c) +
   pendingBox +
 
   '<section class="card bank">' +
@@ -3085,6 +3565,49 @@ function kidPageHTML(c){
   '</section>' +
 
   '<div class="endbar"><button class="btn ghost" data-act="endkid">おわる（画面をとじる）</button></div>';
+}
+
+/* 🏆 いまの おてつだい点数（こども画面）
+   つぎのボーナスが数える期間の点数、いまのランク、次のランクまでの点数、
+   その点数での ボーナス・お年玉の よそう額 を出す。 */
+function pointsCardHTML(c){
+  if(!bonusOn()) return '';
+  var p = c.points || null;
+  var cur = p ? p.current : null;
+  if(!cur) return '';
+  var isAnnual = cur.kind === 'annual';
+  var t = pointsTenths(cur.points);
+  var nextLine;
+  if(cur.next){
+    nextLine = 'あと <b>' + fmtPoints(pointsTenths(cur.next.to_next)) + '点</b> で ' +
+      Number(cur.next.mult).toFixed(1) + '倍';
+  } else {
+    nextLine = 'いまが いちばん 上のランク！';
+  }
+  var meta = '';
+  if(isAnnual){
+    meta = '計数 ' + fmtFactor(cur.factor) + '（点数' + Number(cur.point_coef).toFixed(1) +
+      ' ＋ 評定' + Number(cur.grade_coef).toFixed(1) + ' を 平均）';
+  }
+  return '<section class="card points-card">' +
+    '<div class="card-head">' +
+      '<div class="pc-title"><span class="pc-icon">🏆</span>' +
+        '<div><h2>いまの おてつだい点数</h2>' +
+        '<p>' + esc(cur.period_label) + ' の おてつだい</p></div></div>' +
+      '<span class="badge mint">' + Number(cur.mult).toFixed(1) + '倍ランク</span>' +
+    '</div>' +
+    '<div class="pc-main">' +
+      '<div class="pc-big">' + fmtPoints(t) + '<span>点</span></div>' +
+      '<div class="pc-right">' +
+        '<div class="pc-rank">いまのランク <b>' + Number(cur.mult).toFixed(1) + '倍</b></div>' +
+        '<div class="pc-next">' + nextLine + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="pc-bonus">' + (isAnnual ? '🎍 お年玉の よそう' : '🎁 つぎの ボーナス よそう') +
+      ' <b>+' + yen(cur.amount) + '</b></div>' +
+    (meta ? '<div class="pc-meta">' + esc(meta) + '</div>' : '') +
+    '<div class="pc-note">パパが「オッケー」した お手伝いだけ 数えるよ。お金と ちがって、点数は そのまま のこるよ。</div>' +
+  '</section>';
 }
 
 function kindOf(r){
@@ -3217,43 +3740,192 @@ function monthSelectOptions(selected){
   return out;
 }
 
-function bonusCardHTML(){
-  var b = S.bonus || {enabled:false, months:[], label:'なし', next:null, amount_default:BONUS_AMOUNT_DEFAULT};
-  var months = b.months || [];
-  var slots = '';
-  for(var i=0;i<MAX_BONUS_MONTHS;i++){
-    slots += '<label class="field"><span>'+(i+1)+'回目</span>' +
-      '<select data-field="bonus_month'+(i+1)+'">'+monthSelectOptions(months[i]||0)+'</select></label>';
+/* 子どもたちの 行に出す 点数と予想ボーナス */
+function childPointsLine(c){
+  var p = c.points || null;
+  if(!p || !p.first_half) return '';
+  function one(kind, label){
+    var x = p[kind];
+    if(!x) return '';
+    return label + ' ' + fmtPoints(pointsTenths(x.points)) + '点→' + yen(x.amount);
   }
-  var sched = S.schedule || {};
+  return '<div class="kid-points">🏆 ' + one('first_half', '上半期') + ' ／ ' +
+    one('second_half', '下半期') + ' ／ ' + one('annual', '年間') +
+    (p.annual ? '（計数' + fmtFactor(p.annual.factor) + '）' : '') + '</div>';
+}
+
+/* 点数ルールの 段（120点以上 ×2.0 ／ 70〜119.9点 ×1.5 …） */
+function tierText(tiers, suffix){
+  if(!tiers || !tiers.length) return '';
+  var out = [];
+  for(var i=0;i<tiers.length;i++){
+    var t = tiers[i];
+    var label;
+    if(i === 0) label = t.min + '点以上';
+    else if(t.min > 0) label = t.min + '〜' + (tiers[i-1].min - 0.1).toFixed(1) + '点';
+    else label = '〜' + (tiers[i-1].min - 0.1).toFixed(1) + '点';
+    out.push(label + ' ×' + Number(t.mult).toFixed(1));
+  }
+  return out.join(' ／ ');
+}
+
+/* 点数の段（しきい値と 倍率・係数）の入力行。数字は ぜんぶ あとから 変えられる。 */
+function ruleRowsHTML(key, tiers, valueKey, minUnit){
+  var out = '';
+  for(var i=0;i<4;i++){
+    var t = tiers[i] || [0, 1];
+    var last = (i === 3);
+    var unit = (valueKey === 'mult') ? '倍' : '';
+    out += '<span class="be-rank">' + (i+1) + '</span>' +
+      '<input type="number" inputmode="decimal" min="0" step="0.1" value="' + Number(t[0]).toFixed(1) + '"' +
+        (last ? ' disabled aria-disabled="true"' : '') +
+        ' data-field="rule_' + key + '_' + i + '_min" aria-label="' + (i+1) + '段目のしきい値">' +
+      '<span class="be-unit">' + (last ? minUnit + '未満' : minUnit + '以上') + '</span>' +
+      '<input type="number" inputmode="decimal" min="0" step="0.1" value="' + Number(t[1]).toFixed(1) + '"' +
+        ' data-field="rule_' + key + '_' + i + '_val" aria-label="' + (i+1) + '段目の' +
+        (valueKey === 'mult' ? '倍率' : '係数') + '">' +
+      '<span class="be-unit">' + unit + '</span>';
+  }
+  return out;
+}
+
+/* 子ごとの いまの点数と 予想ボーナス（管理画面のボーナスカード） */
+function bonusPointsTableHTML(){
+  if(!S.children || !S.children.length) return '';
+  var rows = S.children.map(function(c){
+    var p = c.points || null;
+    if(!p || !p.first_half) return '';
+    var fh = p.first_half, sh = p.second_half, an = p.annual;
+    return '<div class="pt-row"><span class="pt-kid">' + esc(c.emoji) + ' ' + esc(c.name) + '</span>' +
+      '<span class="pt-cell">上半期 <b>' + fmtPoints(pointsTenths(fh.points)) + '点</b> → ' + yen(fh.amount) + '</span>' +
+      '<span class="pt-cell">下半期 <b>' + fmtPoints(pointsTenths(sh.points)) + '点</b> → ' + yen(sh.amount) + '</span>' +
+      '<span class="pt-cell">年間 <b>' + fmtPoints(pointsTenths(an.points)) + '点</b> → 🎍' + yen(an.amount) +
+        '（計数' + fmtFactor(an.factor) + '）</span></div>';
+  }).join('');
+  return '<div class="pt-table"><div class="pt-head">いまの点数と 予想ボーナス（評定平均は「こどもたち」で入力）</div>' + rows + '</div>';
+}
+
+function bonusMaster(){ return !!(S && S.bonus && S.bonus.master !== false); }
+function bonusOn(){ return !!(S && S.bonus && S.bonus.enabled); }
+
+function bonusRoundRow(kind){
+  var r = BONUS_RULES[kind];
+  var on = !!(S.bonus && S.bonus.rounds && S.bonus.rounds[kind]);
+  return '<label class="round-row">' +
+    '<input type="checkbox" data-field="round_' + kind + '"' + (on ? ' checked' : '') + '>' +
+    '<span class="round-name">' + r.emoji + ' ' + r.label + '</span>' +
+    '<span class="round-when">' + r.period_label + ' → ' + r.pay_month + '月の支払日</span>' +
+  '</label>';
+}
+
+function bonusCardHTML(){
+  var b = S.bonus || {master:false, enabled:false, months:[], label:'なし', next:null,
+                      amount_default:BONUS_AMOUNT_DEFAULT, rounds:{}, rules:{}};
+  var master = (b.master !== false);
+  var activeCount = Number(b.count || 0);
+  var toggle = '<label class="switch-row">' +
+      '<input type="checkbox" id="bonus-enabled"' + (master ? ' checked' : '') + ' aria-label="ボーナス機能を使う">' +
+      '<span class="switch-name">🎁 ボーナス機能を使う</span>' +
+      '<em class="switch-state' + (master ? ' on' : '') + '">' + (master ? 'ON' : 'OFF') + '</em>' +
+    '</label>';
+  if(!master){
+    return '<section class="section">' +
+      '<div class="section-head"><h2>🎁 ボーナス</h2><span class="muted">つかう／つかわない</span></div>' +
+      '<div class="card">' + toggle +
+        '<p class="fineprint" style="margin-bottom:0">OFF のあいだは、お手伝いの点数・ボーナス・お年玉の 計算や 支給は しません。こども画面の「いまの おてつだい点数」や「つぎの ボーナス」も 出ません。ON にすると 下の設定項目が 出てきます。</p>' +
+      '</div>' +
+    '</section>';
+  }
+  var roundRows = BONUS_KINDS.map(bonusRoundRow).join('');
+  var firstEditor = true;
+  var editors = BONUS_KINDS.map(function(kind){
+    var rule = BONUS_RULES[kind];
+    var on = !!(b.rounds && b.rounds[kind]);
+    if(!on) return '';
+    var tiers = ((b.rules && b.rules[kind] && b.rules[kind].tiers) || []).map(function(t){
+      return [Number(t.min), Number(t.mult)];
+    });
+    while(tiers.length < 4) tiers.push([0, 1]);
+    var op = firstEditor ? ' open' : '';
+    firstEditor = false;
+    return '<details class="be-block"' + op + '>' +
+      '<summary>' + rule.emoji + ' ' + rule.label +
+        '<span class="be-when">' + rule.period_label + ' の点数 → ' + rule.pay_month + '月の支払日</span></summary>' +
+      '<div class="be-grid">' + ruleRowsHTML(kind, tiers, 'mult', '点') + '</div>' +
+    '</details>';
+  }).join('');
+  var coefOn = activeCount > 0;
+  var coefBlock = '';
+  if(coefOn){
+    var pT = ((b.rules && b.rules.point_coef) || []).map(function(t){ return [Number(t.min), Number(t.coef)]; });
+    var gT = ((b.rules && b.rules.grade_coef) || []).map(function(t){ return [Number(t.min), Number(t.coef)]; });
+    while(pT.length < 4) pT.push([0, 1]);
+    while(gT.length < 4) gT.push([0, 1]);
+    coefBlock = '<details class="be-block">' +
+      '<summary>🎍 お年玉の計数（2つを 平均）<span class="be-when">お年玉の金額に かけます</span></summary>' +
+      '<div class="be-sub">① 年間お手伝い点数の係数</div>' +
+      '<div class="be-grid">' + ruleRowsHTML('point_coef', pT, 'coef', '点') + '</div>' +
+      '<div class="be-sub">② 年間の評定平均（%）の係数</div>' +
+      '<div class="be-grid">' + ruleRowsHTML('grade_coef', gT, 'coef', '%') + '</div>' +
+      '<div class="be-note">計数 =（① ＋ ②）÷ 2。お年玉 = 基本給 × 年間倍率 × 計数（1円未満切り捨て）。</div>' +
+    '</details>';
+  }
   var nextLine = b.next
-    ? 'つぎのボーナス: <b>'+esc(b.next.pay_label || b.next.month_label)+'</b> に 自動で入金'
-    : 'いまは ボーナス オフです（月を選ぶと、その月の支払日に 自動で入金されます）';
+    ? 'つぎのボーナス: <b>' + esc(b.next.pay_label || b.next.month_label) + '</b>' +
+      (b.next.kind_label ? '（' + esc(b.next.kind_label) + '）' : '') + ' に 自動で入金' +
+      (b.next.rule ? '<br><span class="muted">数える期間: ' + esc(b.next.rule) + '</span>' : '')
+    : 'いまは 支給する回が ありません（下のチェックで 選んでください）';
   var kidOpts = '<option value="0">全員</option>' + S.children.map(function(c){
-    return '<option value="'+c.id+'">'+esc(c.emoji)+' '+esc(c.name) +
-      '（'+(Number(c.bonus_amount) > 0 ? '¥'+Number(c.bonus_amount).toLocaleString('ja-JP') : '金額なし')+'）</option>';
+    var p = c.points || {};
+    return '<option value="' + c.id + '">' + esc(c.emoji) + ' ' + esc(c.name) +
+      (p.current ? '（いま ' + fmtPoints(pointsTenths(p.current.points)) + '点）' : '') + '</option>';
   }).join('');
   return '<section class="section">' +
-    '<div class="section-head"><h2>🎁 ボーナス（年3回）</h2><span class="muted">設定した月の支払日に自動で入金</span></div>' +
+    '<div class="section-head"><h2>🎁 ボーナス</h2><span class="muted">' +
+      (activeCount ? '年' + activeCount + '回・点数で自動計算' : '支給する回を えらんでください') + '</span></div>' +
     '<div class="card">' +
-      '<div class="field-row">'+slots+'</div>' +
-      '<div class="sched-info">'+nextLine +
-        '<br>金額は「こどもたち」の <b>ボーナス◯円/回</b> で 子ごとに 決められます（初期 '+yen(b.amount_default||BONUS_AMOUNT_DEFAULT)+'）。' +
-        '<br>月を「なし」にすると その回は 支給しません（年3回まで）。</div>' +
-      '<p class="fineprint" style="margin-bottom:0">変えたら、下の「💾 変更を一括保存」で 保存されます。</p>' +
+      toggle +
+      '<div class="round-box"><div class="round-head">支給する回（' + activeCount + '回）</div>' + roundRows +
+        '<label class="field" style="margin-top:8px"><span>かんたん設定</span>' +
+          '<select id="bonus-round-preset">' +
+            '<option value="">（プリセットを選ぶ）</option>' +
+            '<option value="1,6,12">年3回（上半期・下半期・お年玉）</option>' +
+            '<option value="6,12">年2回（上半期・下半期）</option>' +
+            '<option value="1,6">年2回（上半期・お年玉）</option>' +
+            '<option value="1,12">年2回（下半期・お年玉）</option>' +
+            '<option value="1">年1回（お年玉のみ）</option>' +
+            '<option value="6">年1回（上半期のみ）</option>' +
+            '<option value="12">年1回（下半期のみ）</option>' +
+          '</select></label>' +
+      '</div>' +
+      '<div class="sched-info" style="margin-top:10px">' + nextLine +
+        '<br>金額は <b>基本給 × 倍率</b>（お年玉は さらに 計数）で 自動計算されます。手で金額を決めたいときは 下のフォームで。</div>' +
+      (editors ? '<div class="bonus-rules">' + editors + coefBlock +
+        '<div class="br-note">ボーナスは <b>基本給 × 倍率</b>。数字は ここで 自由に変えられます（こどもごとの 基本給・評定平均は「こどもたち」で）。</div>' +
+        '<button class="btn ghost block" type="button" data-act="rules-reset" style="margin-top:10px">↩️ 点数ルールを 初期値に戻す</button>' +
+        '<p class="fineprint" style="margin-top:6px">押すと すぐに 初期値に もどります（保存も 自動）。</p>' +
+      '</div>' : '') +
+      '<p class="fineprint" style="margin-bottom:0">回のチェックは 下の「💾 変更を一括保存」で 保存されます。</p>' +
     '</div>' +
+    (activeCount ? '<div class="card" style="margin-top:12px">' + bonusPointsTableHTML() + '</div>' : '') +
     '<div class="card" style="margin-top:12px">' +
       '<div class="card-head"><h2>🎁 今すぐボーナスを支給</h2></div>' +
       '<form data-form="bonus">' +
         '<div class="field-row">' +
-          '<label class="field"><span>だれに</span><select name="child_id">'+kidOpts+'</select></label>' +
-          '<label class="field"><span>金額（円）</span><input name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="各子の設定額"></label>' +
+          '<label class="field"><span>だれに</span><select name="child_id">' + kidOpts + '</select></label>' +
+          '<label class="field"><span>支給のしかた</span><select name="mode">' +
+            '<option value="amount">金額を入れて支給</option>' +
+            '<option value="first_half">上半期の点数で計算</option>' +
+            '<option value="second_half">下半期の点数で計算</option>' +
+            '<option value="annual">お年玉（年間）の点数で計算</option>' +
+          '</select></label>' +
         '</div>' +
+        '<label class="field"><span>金額（円・「金額を入れて支給」のとき）</span><input name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="空なら各子の基準額"></label>' +
         '<label class="field"><span>メモ（任意）</span><input name="note" maxlength="20" placeholder="例: 冬休みボーナス"></label>' +
         '<label class="field"><span>入金先</span><select name="target">' +
           '<option value="savings">パパバンク</option><option value="wallet">つかえるお金</option></select></label>' +
         '<button class="btn mint block" type="submit">🎁 ボーナスを支給する</button>' +
-        '<p class="fineprint">設定月以外でも いつでも ワンタップで 支給できます。履歴には「🎁 ボーナス」と残ります（金額を空にすると 各子の設定額）。</p>' +
+        '<p class="fineprint">「点数で計算」を選ぶと、その年の 集計期間の 承認済みお手伝いの点数から 支給額を計算します（テスト用・設定月の自動支給とは別に、何度でも試せます）。金額を入れると その金額で支給します。</p>' +
       '</form>' +
     '</div>' +
   '</section>';
@@ -3309,7 +3981,11 @@ function papaHTML(){
           '<input class="ki-salary" data-field="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'" aria-label="基本給">円/月</div>' +
         '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">月利' +
           '<input class="ki-salary" data-field="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+rateOf(c)+'" aria-label="月利（%）">％</div>' +
-        '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">ボーナス' +
+        (bonusMaster()
+          ? '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">評定平均' +
+              '<input class="ki-salary" data-field="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'" aria-label="評定平均（%）">％</div>'
+          : '') +
+        '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">ボーナス基準' +
           '<input class="ki-salary" data-field="bonus_amount" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="'+Number(c.bonus_amount||0)+'" aria-label="ボーナス金額（円）">円/回</div>' +
         '<div class="kid-sub" style="display:flex;align-items:center;gap:5px;margin-top:4px">' +
           '<input class="ki-pw" data-field="kid_password" maxlength="20" autocomplete="off" placeholder="新しいパスワード（変更するとき）" aria-label="子どもパスワード">' +
@@ -3320,7 +3996,7 @@ function papaHTML(){
         '<button class="mini primary" data-act="papa-child" data-id="'+c.id+'">👀 詳細</button>' +
         '<button class="icon-btn" data-act="sheet" data-sheet="child" data-id="'+c.id+'" aria-label="設定">✏️</button>' +
       '</div>' +
-    '</div>';
+    '</div>' + (bonusMaster() ? childPointsLine(c) : '');
   }).join('');
 
   var unreg = (S.unregistered||[]).map(function(u){
@@ -3356,6 +4032,9 @@ function papaHTML(){
       '<input class="ce-emoji" data-field="emoji" value="'+esc(ch.emoji)+'" maxlength="4" aria-label="アイコン">' +
       '<input class="ce-label" data-field="label" value="'+esc(ch.label)+'" maxlength="20" aria-label="ラベル">' +
       '<input class="ce-amt" data-field="amount" type="number" inputmode="numeric" min="0" step="1" value="'+Number(ch.amount)+'" aria-label="金額">' +
+      (bonusMaster()
+        ? '<span class="ce-pts-wrap"><input class="ce-pts" data-field="points" type="number" inputmode="decimal" min="0" max="1000" step="0.1" value="'+Number(ch.points||0)+'" aria-label="点数"><span class="ce-pts-unit">点</span></span>'
+        : '') +
       (fixed
         ? '<span class="ce-fixed" title="リビングのボタンに つながっています">📌</span>'
         : '<button type="button" class="ce-del" data-act="ask-delete-chore" data-code="'+esc(ch.code)+'" aria-label="このお手伝いを削除">🗑</button>') +
@@ -3395,11 +4074,12 @@ function papaHTML(){
     '<div class="section-head"><h2>お手伝いメニュー</h2>' +
       '<button class="mini primary" data-act="add-chore" style="margin-left:auto">＋ お手伝いを追加</button></div>' +
     '<div class="card">'+editRows+'</div>' +
-    '<p class="fineprint" style="margin:8px 4px 0">A〜D は リビングのボタン（📌）に つながっているので けせません。E いこうは 🗑 で けせます。「＋ お手伝いを追加」と 🗑 は 押した すぐに 保存されます（名前・金額の変更は「変更を一括保存」）。</p>' +
+    '<p class="fineprint" style="margin:8px 4px 0">A〜D は リビングのボタン（📌）に つながっているので けせません。入力は アイコン・名前・<b>金額</b>・<b>点数</b> の順です。E いこうは 🗑 で けせます。「＋ お手伝いを追加」と 🗑 は 押した すぐに 保存されます（名前・金額・点数の変更は「変更を一括保存」）。</p>' +
   '</section>' +
 
   '<div class="bulk-bar">' +
-    '<div class="bb-state" id="bb-state">未保存の変更はありません</div>' +
+    '<div class="bb-state' + (ui.bulkDirty ? ' dirty' : '') + '" id="bb-state">' +
+      (ui.bulkDirty ? '● 未保存の変更があります（下のボタンでまとめて保存）' : '未保存の変更はありません') + '</div>' +
     '<button class="btn mint block" data-act="bulk-save">💾 変更を一括保存</button>' +
     '<p class="bb-note">こども・パスワード・締め日/支払日・お手伝いの変更を まとめて保存します</p>' +
   '</div>' +
@@ -3435,7 +4115,9 @@ function papaHTML(){
         '<li><b>パパバンク</b>：支払日に、<b>日割り平均残高</b>（締め期間の毎日の残高の平均）に <b>その子の月利</b>の利息がつきます（子どもごとに 0〜100% で設定）。</li>' +
         '<li><b>月末だけ たくさん預けても増えないよ！</b> 毎日コツコツ預けた<b>平均の金額</b>に利息がつきます。</li>' +
         '<li><b>利息の端数</b>は1円未満を<b>切り捨て</b>（例：¥2,150 → +¥215）。</li>' +
-        '<li><b>ボーナス（年3回）</b>：設定した月の支払日に、子ごとのボーナス金額がパパバンクに入金されます。「今すぐボーナス」でいつでも手動でもOK。</li>' +
+        '<li><b>ボーナス（年3回）</b>：6月（上半期）・12月（下半期）・1月（お年玉）の支払日に、<b>お手伝いの点数</b>から計算した金額がパパバンクに入金されます（基本給 × 倍率。お年玉は さらに 計数）。</li>' +
+        '<li><b>お手伝いの点数</b>：メニューごとに 0.1点単位で決められます（初期 A=3.0 / B=1.5 / C=0.9 / D=0.1点）。<b>パパが承認した分だけ</b> 数えます（承認待ち・否認・取り消しは 入りません）。</li>' +
+        '<li><b>評定平均</b>：こどもごとの 0〜100% 。お年玉の「計数」にだけ使います（点数係数と 平均して かけます）。</li>' +
         '<li><b>締め日・支払日</b>は上のカードで設定（初期は末日締め・1日払い）。</li>' +
         '<li><b>お手伝い</b>：ボタンを押すと「承認待ち」。パパが承認すると手元のお金に加算。</li>' +
         '<li>同じ月に2回は支給されません（月ごとに記録しています）。</li>' +
@@ -3701,6 +4383,8 @@ function childSheet(s){
         '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'"></label>' +
       '<label class="field"><span>パパバンクの月利（%・0〜100）</span>' +
         '<input name="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+rateOf(c)+'"></label>' +
+      '<label class="field"><span>年間の評定平均（%・0〜100）</span>' +
+        '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'"></label>' +
       '<label class="field"><span>子ども用パスワード（ログイン用・4文字以上）</span>' +
         '<input name="kid_password" value="" maxlength="20" autocomplete="off" placeholder="変更するときだけ入力">' +
       '</label>' +
@@ -3742,6 +4426,8 @@ function addChildSheet(){
         '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="500"></label>' +
       '<label class="field"><span>パパバンクの月利（%）</span>' +
         '<input name="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="10"></label>' +
+      '<label class="field"><span>年間の評定平均（%・お年玉の計数に使います）</span>' +
+        '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="60"></label>' +
       '<label class="field"><span>子ども用パスワード（4文字以上）</span>' +
         '<input name="kid_password" value="'+esc(suggest)+'" maxlength="20" autocomplete="off"></label>' +
       '<p class="fineprint" style="margin-top:-6px">このパスワードをこどもに教えてください（管理画面から後で確認・変更できます）。空にするとパスワードログインなしになります。</p>' +
@@ -3762,9 +4448,11 @@ function addChoreSheet(s){
       '<div class="emoji-presets">'+emojis.map(function(e){ return '<button type="button" data-act="chore-emoji" data-val="'+e+'">'+e+'</button>'; }).join('')+'</div>' +
       '<label class="field"><span>金額（円）</span>' +
         '<input name="amount" type="number" inputmode="numeric" min="0" step="1" value="20"></label>' +
+      '<label class="field"><span>もらえる点数（0〜1000・0.1きざみ）</span>' +
+        '<input name="points" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="空なら 金額の3%（20円 → 0.6点）"></label>' +
       '<button class="btn primary block" type="submit">＋ 追加する</button>' +
     '</form>' +
-    '<p class="fineprint">コードは A〜Z のうち あいているものが 自動でつきます' +
+    '<p class="fineprint">点数は ボーナス・お年玉の もとになります（承認された分だけ 数えます）。コードは A〜Z のうち あいているものが 自動でつきます' +
       (nextCode ? '（つぎは <b>'+esc(nextCode)+'</b>）' : '') +
       '。A〜D は リビングの ボタン用なので けせません。</p>';
 }
@@ -3994,6 +4682,13 @@ function onClick(e){
       break;
     }
     case 'add-chore': openSheet({type:'addchore'}); break;
+    case 'rules-reset': {
+      clearDraft();
+      call('POST', '/api/bulk', {bonus_rules: 'default'}).then(function(res){
+        if(res){ setBulkDirty(false); renderView(); }
+      });
+      break;
+    }
     case 'chore-emoji': {
       var cinp = document.querySelector('form[data-form="add-chore"] input[name="emoji"]');
       if(cinp) cinp.value = el.getAttribute('data-val');
@@ -4282,9 +4977,16 @@ function onSubmit(e){
     var clabel = (fd.get('label') || '').toString().trim();
     var cemoji = (fd.get('emoji') || '').toString().trim();
     var camount = Number(fd.get('amount'));
+    var cptsRaw = (fd.get('points') || '').toString().trim();
     if(!clabel){ toast('お手伝いの名前を入れてください', 'err'); return; }
     if(isNaN(camount) || camount < 0 || camount !== Math.floor(camount)){ toast('金額は0円以上の整数で入れてください', 'err'); return; }
-    call('POST', '/api/chores', {label:clabel, emoji:cemoji, amount:camount}).then(function(res){ if(res) closeSheet(); });
+    var addBody = {label:clabel, emoji:cemoji, amount:camount};
+    if(cptsRaw !== ''){
+      var cpts = Number(cptsRaw);
+      if(isNaN(cpts) || cpts < 0 || cpts > POINTS_MAX){ toast('点数は0〜' + POINTS_MAX + '点で入れてください', 'err'); return; }
+      addBody.points = Math.round(cpts*10)/10;
+    }
+    call('POST', '/api/chores', addBody).then(function(res){ if(res) closeSheet(); });
     return;
   }
 
@@ -4305,15 +5007,17 @@ function onSubmit(e){
 
   if(kind === 'bonus'){
     var bcid = Number(fd.get('child_id'));
+    var bmode = (fd.get('mode') || 'amount').toString();
     var bamtRaw = (fd.get('amount') || '').toString().trim();
     var bamt = bamtRaw === '' ? null : Number(bamtRaw);
-    if(bamt !== null && (isNaN(bamt) || bamt < 1 || bamt > 1000000 || bamt !== Math.floor(bamt))){
+    if(bmode === 'amount' && bamt !== null && (isNaN(bamt) || bamt < 1 || bamt > 1000000 || bamt !== Math.floor(bamt))){
       toast('金額は1〜1,000,000円の整数で入れてください', 'err'); return;
     }
     var bnote = (fd.get('note') || '').toString().trim();
     var bto = (fd.get('target') || 'savings').toString();
     var bodyB = {child_id: bcid, note: bnote, target: bto};
-    if(bamt !== null) bodyB.amount = bamt;
+    if(BONUS_RULES[bmode]) bodyB.mode = bmode;
+    else if(bamt !== null) bodyB.amount = bamt;
     call('POST', '/api/bonus/run', bodyB);
     return;
   }
@@ -4334,13 +5038,16 @@ function onSubmit(e){
     var emoji = (fd.get('emoji') || '').toString().trim();
     var base = Number(fd.get('base_salary'));
     var irate = Number(fd.get('interest_rate'));
+    var gradeEl = fd.get('grade_avg');
+    var grade = (gradeEl == null || gradeEl === '') ? gradeOf(childById(cid2)) : Number(gradeEl);
     var newPw = (fd.get('kid_password') || '').toString().trim();
     var nfc = (fd.get('nfc_uid') || '').toString().toUpperCase().replace(/[:\-\s]/g,'');
     if(!name){ toast('名前を入れてください', 'err'); return; }
     if(isNaN(base) || base < 0){ toast('基本給は0円以上で入れてください', 'err'); return; }
     if(isNaN(irate) || irate < 0 || irate > 100 || irate !== Math.floor(irate)){ toast('月利は0〜100の整数（%）で入れてください', 'err'); return; }
+    if(isNaN(grade) || grade < 0 || grade > 100){ toast('評定平均は0〜100で入れてください', 'err'); return; }
     if(newPw && newPw.length < 4){ toast('パスワードは4文字以上にしてください', 'err'); return; }
-    var bodyChild = {name:name, emoji:emoji, base_salary:base, interest_rate:irate, nfc_uid:nfc};
+    var bodyChild = {name:name, emoji:emoji, base_salary:base, interest_rate:irate, grade_avg:grade, nfc_uid:nfc};
     if(newPw) bodyChild.kid_password = newPw;
     call('POST','/api/children/'+cid2, bodyChild)
       .then(function(res){ if(res){ closeSheet(); }});
@@ -4392,12 +5099,15 @@ function onSubmit(e){
     var aemoji = (fd.get('emoji') || '').toString().trim();
     var abase = Number(fd.get('base_salary'));
     var arate = Number(fd.get('interest_rate'));
+    var agradeRaw = fd.get('grade_avg');
+    var agrade = (agradeRaw == null || agradeRaw === '') ? DEFAULT_GRADE_AVG : Number(agradeRaw);
     var apw = (fd.get('kid_password') || '').toString().trim();
     if(!aname){ toast('名前を入れてください', 'err'); return; }
     if(isNaN(abase) || abase < 0){ toast('基本給は0円以上で入れてください', 'err'); return; }
     if(isNaN(arate) || arate < 0 || arate > 100 || arate !== Math.floor(arate)){ toast('月利は0〜100の整数（%）で入れてください', 'err'); return; }
+    if(isNaN(agrade) || agrade < 0 || agrade > 100){ toast('評定平均は0〜100で入れてください', 'err'); return; }
     if(apw && apw.length < 4){ toast('パスワードは4文字以上にしてください', 'err'); return; }
-    var payloadAdd = {name:aname, emoji:aemoji, base_salary:abase, interest_rate:arate};
+    var payloadAdd = {name:aname, emoji:aemoji, base_salary:abase, interest_rate:arate, grade_avg:agrade};
     if(apw) payloadAdd.kid_password = apw;
     call('POST','/api/children', payloadAdd).then(function(res){
       if(res){ closeSheet(); toast('こどもを追加しました。キーホルダーをかざして登録してね', 'ok'); }
@@ -4505,6 +5215,7 @@ function lockAdmin(silent){
 /* ------------------------------------------------------------------ */
 function setBulkDirty(dirty){
   ui.bulkDirty = !!dirty;
+  if(!dirty) clearDraft();
   var el = document.getElementById('bb-state');
   if(!el) return;
   el.textContent = dirty
@@ -4528,18 +5239,22 @@ function submitBulk(){
     var salEl = row.querySelector('[data-field="base_salary"]');
     var rateEl = row.querySelector('[data-field="interest_rate"]');
     var bonusEl = row.querySelector('[data-field="bonus_amount"]');
+    var gradeEl = row.querySelector('[data-field="grade_avg"]');
     var pwEl = row.querySelector('[data-field="kid_password"]');
     var nm = (nameEl ? nameEl.value : '').trim();
     var sal = Number(salEl ? salEl.value : NaN);
     var rt = Number(rateEl ? rateEl.value : NaN);
     var bn = Number(bonusEl ? bonusEl.value : NaN);
+    var gr = gradeEl ? Number(gradeEl.value) : NaN;
     var pw = (pwEl ? pwEl.value : '').trim();
     if(!nm || nm.length > 20){ bad = bad || '名前は1〜20文字で入れてください'; }
     if(isNaN(sal) || sal < 0 || sal > 1000000 || sal !== Math.floor(sal)){ bad = bad || '基本給は0〜1,000,000円の整数で入れてください'; }
     if(isNaN(rt) || rt < 0 || rt > 100 || rt !== Math.floor(rt)){ bad = bad || '月利は0〜100の整数（%）で入れてください'; }
     if(isNaN(bn) || bn < 0 || bn > 1000000 || bn !== Math.floor(bn)){ bad = bad || 'ボーナス金額は0〜1,000,000円の整数で入れてください'; }
+    if(gradeEl && (isNaN(gr) || gr < 0 || gr > 100)){ bad = bad || '評定平均は0〜100で入れてください'; }
     if(pw && pw.length < 4){ bad = bad || 'パスワードは4文字以上で入れてください'; }
     var item = {id:id, name:nm, base_salary:sal, interest_rate:rt, bonus_amount:bn};
+    if(gradeEl) item.grade_avg = gr;
     if(pw) item.kid_password = pw;
     kids.push(item);
   });
@@ -4549,16 +5264,61 @@ function submitBulk(){
     var emEl = row.querySelector('[data-field="emoji"]');
     var lbEl = row.querySelector('[data-field="label"]');
     var amEl = row.querySelector('[data-field="amount"]');
+    var ptEl = row.querySelector('[data-field="points"]');
     var em = (emEl ? emEl.value : '').trim();
     var lb = (lbEl ? lbEl.value : '').trim();
     var am = Number(amEl ? amEl.value : NaN);
+    var pt = ptEl ? Number(ptEl.value) : NaN;
     if(!lb || lb.length > 20){ bad = bad || 'お手伝いの名前は1〜20文字で入れてください'; }
     if(isNaN(am) || am < 0 || am > 1000000 || am !== Math.floor(am)){ bad = bad || '金額は0〜1,000,000円の整数で入れてください'; }
-    chores.push({code:code, label:lb, amount:am, emoji:em});
+    if(ptEl && (isNaN(pt) || pt < 0 || pt > POINTS_MAX)){ bad = bad || '点数は0〜' + POINTS_MAX + '点で入れてください'; }
+    var chItem = {code:code, label:lb, amount:am, emoji:em};
+    if(ptEl) chItem.points = pt;
+    chores.push(chItem);
   });
 
-  if(!kids.length && !chores.length && !viewEl.querySelector('[data-field="bonus_month1"]')){ toast('保存する変更がありません', 'err'); return; }
+  var roundEls = viewEl ? viewEl.querySelectorAll('[data-field^="round_"]') : [];
+  if(!kids.length && !chores.length && !roundEls.length){ toast('保存する変更がありません', 'err'); return; }
   if(bad){ toast(bad, 'err'); return; }
+
+  /* 点数ルール（しきい値・倍率・係数）。入っていたら まとめて保存する */
+  var bonusRules = null;
+  if(viewEl && viewEl.querySelector('[data-field="rule_first_half_0_min"]')){
+    function ruleVal(field){ var el = viewEl.querySelector('[data-field="' + field + '"]'); return el ? el.value : ''; }
+    var ruleBad = null;
+    var cfgIn = {first_half:{tiers:[]}, second_half:{tiers:[]}, annual:{tiers:[]}, point_coef:[], grade_coef:[]};
+    BONUS_KINDS.forEach(function(kind){
+      for(var i=0;i<4;i++){
+        var mn = (i === 3) ? 0 : Number(ruleVal('rule_' + kind + '_' + i + '_min'));
+        var vl = Number(ruleVal('rule_' + kind + '_' + i + '_val'));
+        if(isNaN(mn) || mn < 0){ ruleBad = ruleBad || 'しきい値は 0以上で入れてください'; }
+        if(isNaN(vl) || vl <= 0 || vl > 100){ ruleBad = ruleBad || '倍率は 0より大きく100までで入れてください'; }
+        cfgIn[kind].tiers.push({min:mn, mult:vl});
+      }
+    });
+    [['point_coef', 10, '点数係数'], ['grade_coef', 10, '評定平均係数']].forEach(function(pair){
+      for(var i=0;i<4;i++){
+        var mn2 = (i === 3) ? 0 : Number(ruleVal('rule_' + pair[0] + '_' + i + '_min'));
+        var vl2 = Number(ruleVal('rule_' + pair[0] + '_' + i + '_val'));
+        if(isNaN(mn2) || mn2 < 0){ ruleBad = ruleBad || pair[2] + 'のしきい値は 0以上で入れてください'; }
+        if(isNaN(vl2) || vl2 <= 0 || vl2 > pair[1]){ ruleBad = ruleBad || pair[2] + 'は 0より大きく' + pair[1] + 'までで入れてください'; }
+        cfgIn[pair[0]].push({min:mn2, coef:vl2});
+      }
+    });
+    [cfgIn.first_half.tiers, cfgIn.second_half.tiers, cfgIn.annual.tiers,
+     cfgIn.point_coef, cfgIn.grade_coef].forEach(function(arr){
+      for(var i=1;i<arr.length;i++){
+        if(arr[i].min >= arr[i-1].min){ ruleBad = ruleBad || 'しきい値は 上の段から 大きい順に 入れてください'; }
+      }
+    });
+    if(ruleBad){ toast(ruleBad, 'err'); return; }
+    try{
+      checkBonusCfg(normalizeBonusCfg(cfgIn), '点数ルール');
+    }catch(err){
+      toast(err.message, 'err'); return;
+    }
+    bonusRules = cfgIn;
+  }
 
   var schedule = null;
   var cdEl = viewEl && viewEl.querySelector('[data-field="close_day"]');
@@ -4567,14 +5327,13 @@ function submitBulk(){
     schedule = {close_day: Number(cdEl.value), pay_day: Number(pdEl.value)};
   }
 
-  /* ボーナス月（年3回）。3つのスロットのうち「なし」以外を集める */
+  /* ボーナスの回（上半期6月・下半期12月・お年玉1月）のチェックを 月に直す */
   var bonusMonths = null;
-  var bmEls = viewEl ? viewEl.querySelectorAll('[data-field^="bonus_month"]') : [];
-  if(bmEls.length){
+  if(roundEls.length){
     bonusMonths = [];
-    Array.prototype.forEach.call(bmEls, function(el){
-      var v = Number(el.value);
-      if(v >= 1 && v <= 12 && bonusMonths.indexOf(v) < 0) bonusMonths.push(v);
+    BONUS_KINDS.forEach(function(kind){
+      var el = viewEl.querySelector('[data-field="round_' + kind + '"]');
+      if(el && el.checked) bonusMonths.push(BONUS_RULES[kind].pay_month);
     });
     bonusMonths.sort(function(a,b){ return a-b; });
     if(bonusMonths.length > MAX_BONUS_MONTHS){ toast('ボーナスは年' + MAX_BONUS_MONTHS + '回までです', 'err'); return; }
@@ -4585,11 +5344,14 @@ function submitBulk(){
   var payload = {children:kids, chores:chores};
   if(schedule) payload.schedule = schedule;
   if(bonusMonths) payload.bonus_months = bonusMonths;
+  if(bonusRules) payload.bonus_rules = bonusRules;
   call('POST', '/api/bulk', payload).then(function(res){
     if(btn){ btn.disabled = false; btn.textContent = '💾 変更を一括保存'; }
     if(res){
       setBulkDirty(false);
+      try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
       render();
+      renderView();
     }
   });
 }
@@ -4599,12 +5361,35 @@ function onInput(e){
   if(!el) return;
   if(el.name === 'amount' && el.classList.contains('amount-input')) ui.form.amount = el.value;
   if(el.name === 'note') ui.form.note = el.value;
-  if(el.getAttribute && el.getAttribute('data-field') && viewEl && viewEl.contains(el)) setBulkDirty(true);
+  if(el.getAttribute && el.getAttribute('data-field') && viewEl && viewEl.contains(el)){
+    saveDraft(el);
+    setBulkDirty(true);
+  }
 }
 
 function onChange(e){
   var el = e.target;
   if(!el || !el.getAttribute) return;
+  if(el.id === 'bonus-enabled'){
+    var bWant = !!el.checked;
+    el.blur();
+    call('POST', '/api/bonus/toggle', {enabled: bWant}).then(function(res){
+      if(res) renderView();
+    });
+    return;
+  }
+  if(el.id === 'bonus-round-preset'){
+    var pv = String(el.value || '');
+    if(!pv) return;
+    var pmonths = pv.split(',');
+    BONUS_KINDS.forEach(function(kind){
+      var cb = viewEl && viewEl.querySelector('[data-field="round_' + kind + '"]');
+      if(cb){ cb.checked = pmonths.indexOf(String(BONUS_RULES[kind].pay_month)) >= 0; saveDraft(cb); }
+    });
+    setBulkDirty(true);
+    toast('支給する回を えらびました（💾 一括保存で 保存）', 'ok');
+    return;
+  }
   if(el.id === 'keep-login'){
     ui.keepLogin = !!el.checked;
     try{ localStorage.setItem(KEEP_KEY, ui.keepLogin ? '1' : '0'); }catch(err){}
@@ -4612,7 +5397,10 @@ function onChange(e){
     render();
     return;
   }
-  if(el.tagName === 'SELECT' && el.getAttribute('data-field') && viewEl && viewEl.contains(el)) setBulkDirty(true);
+  if((el.tagName === 'SELECT' || el.type === 'checkbox') && el.getAttribute('data-field') && viewEl && viewEl.contains(el)){
+    saveDraft(el);
+    setBulkDirty(true);
+  }
 }
 
 /* ------------------------------------------------------------------ */
