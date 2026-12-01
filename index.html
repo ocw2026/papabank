@@ -1067,6 +1067,8 @@ LocalStore.prototype.opScan = function(uid){
     db.meta.last_uid = uid;
     db.meta.last_child_id = child.id;
     db.meta.last_scan_ts = ts;
+    db.meta.kid_open_child_id = child.id;
+    db.meta.kid_open_ts = ts;
   }
   db.version++;
   this.persist();
@@ -1197,9 +1199,18 @@ LocalStore.prototype.request = function(method, path, body){
     }
     if(p === '/api/kid/self' || p === '/api/kid/password'){
       var ks = this.kidSession;
-      if(!ks || !ks.token) throw new Error('もう一度キーホルダーをかざすか、パスワードで入りなおしてください');
-      var kc2 = this.child(ks.child_id);
-      if(body.child_id != null && Number(body.child_id) !== kc2.id) throw new Error('じぶんの設定しか かえられません');
+      var targetId = body.child_id != null ? Number(body.child_id) : (ks ? Number(ks.child_id) : null);
+      var okKid = !!(ks && ks.token && Number(ks.child_id) === targetId);
+      if(!okKid && targetId != null){
+        var openAge = db.meta.kid_open_ts ? (Date.now()/1000 - db.meta.kid_open_ts) : 99999;
+        if(openAge <= 180){
+          if(Number(db.meta.kid_open_child_id) === targetId) okKid = true;
+          else throw new Error('じぶんの設定しか かえられません');
+        }
+      }
+      if(!okKid) throw new Error('もう一度キーホルダーをかざすか、パスワードで入りなおしてください');
+      var kc2 = this.child(targetId);
+      if(!kc2) throw new Error('子どもが見つかりません');
       if(p === '/api/kid/self'){
         var ke = String(body.emoji == null ? kc2.emoji : body.emoji).trim() || '🙂';
         kc2.emoji = ke.slice(0,4);
@@ -1772,9 +1783,13 @@ function testPush(){
 /* ------------------------------------------------------------------ */
 function idleSec(){ return (S && S.kid && S.kid.idle_sec) || KID_IDLE; }
 
-function unlockKid(id){
+function unlockKid(id, via){
   ui.kidUnlocked = Number(id);
   ui.kidLastTouch = Date.now();
+  ui.kidVia = via || 'nfc';
+  /* キーホルダーでひらいたとき（via=nfc）は、前の子のログイントークンを持ち越さない。
+     その場合の本人確認は、サーバーの「かざした直後」の記録で行う。 */
+  if(ui.kidVia !== 'password') ui.kidToken = null;
   ui.tab = 'kid';
   ui.sheet = null;
 }
