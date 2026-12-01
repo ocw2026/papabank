@@ -1244,7 +1244,9 @@ LocalStore.prototype.nextBonus = function(){
     var d = payDay ? Math.min(payDay, dim) : dim;
     var pay = new Date(m.getFullYear(), m.getMonth(), d);
     if(pay.getTime() < today.getTime()) continue;
+    var wd = '日月火水木金土'[pay.getDay()];
     return {month:m.getMonth()+1, year:m.getFullYear(), pay:dateKey(pay),
+            pay_label:(pay.getMonth()+1)+'月'+pay.getDate()+'日（'+wd+'）',
             month_label:(m.getMonth()+1)+'月'};
   }
   return null;
@@ -3224,7 +3226,8 @@ function bonusCardHTML(){
   }
   var sched = S.schedule || {};
   var nextLine = b.next
-    ? 'つぎのボーナス: <b>'+esc(b.next.month_label)+'</b>（'+esc(b.next.pay_label||'')+'の支払い）'
+    ? 'つぎのボーナス: <b>'+esc(b.next.month_label)+'</b>' +
+      (b.next.pay_label ? '（'+esc(b.next.pay_label)+'の支払い）' : '（その月の支払日に 入金）')
     : 'いまは ボーナス オフです（月を選ぶと、その月の支払日に 自動で入金されます）';
   var kidOpts = '<option value="0">全員</option>' + S.children.map(function(c){
     return '<option value="'+c.id+'">'+esc(c.emoji)+' '+esc(c.name) +
