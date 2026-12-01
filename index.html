@@ -859,7 +859,7 @@ function shiftDate(offset){
 function LocalStore(){
   this.listeners = [];
   this.status = 'local';
-  this.session = null;   // パパ管理をひらいている間だけ（この画面を閉じるとロック）
+  this.session = null;   // 管理画面をひらいている間だけ（この画面を閉じるとロック）
   this.db = this.load();
 }
 LocalStore.prototype.load = function(){
@@ -1533,7 +1533,7 @@ LocalStore.prototype.request = function(method, path, body){
     var extra = {};
     var m;
 
-    /* --- パパ管理のパスワード（お試し版） ----------------------------- */
+    /* --- 管理画面のパスワード（お試し版） ----------------------------- */
     if(p === '/api/admin/login'){
       var pw = String((body && body.password) || '');
       if(!pw) throw new Error('パスワードを入れてください');
@@ -2342,7 +2342,7 @@ function applyState(st){
      (!prev || !prev.scan || prev.scan.ts !== sc.ts)){
     var child = childById(sc.child_id);
     /* こども画面を見ているときだけ、かざした本人のページをひらく。
-       パパ管理を見ているときは勝手に切り替えない（入力中を守る）。 */
+       管理画面を見ているときは勝手に切り替えない（入力中を守る）。 */
     if(ui.tab === 'kid'){
       unlockKid(sc.child_id);
       if(child){
@@ -4409,7 +4409,7 @@ function onSubmit(e){
 }
 
 /* ------------------------------------------------------------------ */
-/* パパ管理のパスワード                                                */
+/* 管理画面のパスワード                                                */
 /* ------------------------------------------------------------------ */
 function adminLoginSubmit(payload, form){
   store.request('POST', '/api/admin/login', payload).then(function(res){
