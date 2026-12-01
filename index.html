@@ -207,6 +207,10 @@ button.chore:active{transform:scale(.97)}
 .chore-tap{font-size:9.5px;font-weight:800;color:var(--muted);margin-top:5px;letter-spacing:.02em}
 .chore.pending{border-style:dashed;background:#FFFBF4}
 .chore-pend{font-size:9.5px;font-weight:800;color:#C2542A;margin-top:5px}
+.chore-badge{
+  position:absolute;top:8px;right:9px;background:#FFF1E8;border:1px solid #FFD9C2;color:#C2542A;
+  border-radius:99px;padding:2px 7px;font-size:10px;font-weight:800;line-height:1.3;
+}
 .ce-del{border:0;background:#FFF0F0;color:var(--danger);border-radius:9px;padding:7px 9px;font-size:12px;font-weight:800;flex:0 0 auto}
 .ce-fixed{width:26px;text-align:center;font-size:12px;opacity:.45;flex:0 0 auto}
 .hint{
@@ -1571,12 +1575,7 @@ LocalStore.prototype.request = function(method, path, body){
       if(!kch) throw new Error('お手伝いが見つかりません');
       if(kch.amount <= 0) throw new Error(kch.label+' の金額が0円に設定されています');
       if(!db.pending) db.pending = [];
-      var dupP = null;
-      for(var di=0; di<db.pending.length; di++){
-        var pp0 = db.pending[di];
-        if(pp0.status === 'pending' && pp0.child_id === kc4.id && pp0.code === kch.code) dupP = pp0;
-      }
-      if(dupP) throw new Error(kch.label+' は もう しんせいしてるよ（パパの へんじを まってね）');
+      /* 同じお手伝いは 承認待ちがあっても 何度でも 追加で しんせいできる */
       db.pending.push({id: db.seq++, child_id: kc4.id, code: kch.code, label: kch.label, amount: kch.amount,
                        status:'pending', created_at: isoLocal(this.now()), decided_at:null, ledger_id:null});
       db.version++; this.persist();
@@ -2576,8 +2575,22 @@ function renderTop(){
     '</div>';
 }
 
+function kidPageOpen(){
+  /* 子どもが じぶんのページを ひらいている状態かどうか */
+  return ui.tab === 'kid' && !!ui.kidUnlocked && !!childById(ui.kidUnlocked);
+}
+
 function renderTabbar(){
   if(!tabbarEl) return;
+  /* 子ども画面には パパ管理は いらない：
+     子どもが じぶんのページを ひらいている間は、下の タブバーごと 出さない。
+     パパ・ママは「だれが つかう？」の「パパ管理」カードから入る。 */
+  if(kidPageOpen()){
+    tabbarEl.innerHTML = '';
+    tabbarEl.style.display = 'none';
+    return;
+  }
+  tabbarEl.style.display = '';
   var pend = (S && S.pending_count) || 0;
   tabbarEl.innerHTML =
     '<button class="tab '+(ui.tab==='kid'?'active':'')+'" data-act="tab" data-tab="kid">' +
@@ -2765,17 +2778,20 @@ function kidHTML(){
 function kidPageHTML(c){
   var live = S.scan && S.scan.active && S.scan.child_id === c.id;
 
-  var pendCodes = {};
-  (c.pending || []).forEach(function(p){ if(p.code) pendCodes[p.code] = true; });
+  /* お手伝いごとの 承認待ち件数（同じお手伝いは 何件でも 追加で しんせいできる） */
+  var pendCount = {};
+  (c.pending || []).forEach(function(p){ if(p.code) pendCount[p.code] = (pendCount[p.code] || 0) + 1; });
   var chores = S.chores.map(function(ch, idx){
-    var isPend = !!pendCodes[ch.code];
+    var n = pendCount[ch.code] || 0;
+    var isPend = n > 0;
     return '<button type="button" class="chore'+(isPend ? ' pending' : '')+'" data-act="kid-chore"' +
         ' data-code="'+esc(ch.code)+'" style="--ch:'+choreColor(ch, idx)+'">' +
+      (isPend ? '<span class="chore-badge">⏳ '+n+'件</span>' : '') +
       '<div class="chore-emoji">'+esc(ch.emoji)+'</div>' +
       '<div class="chore-label">'+esc(ch.label)+'</div>' +
       '<div class="chore-amount">'+yen(ch.amount)+'</div>' +
       '<div class="'+(isPend ? 'chore-pend' : 'chore-tap')+'">' +
-        (isPend ? '⏳ しんせいちゅう' : 'タップで しんせい') + '</div>' +
+        (isPend ? 'タップで もう1回' : 'タップで しんせい') + '</div>' +
     '</button>';
   }).join('');
 
@@ -2791,7 +2807,7 @@ function kidPageHTML(c){
             '<span class="kp-amt">'+yen(p.amount)+'</span>' +
             '<button class="mini danger" data-act="kid-cancel" data-id="'+p.id+'">とりけす</button></div>';
         }).join('') +
-        '<div class="kp-note">パパが「オッケー」したら、お金が ふえるよ。まちがえたときは「とりけす」で やめられるよ。</div>' +
+        '<div class="kp-note">パパが「オッケー」したら、お金が ふえるよ。まちがえたときは「とりけす」で 1件ずつ やめられるよ。</div>' +
       '</div>'
     : '';
 
@@ -2849,7 +2865,7 @@ function kidPageHTML(c){
   '<section class="section">' +
     '<div class="section-head"><h2>きょうのおてつだい</h2><span class="muted">タップで しんせい</span></div>' +
     '<div class="chore-grid">'+chores+'</div>' +
-    '<div class="hint"><span>💡</span>カードをタップすると パパに しんせいできるよ（「⏳ パパに しんせいしたよ！」）。リビングのボタン（A〜D）でも おしらせできるよ。パパが「オッケー」したら、お金が ふえるよ。</div>' +
+    '<div class="hint"><span>💡</span>カードをタップすると パパに しんせいできるよ（「⏳ パパに しんせいしたよ！」）。同じお手伝いは、パパの へんじを まっている間も なんどでも タップできるよ（カードの かどに「⏳ 2件」のような かずが 出るよ）。リビングのボタン（A〜D）でも おしらせできるよ。パパが「オッケー」したら、お金が ふえるよ。</div>' +
   '</section>' +
 
   '<section class="section">' +
@@ -3610,10 +3626,7 @@ function kidSelfSheet(s){
       '<label class="field"><span>新しいパスワード（もう一度）</span>' +
         '<input name="confirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20"></label>' +
       '<button class="btn mint block" type="submit">パスワードを変更</button>' +
-    '</form>' +
-    '<div class="divider"></div>' +
-    '<button class="btn ghost block" data-act="goto-papa">🔒 パパの管理設定をひらく</button>' +
-    '<p class="fineprint">パパの管理設定は パスワードで守られています。名前・基本給・お手伝い・締め日などは パパの画面から変えられます。</p>';
+    '</form>';
 }
 
 function moneySheet(s){
@@ -3804,14 +3817,6 @@ function onClick(e){
       break;
     }
     case 'kid-settings': openSheet({type:'kidself', id:Number(id) || (ui.kidUnlocked||null)}); break;
-    case 'goto-papa': {
-      ui.sheet = null;
-      ui.tab = 'papa';
-      renderTabbar(); renderView();
-      if(ui.adminAuthed) toast('パパの管理設定をひらきました', 'ok');
-      else toast('パパの管理設定は パスワードで開きます', 'scan');
-      break;
-    }
     case 'add-child': openSheet({type:'addchild'}); break;
     case 'approve': call('POST','/api/pending/'+Number(id)+'/approve',{}); break;
     case 'reject': call('POST','/api/pending/'+Number(id)+'/reject',{}); break;
