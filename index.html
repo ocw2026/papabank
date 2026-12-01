@@ -925,7 +925,7 @@ LocalStore.prototype._setPassword = function(pw){
   a.is_default = (String(pw) === '1234');
 };
 LocalStore.prototype._requireAdmin = function(){
-  if(!this.session || !this.session.token) throw new Error('パパ管理のパスコードを入れてください');
+  if(!this.session || !this.session.token) throw new Error('パパ管理のパスワードを入れてください');
 };
 LocalStore.prototype.adminList = function(){
   return (this.db.admins || []).map(function(a){
@@ -1381,10 +1381,10 @@ LocalStore.prototype.request = function(method, path, body){
     var extra = {};
     var m;
 
-    /* --- パパ管理のパスコード（お試し版） ----------------------------- */
+    /* --- パパ管理のパスワード（お試し版） ----------------------------- */
     if(p === '/api/admin/login'){
       var pw = String((body && body.password) || '');
-      if(!pw) throw new Error('パスコードを入れてください');
+      if(!pw) throw new Error('パスワードを入れてください');
       var hitAdmin = null;
       var ownerA = (this.db.admins || [])[0] || null;
       if(body.admin_id != null){
@@ -1406,7 +1406,7 @@ LocalStore.prototype.request = function(method, path, body){
           var fd3 = this.db.family;
           if(fd3 && pwDigest(pw, fd3.salt, fd3.iterations || 300) === fd3.hash) hitAdmin = ownerA;
         }
-        if(!hitAdmin) throw new Error('パスコードがちがいます');
+        if(!hitAdmin) throw new Error('パスワードがちがいます');
       }
       this.session = {token:'local-' + Date.now() + '-' + Math.floor(Math.random()*1e6)};
       this.adminName = hitAdmin ? hitAdmin.name : 'パパ';
@@ -1467,16 +1467,16 @@ LocalStore.prototype.request = function(method, path, body){
     }
     if(p === '/api/admin/password'){
       this._requireAdmin();
-      if(!this._checkPassword(String((body && body.current) || ''))) throw new Error('今のパスコードがちがいます');
+      if(!this._checkPassword(String((body && body.current) || ''))) throw new Error('今のパスワードがちがいます');
       var np = String((body && body.new_password) || '').trim();
-      if(np.length < 4) throw new Error('新しいパスコードは4文字以上にしてください');
-      if(np.length > 20) throw new Error('新しいパスコードは20文字までにしてください');
-      if(/\s/.test(np)) throw new Error('パスコードに空白は使えません');
+      if(np.length < 4) throw new Error('新しいパスワードは4文字以上にしてください');
+      if(np.length > 20) throw new Error('新しいパスワードは20文字までにしてください');
+      if(/\s/.test(np)) throw new Error('パスワードに空白は使えません');
       this._setPassword(np);
       this.session = {token:'local-' + Date.now()};
       this.persist();
       return Promise.resolve({
-        ok:true, message:'パパ管理のパスコードを変更しました', token:this.session.token,
+        ok:true, message:'パパ管理のパスワードを変更しました', token:this.session.token,
         admin:{required:true, password_is_default:!!this.db.admin.is_default, password_min:4, password_max:20}
       });
     }
@@ -3613,7 +3613,7 @@ function kidSelfSheet(s){
     '</form>' +
     '<div class="divider"></div>' +
     '<button class="btn ghost block" data-act="goto-papa">🔒 パパの管理設定をひらく</button>' +
-    '<p class="fineprint">パパの管理設定は パスコードで守られています。名前・基本給・お手伝い・締め日などは パパの画面から変えられます。</p>';
+    '<p class="fineprint">パパの管理設定は パスワードで守られています。名前・基本給・お手伝い・締め日などは パパの画面から変えられます。</p>';
 }
 
 function moneySheet(s){
@@ -3809,7 +3809,7 @@ function onClick(e){
       ui.tab = 'papa';
       renderTabbar(); renderView();
       if(ui.adminAuthed) toast('パパの管理設定をひらきました', 'ok');
-      else toast('パパの管理設定は パスコードで開きます', 'scan');
+      else toast('パパの管理設定は パスワードで開きます', 'scan');
       break;
     }
     case 'add-child': openSheet({type:'addchild'}); break;
@@ -4121,7 +4121,7 @@ function onSubmit(e){
 }
 
 /* ------------------------------------------------------------------ */
-/* パパ管理のパスコード                                                */
+/* パパ管理のパスワード                                                */
 /* ------------------------------------------------------------------ */
 function adminLoginSubmit(payload, form){
   store.request('POST', '/api/admin/login', payload).then(function(res){
@@ -4142,14 +4142,14 @@ function adminLoginSubmit(payload, form){
     toast(res.message || (ui.adminName ? ui.adminName + ' として パパ管理をひらきました' : 'パパ管理をひらきました'), 'ok');
   }).catch(function(err){
     vibrate([20,60,20]);
-    toast((err && err.message) || 'パスコードがちがいます', 'err');
+    toast((err && err.message) || 'パスワードがちがいます', 'err');
     var inp = form && form.querySelector('input[name="password"]');
     if(inp){ inp.value = ''; inp.focus(); }
   });
 }
 
 function submitAdminLogin(password, form){
-  if(!password){ toast('パスコードを入れてください', 'err'); return; }
+  if(!password){ toast('パスワードを入れてください', 'err'); return; }
   adminLoginSubmit({password:password}, form);
 }
 
@@ -4157,10 +4157,10 @@ function submitPasswordChange(form, fd){
   var cur = (fd.get('current') || '').toString();
   var np = (fd.get('new_password') || '').toString();
   var cf = (fd.get('confirm') || '').toString();
-  if(!cur){ toast('今のパスコードを入れてください', 'err'); return; }
-  if(np.length < 4){ toast('新しいパスコードは4文字以上にしてください', 'err'); return; }
-  if(np.length > 20){ toast('新しいパスコードは20文字までにしてください', 'err'); return; }
-  if(np !== cf){ toast('新しいパスコードが 2回とも同じになるように入れてください', 'err'); return; }
+  if(!cur){ toast('今のパスワードを入れてください', 'err'); return; }
+  if(np.length < 4){ toast('新しいパスワードは4文字以上にしてください', 'err'); return; }
+  if(np.length > 20){ toast('新しいパスワードは20文字までにしてください', 'err'); return; }
+  if(np !== cf){ toast('新しいパスワードが 2回とも同じになるように入れてください', 'err'); return; }
   store.request('POST', '/api/admin/password', {
     admin_token: ui.adminToken, current: cur, new_password: np
   }).then(function(res){
@@ -4171,9 +4171,9 @@ function submitPasswordChange(form, fd){
     if(res.admin && S) S.admin = res.admin;
     form.reset();
     render();
-    toast(res.message || 'パスコードを変更しました', 'ok');
+    toast(res.message || 'パスワードを変更しました', 'ok');
   }).catch(function(err){
-    toast(err.message || 'パスコードを変更できませんでした', 'err');
+    toast(err.message || 'パスワードを変更できませんでした', 'err');
   });
 }
 
@@ -4228,7 +4228,7 @@ function eachBulkRow(sel, fn){
 }
 
 function submitBulk(){
-  if(!ui.adminAuthed){ toast('パパ管理のパスコードを入れてください', 'err'); return; }
+  if(!ui.adminAuthed){ toast('パパ管理のパスワードを入れてください', 'err'); return; }
   var kids = [], chores = [], bad = null;
 
   eachBulkRow('[data-bulk-kid]', function(row){
@@ -4322,7 +4322,7 @@ function call(method, path, body, opts){
     return res;
   }).catch(function(err){
     if(err && err.status === 401 && ui.adminAuthed){
-      toast(err.message || 'パスコードを入れてください', 'err');
+      toast(err.message || 'パスワードを入れてください', 'err');
       lockAdmin(true);
       return null;
     }
