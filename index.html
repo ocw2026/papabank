@@ -243,6 +243,7 @@ button.chore:active{transform:scale(.97)}
 .papa-head{margin:6px 4px 14px}
 .papa-head h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .papa-head p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.papa-head-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:11px 10px;box-shadow:var(--shadow-soft)}
 .stat-label{font-size:9.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
@@ -2575,17 +2576,13 @@ function renderTop(){
     '</div>';
 }
 
-function kidPageOpen(){
-  /* 子どもが じぶんのページを ひらいている状態かどうか */
-  return ui.tab === 'kid' && !!ui.kidUnlocked && !!childById(ui.kidUnlocked);
-}
-
 function renderTabbar(){
   if(!tabbarEl) return;
-  /* 子ども画面には パパ管理は いらない：
-     子どもが じぶんのページを ひらいている間は、下の タブバーごと 出さない。
-     パパ・ママは「だれが つかう？」の「パパ管理」カードから入る。 */
-  if(kidPageOpen()){
+  /* 子どもが 開く画面（「だれが つかう？」・こどものページ・ファミリーの ログイン）には、
+     下の タブバーを 一切 出さない。
+     パパ・ママは「だれが つかう？」の「👨‍💼 パパ管理」カードから パパ管理へ入り、
+     パパ管理では 上の「← だれが つかう？」（と この タブバーの「こども」）で もどる。 */
+  if(ui.tab === 'kid'){
     tabbarEl.innerHTML = '';
     tabbarEl.style.display = 'none';
     return;
@@ -2932,6 +2929,7 @@ function papaLockHTML(){
   }).join('');
   return '<div class="papa-head"><h2>パパの管理画面</h2><p>' +
       (admins.length > 1 ? 'だれが 管理する？' : 'パスワードで 鍵がかかっています') + '</p></div>' +
+    '<button class="btn ghost block" data-act="tab" data-tab="kid" style="margin:0 0 12px">← だれが つかう？へ もどる</button>' +
     (pend ? '<div class="hint" style="margin:0 0 12px"><span>🔔</span>お手伝いの承認待ちが <b>' + pend + '件</b> あります。パスワードを入れて 確認してね。</div>' : '') +
     '<div class="card">' +
       '<div class="admin-pick">' + cards + '</div>' +
@@ -3103,7 +3101,10 @@ function papaHTML(){
   '<div class="papa-head">' +
     '<div style="display:flex;align-items:flex-start;gap:10px">' +
       '<div style="flex:1"><h2>パパの管理画面</h2><p>'+monthLabel(S.month)+' ・ こども '+S.children.length+'人</p></div>' +
-      '<button class="btn soft" data-act="admin-lock" style="padding:8px 11px;font-size:11.5px">🔒 ロックする</button>' +
+      '<div class="papa-head-btns">' +
+        '<button class="btn soft" data-act="tab" data-tab="kid" style="padding:8px 11px;font-size:11.5px">← だれが つかう？</button>' +
+        '<button class="btn soft" data-act="admin-lock" style="padding:8px 11px;font-size:11.5px">🔒 ロックする</button>' +
+      '</div>' +
     '</div>' +
   '</div>' +
   pendingCardHTML() +
