@@ -313,6 +313,71 @@ button{cursor:pointer}
 .data-row{display:flex;gap:8px;flex-wrap:wrap}
 .fineprint{font-size:10.5px;color:var(--muted);line-height:1.7;margin-top:10px}
 
+/* ---------- kid standby / lock ---------- */
+.standby{
+  margin-top:10px;border-radius:26px;padding:30px 20px 22px;text-align:center;
+  border:1px dashed #F0D9C6;box-shadow:var(--shadow);
+  background:linear-gradient(180deg,#FFFDFB,#FFF6EE);
+}
+.standby .lock-emoji{
+  width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:38px;margin:0 auto 14px;
+  background:radial-gradient(circle at 35% 30%,#FFE7D6,#FFD2B8);
+  box-shadow:0 10px 24px -12px rgba(255,122,69,.7);
+}
+.standby h2{font-size:19px;font-weight:800;letter-spacing:.01em}
+.standby p{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}
+.standby-note{
+  display:inline-block;margin-top:14px;font-size:10.5px;font-weight:800;color:#12876F;
+  background:var(--mint-soft);border-radius:99px;padding:6px 12px;
+}
+.testtags{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.testtags .tt-title{font-size:10.5px;font-weight:800;color:#9A6524;margin-bottom:8px}
+.testtags .tt-row{display:flex;flex-direction:column;gap:7px}
+.testtags .vtag{width:100%;text-align:left}
+.kid-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 2px 10px}
+.kid-bar .who{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;flex:1;min-width:0}
+.kid-bar .btn{padding:7px 11px;font-size:11px;border-radius:11px}
+.kid-bar .kid-left{order:3;width:100%;text-align:right;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.endbar{display:flex;justify-content:center;margin:18px 0 6px}
+.endbar .btn{padding:11px 18px;font-size:12.5px;border-radius:14px}
+
+/* ---------- admin lock ---------- */
+.admin-lock{text-align:center;padding:26px 20px 22px}
+.admin-lock .lock-emoji{
+  width:70px;height:70px;font-size:30px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#FFE7D6,#FFD2B8);
+}
+.admin-lock h2{font-size:16px;font-weight:800}
+.admin-lock p{font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:6px}
+.admin-lock form{margin-top:16px}
+.pw-input{
+  width:100%;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:22px;font-weight:800;
+  letter-spacing:.3em;text-align:center;background:#FFFDFB;margin-bottom:10px;outline:none;color:var(--ink);
+}
+.pw-input:focus{border-color:#FFB48C;box-shadow:0 0 0 4px rgba(255,122,69,.12)}
+
+/* ---------- papa inline edit / bulk save ---------- */
+.ki-name{
+  width:100%;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px;font-weight:800;
+  background:#FFFDFB;color:var(--ink);outline:none;
+}
+.ki-salary{
+  width:68px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;font-size:11.5px;
+  font-weight:800;text-align:right;background:#FFFDFB;color:var(--ink);outline:none;
+}
+.ki-name:focus,.ki-salary:focus{border-color:#FFB48C;box-shadow:0 0 0 3px rgba(255,122,69,.1)}
+.bulk-bar{
+  position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;
+  margin-top:14px;padding:10px;border-radius:18px;
+  background:rgba(255,252,249,.96);border:1px solid #FFD9BF;
+  box-shadow:0 -6px 24px -12px rgba(124,82,52,.45);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.bulk-bar .bb-state{font-size:10.5px;font-weight:800;color:var(--muted);text-align:center;margin-bottom:7px}
+.bulk-bar .bb-state.dirty{color:#C2542A}
+.bulk-bar .btn{padding:14px 16px;font-size:14.5px}
+.bulk-bar .bb-note{font-size:9.5px;color:var(--muted);text-align:center;margin-top:6px}
+
 /* ---------- tabbar ---------- */
 .tabbar{
   position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;
@@ -434,6 +499,7 @@ window.APP_MODE = "offline";
 var MODE = window.APP_MODE || 'server';
 var RATE = 10;
 var SCAN_WINDOW = 10;
+var KID_IDLE = 60;
 var LS_KEY = 'papaBank.v1';
 var KINDS = {
   chore:    {icon:'🙌', color:'#FF7A45', name:'お手伝い'},
@@ -496,6 +562,24 @@ function randomUid(){
   return '04'+s.slice(2);
 }
 
+/* お試し版（localStorage）用のかんたんなハッシュ。
+   本番（server.py）は PBKDF2-SHA256 で保存します。 */
+function simpleHash(s){
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(var i=0;i<s.length;i++){
+    var c = s.charCodeAt(i);
+    h1 = ((h1 ^ c) * 16777619) >>> 0;
+    h2 = (((h2 << 5) + h2 + c) ^ (c << 11)) >>> 0;
+  }
+  return ('00000000'+h1.toString(16)).slice(-8) + ('00000000'+h2.toString(16)).slice(-8);
+}
+function pwDigest(password, salt, iterations){
+  var v = String(salt||'') + '|' + String(password||'');
+  var n = iterations || 300;
+  for(var i=0;i<n;i++) v = simpleHash(v + '#' + i);
+  return v;
+}
+
 /* ------------------------------------------------------------------ */
 /* ローカル保存版（preview_standalone.html 用）                        */
 /* ------------------------------------------------------------------ */
@@ -513,6 +597,7 @@ function shiftDate(offset){
 function LocalStore(){
   this.listeners = [];
   this.status = 'local';
+  this.session = null;   // パパ管理をひらいている間だけ（この画面を閉じるとロック）
   this.db = this.load();
 }
 LocalStore.prototype.load = function(){
@@ -520,13 +605,52 @@ LocalStore.prototype.load = function(){
     var raw = localStorage.getItem(LS_KEY);
     if(raw) {
       var db = JSON.parse(raw);
-      if(db && db.v === 1 && db.children && db.children.length) return db;
+      if(db && db.v === 1 && db.children && db.children.length){
+        this.ensureAdmin(db);
+        return db;
+      }
     }
   }catch(e){}
   var fresh = this.seed();
   try{ localStorage.setItem(LS_KEY, JSON.stringify(fresh)); }catch(e){}
   return fresh;
 };
+LocalStore.prototype.ensureAdmin = function(db){
+  if(!db.admin) db.admin = {salt:'papabank', iterations:300, is_default:true};
+  if(!db.admin.hash){
+    db.admin.salt = 'papabank-' + Math.random().toString(36).slice(2,10);
+    db.admin.iterations = db.admin.iterations || 300;
+    db.admin.hash = pwDigest('1234', db.admin.salt, db.admin.iterations);
+    db.admin.is_default = true;
+  }
+  return db.admin;
+};
+LocalStore.prototype._checkPassword = function(pw){
+  var a = this.ensureAdmin(this.db);
+  var test = pwDigest(String(pw||''), a.salt, a.iterations||300);
+  return test === a.hash;
+};
+LocalStore.prototype._setPassword = function(pw){
+  var a = this.db.admin || (this.db.admin = {});
+  a.salt = 'papabank-' + Math.random().toString(36).slice(2,10);
+  a.iterations = a.iterations || 300;
+  a.hash = pwDigest(String(pw||''), a.salt, a.iterations);
+  a.is_default = (String(pw) === '1234');
+};
+LocalStore.prototype._requireAdmin = function(){
+  if(!this.session || !this.session.token) throw new Error('パパ管理のパスコードを入れてください');
+};
+var ADMIN_ACTIONS = {
+  '/api/adjust':1, '/api/cashout':1, '/api/reset':1, '/api/bind':1, '/api/bulk':1,
+  '/api/salary/pay':1, '/api/interest/run':1, '/api/monthly/run':1
+};
+function isAdminAction(p){
+  if(ADMIN_ACTIONS[p]) return true;
+  if(/^\/api\/children\/\d+$/.test(p)) return true;
+  if(/^\/api\/chores\/[A-Za-z]$/.test(p)) return true;
+  if(/^\/api\/ledger\/\d+\/revert$/.test(p)) return true;
+  return false;
+}
 LocalStore.prototype.persist = function(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(this.db)); }catch(e){}
 };
@@ -546,6 +670,7 @@ LocalStore.prototype.seed = function(){
     children: [], chores: [], ledger: [], scans: [],
     meta: {last_uid:'', last_child_id:null, last_scan_ts:0}
   };
+  this.ensureAdmin(db);
   var now = new Date();
   var prev = new Date(now.getFullYear(), now.getMonth()-1, 15, 17, 0, 0);
   var prevMonth = monthKey(prev);
@@ -713,6 +838,12 @@ LocalStore.prototype.buildState = function(message){
     chores: db.chores.slice().sort(function(a,b){ return a.sort-b.sort; }),
     children: children, scan: scan, unregistered: unregistered, activity: activity,
     totals: totals, version: db.version,
+    admin: {
+      required: true,
+      password_is_default: !!(db.admin && db.admin.is_default),
+      password_min: 4, password_max: 20
+    },
+    kid: {idle_sec: KID_IDLE},
     demo: {month_offset: db.monthOffset}
   };
   if(message) st.message = message;
@@ -781,6 +912,39 @@ LocalStore.prototype.request = function(method, path, body){
     var msg = null;
     var extra = {};
     var m;
+
+    /* --- パパ管理のパスコード（お試し版） ----------------------------- */
+    if(p === '/api/admin/login'){
+      var pw = String((body && body.password) || '');
+      if(!pw) throw new Error('パスコードを入れてください');
+      if(!this._checkPassword(pw)) throw new Error('パスコードがちがいます');
+      this.session = {token:'local-' + Date.now() + '-' + Math.floor(Math.random()*1e6)};
+      return Promise.resolve({
+        ok:true, message:'パパ管理をひらきました', token:this.session.token,
+        admin:{required:true, password_is_default:!!this.db.admin.is_default, password_min:4, password_max:20}
+      });
+    }
+    if(p === '/api/admin/logout'){
+      this.session = null;
+      return Promise.resolve({ok:true, message:'パパ管理をロックしました'});
+    }
+    if(p === '/api/admin/password'){
+      this._requireAdmin();
+      if(!this._checkPassword(String((body && body.current) || ''))) throw new Error('今のパスコードがちがいます');
+      var np = String((body && body.new_password) || '').trim();
+      if(np.length < 4) throw new Error('新しいパスコードは4文字以上にしてください');
+      if(np.length > 20) throw new Error('新しいパスコードは20文字までにしてください');
+      if(/\s/.test(np)) throw new Error('パスコードに空白は使えません');
+      this._setPassword(np);
+      this.session = {token:'local-' + Date.now()};
+      this.persist();
+      return Promise.resolve({
+        ok:true, message:'パパ管理のパスコードを変更しました', token:this.session.token,
+        admin:{required:true, password_is_default:!!this.db.admin.is_default, password_min:4, password_max:20}
+      });
+    }
+    if(isAdminAction(p)) this._requireAdmin();
+
     if(p === '/api/scan'){ var r = this.opScan(body.uid); msg = r.message; extra = r; }
     else if(p === '/api/button'){ var r2 = this.opButton(body.code); msg = r2.message; extra = r2; }
     else if(p === '/api/chore'){
@@ -914,13 +1078,47 @@ LocalStore.prototype.request = function(method, path, body){
       db.version++; this.persist();
       msg = child.name+' の「'+row.label+'」を取り消しました';
     }
+    else if(p === '/api/bulk'){
+      var kList = body.children || [], cList = body.chores || [];
+      var kidNew = [], chNew = [], bi, kk;
+      if(!kList.length && !cList.length) throw new Error('保存する内容がありません');
+      for(bi=0; bi<kList.length; bi++){
+        kk = this.child(kList[bi].id);
+        if(!kk) throw new Error('子どもが見つかりません');
+        var kn = String(kList[bi].name == null ? kk.name : kList[bi].name).trim();
+        if(!kn || kn.length>20) throw new Error('名前は1〜20文字で入力してください');
+        var ks = Number(kList[bi].base_salary == null ? kk.base_salary : kList[bi].base_salary);
+        if(isNaN(ks) || ks<0 || ks>1000000 || ks !== Math.floor(ks)) throw new Error('基本給は0〜1,000,000円の整数で入力してください');
+        kidNew.push({row:kk, name:kn, salary:ks});
+      }
+      for(bi=0; bi<cList.length; bi++){
+        var cc = null;
+        for(var ci=0; ci<db.chores.length; ci++){ if(db.chores[ci].code === String(cList[bi].code||'').toUpperCase()) cc = db.chores[ci]; }
+        if(!cc) throw new Error('お手伝いが見つかりません');
+        var cl = String(cList[bi].label == null ? cc.label : cList[bi].label).trim();
+        if(!cl || cl.length>20) throw new Error('お手伝いの名前は1〜20文字で入力してください');
+        var ca = Number(cList[bi].amount == null ? cc.amount : cList[bi].amount);
+        if(isNaN(ca) || ca<0 || ca>1000000 || ca !== Math.floor(ca)) throw new Error('金額は0〜1,000,000円の整数で入力してください');
+        var cem = String(cList[bi].emoji == null ? cc.emoji : cList[bi].emoji).trim() || cc.emoji;
+        chNew.push({row:cc, label:cl, amount:ca, emoji:cem.slice(0,4)});
+      }
+      kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; });
+      chNew.forEach(function(c){ c.row.label = c.label; c.row.amount = c.amount; c.row.emoji = c.emoji; });
+      db.version++; this.persist();
+      var parts = [];
+      if(kidNew.length) parts.push('こども ' + kidNew.length + '人');
+      if(chNew.length) parts.push('お手伝い ' + chNew.length + '件');
+      msg = parts.join('・') + ' の設定をまとめて保存しました';
+    }
     else if(p === '/api/monthly/run'){
       this.monthly();
       msg = '月次処理を実行しました';
     }
     else if(p === '/api/reset'){
       if(body.confirm !== 'RESET') throw new Error('初期化するには確認文字 RESET が必要です');
+      var keepAdmin = this.db.admin;
       this.db = this.seed();
+      if(keepAdmin) this.db.admin = keepAdmin;
       this.persist();
       msg = 'すべてのデータを初期化しました';
     }
@@ -964,6 +1162,7 @@ function ServerStore(){
   this.es = null;
   this.timer = null;
   this.onStatus = null;
+  this.adminToken = null;
 }
 ServerStore.prototype.subscribe = function(fn){ this.listeners.push(fn); };
 ServerStore.prototype.emit = function(st){
@@ -1004,7 +1203,9 @@ ServerStore.prototype.stopPoll = function(){
   if(this.timer){ clearInterval(this.timer); this.timer = null; }
 };
 ServerStore.prototype.request = function(method, path, body){
-  var init = {method:method, headers:{'Accept':'application/json'}, cache:'no-store'};
+  var headers = {'Accept':'application/json'};
+  if(this.adminToken) headers['X-Admin-Token'] = this.adminToken;
+  var init = {method:method, headers:headers, cache:'no-store'};
   if(body !== undefined && method !== 'GET'){
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
@@ -1012,7 +1213,11 @@ ServerStore.prototype.request = function(method, path, body){
   return fetch(path, init).then(function(res){
     return res.json().catch(function(){ return {ok:false, error:'サーバーの応答が読めませんでした'}; })
       .then(function(data){
-        if(!res.ok || data.ok === false) throw new Error(data.error || ('通信エラー ('+res.status+')'));
+        if(!res.ok || data.ok === false){
+          var err = new Error(data.error || ('通信エラー ('+res.status+')'));
+          err.status = res.status;
+          throw err;
+        }
         return data;
       });
   }).catch(function(err){
@@ -1026,7 +1231,13 @@ ServerStore.prototype.request = function(method, path, body){
 /* ------------------------------------------------------------------ */
 var store = null;
 var S = null;
-var ui = {tab:'kid', kidId:null, sheet:null, form:{}, hist:null, padExpired:false, noAutoSwitchUntil:0, randomUid:randomUid()};
+var ui = {
+  tab:'kid', kidId:null, sheet:null, form:{}, hist:null, padExpired:false, noAutoSwitchUntil:0,
+  randomUid:randomUid(),
+  adminAuthed:false, adminToken:null,
+  kidUnlocked:null, kidLastTouch:0,
+  pendingView:false, bulkDirty:false
+};
 var topbarEl, viewEl, tabbarEl, modalEl, toastEl, fxEl;
 
 function boot(){
@@ -1054,7 +1265,10 @@ function boot(){
   document.addEventListener('submit', onSubmit);
   document.addEventListener('input', onInput);
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
+  document.addEventListener('pointerdown', noteKidActivity, true);
+  document.addEventListener('keydown', noteKidActivity, true);
   setInterval(tickPad, 250);
+  setInterval(kidTick, 500);
   renderTop();
   renderTabbar();
 }
@@ -1070,16 +1284,53 @@ function applyState(st){
   var sc = S.scan;
   if(sc && sc.active && sc.child_id && Date.now() > ui.noAutoSwitchUntil &&
      (!prev || !prev.scan || prev.scan.ts !== sc.ts)){
-    var child = S.children.filter(function(c){ return c.id === sc.child_id; })[0];
-    ui.kidId = sc.child_id;
-    ui.tab = 'kid';
-    ui.sheet = null;
-    if(child){
-      toast('ピッ！ '+child.emoji+' '+child.name+' のページ', 'scan');
-      vibrate([14,40,14]);
+    var child = childById(sc.child_id);
+    /* こども画面を見ているときだけ、かざした本人のページをひらく。
+       パパ管理を見ているときは勝手に切り替えない（入力中を守る）。 */
+    if(ui.tab === 'kid'){
+      unlockKid(sc.child_id);
+      if(child){
+        toast('ピッ！ '+child.emoji+' '+child.name+' のページ', 'scan');
+        vibrate([14,40,14]);
+      }
     }
   }
+  if(ui.kidUnlocked && !childById(ui.kidUnlocked)) ui.kidUnlocked = null;
   render();
+}
+
+/* ------------------------------------------------------------------ */
+/* こども画面のロック（NFCで本人のページだけをひらく）                */
+/* ------------------------------------------------------------------ */
+function idleSec(){ return (S && S.kid && S.kid.idle_sec) || KID_IDLE; }
+
+function unlockKid(id){
+  ui.kidUnlocked = Number(id);
+  ui.kidLastTouch = Date.now();
+  ui.tab = 'kid';
+  ui.sheet = null;
+}
+
+function lockKid(reason){
+  var wasOpen = !!ui.kidUnlocked;
+  ui.kidUnlocked = null;
+  ui.sheet = null;
+  render();
+  if(!wasOpen) return;
+  if(reason === 'idle') toast(idleSec() + '秒 さわらなかったので、とじました', 'scan');
+  else if(reason === 'manual') toast('画面をとじました', 'ok');
+}
+
+function noteKidActivity(){
+  if(ui.tab === 'kid' && ui.kidUnlocked) ui.kidLastTouch = Date.now();
+}
+
+function kidTick(){
+  if(!ui.kidUnlocked) return;
+  var left = Math.ceil(idleSec() - (Date.now() - (ui.kidLastTouch || Date.now())) / 1000);
+  if(left <= 0){ lockKid('idle'); return; }
+  var el = document.getElementById('kid-left');
+  if(el) el.textContent = 'あと ' + left + '秒で とじます';
 }
 
 function childById(id){
@@ -1089,7 +1340,19 @@ function childById(id){
 
 function render(){
   if(!S) return;
-  renderTop(); renderTabbar(); renderView(); renderSheet();
+  renderTop(); renderTabbar();
+  var focused = document.activeElement;
+  var editing = !!(focused && viewEl && viewEl.contains(focused) &&
+                   (focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA' || focused.tagName === 'SELECT'));
+  /* 入力中は描き直さない（SSE で書きかけの文字が消えないように）
+     パパ画面で未保存の変更があるときも、勝手に描き直さない */
+  if(ui.tab === 'papa' && (editing || ui.bulkDirty)){
+    ui.pendingView = true;
+  } else {
+    renderView();
+    ui.pendingView = false;
+  }
+  renderSheet();
   document.body.classList.toggle('sheet-open', !!ui.sheet);
 }
 
@@ -1138,16 +1401,34 @@ function offlineBanner(){
 /* ------------------------------------------------------------------ */
 /* こどもビュー                                                        */
 /* ------------------------------------------------------------------ */
+function standbyHTML(){
+  var tags = '';
+  if(MODE === 'offline'){
+    tags = '<div class="testtags">' +
+      '<div class="tt-title">🧪 テスト用：キーホルダーをかざす</div>' +
+      '<div class="tt-row">' + S.children.map(function(k){
+        return '<button class="vtag" data-act="simscan" data-uid="'+esc(k.nfc_uid || ('DEMO'+k.id))+'" style="--c:'+esc(k.color)+'">' +
+          esc(k.emoji)+' '+esc(k.name)+'のキーホルダーをかざす</button>';
+      }).join('') + '</div>' +
+      '<p class="fineprint">お試し版では、本物のNFCの代わりにこのボタンで「かざす」を再現できます。押すと その子のページだけがひらきます（ほかの子の画面には切り替えられません）。</p>' +
+    '</div>';
+  }
+  return '' + offlineBanner() +
+    '<div class="standby">' +
+      '<div class="lock-emoji">🔒</div>' +
+      '<h2>キーホルダーをかざしてね！</h2>' +
+      '<p>じぶんのキーホルダーを かざすと、<br>じぶんのページがひらくよ。</p>' +
+      '<div class="standby-note">'+idleSec()+'秒 さわらないと じどうで とじます</div>' +
+    '</div>' + tags;
+}
+
 function kidHTML(){
   if(!S.children.length){
     return '<div class="card"><div class="empty">こどもが登録されていません</div></div>';
   }
-  var c = childById(ui.kidId) || S.children[0];
+  var c = ui.kidUnlocked ? childById(ui.kidUnlocked) : null;
+  if(!c) return standbyHTML();
   var live = S.scan && S.scan.active && S.scan.child_id === c.id;
-  var chips = S.children.map(function(k){
-    return '<button class="kid-chip '+(k.id===c.id?'active':'')+'" data-act="kid" data-id="'+k.id+'" style="--c:'+esc(k.color)+'">' +
-      '<span class="kc-emoji">'+esc(k.emoji)+'</span><span>'+esc(k.name)+'</span></button>';
-  }).join('');
 
   var chores = S.chores.map(function(ch){
     return '<div class="chore" data-code="'+esc(ch.code)+'">' +
@@ -1162,7 +1443,11 @@ function kidHTML(){
     : '<div class="empty"><span class="big">🌱</span>まだ記録がないよ。お手伝いして ピッ！してみよう</div>';
 
   return '' + offlineBanner() +
-  '<div class="kid-switch">'+chips+'</div>' +
+  '<div class="kid-bar">' +
+    '<span class="who">'+esc(c.emoji)+' '+esc(c.name)+'</span>' +
+    '<button class="btn soft" data-act="endkid">おわる</button>' +
+    '<span class="kid-left" id="kid-left">あと '+idleSec()+'秒で とじます</span>' +
+  '</div>' +
   '<section class="hero" style="--c:'+esc(c.color)+';--c2:'+mixWhite(c.color,.4)+'">' +
     '<div class="hero-top">' +
       '<div class="avatar">'+esc(c.emoji)+'</div>' +
@@ -1204,7 +1489,9 @@ function kidHTML(){
     '<div class="section-head"><h2>さいきんの記録</h2>' +
       '<button class="link" data-act="history" data-id="'+c.id+'">すべて見る</button></div>' +
     '<div class="card list">'+recent+'</div>' +
-  '</section>';
+  '</section>' +
+
+  '<div class="endbar"><button class="btn ghost" data-act="endkid">おわる（画面をとじる）</button></div>';
 }
 
 function kindOf(r){
@@ -1247,14 +1534,35 @@ function histRow(r, withChild, actionHTML){
 /* ------------------------------------------------------------------ */
 /* パパビュー                                                          */
 /* ------------------------------------------------------------------ */
+function papaLockHTML(){
+  var isDefault = !(S.admin && S.admin.password_is_default === false);
+  return '<div class="papa-head"><h2>パパの管理画面</h2><p>パスコードで 鍵がかかっています</p></div>' +
+    '<div class="card admin-lock">' +
+      '<div class="lock-emoji">🔒</div>' +
+      '<h2>パスコードを入れてください</h2>' +
+      '<p>こどもが かってに 金額や設定を かえないように、<br>パパ管理には 鍵をかけています。</p>' +
+      '<form data-form="admin-login">' +
+        '<input class="pw-input" name="password" type="password" inputmode="numeric" autocomplete="current-password" maxlength="20" placeholder="・・・・" aria-label="パスコード">' +
+        '<button class="btn primary block" type="submit">ひらく</button>' +
+      '</form>' +
+      (isDefault
+        ? '<p class="fineprint">初期パスワード: 1234 ※あとで変更できます</p>'
+        : '<p class="fineprint">パスコードを忘れたときは、サーバーで <code>python3 server.py --reset-admin-password</code> を実行すると 1234 にもどります。</p>') +
+    '</div>';
+}
+
 function papaHTML(){
+  if(!ui.adminAuthed) return papaLockHTML();
   var t = S.totals;
 
   var kids = S.children.map(function(c){
-    return '<div class="kid-row">' +
+    return '<div class="kid-row" data-bulk-kid="'+c.id+'">' +
       '<div class="avatar sm" style="background:'+mixWhite(c.color,.8)+'">'+esc(c.emoji)+'</div>' +
-      '<div class="kid-info"><div class="kid-name">'+esc(c.name)+'</div>' +
-        '<div class="kid-sub">基本給 '+yen(c.base_salary)+'/月 ・ '+(c.nfc_uid?'タグ '+esc(c.nfc_uid):'タグ未登録')+'</div></div>' +
+      '<div class="kid-info">' +
+        '<input class="ki-name" data-field="name" value="'+esc(c.name)+'" maxlength="20" aria-label="名前">' +
+        '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:5px">基本給' +
+          '<input class="ki-salary" data-field="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'" aria-label="基本給">円/月</div>' +
+      '</div>' +
       '<div class="kid-money">'+yen(c.wallet)+'<small>バンク '+yen(c.savings)+'</small></div>' +
       '<button class="icon-btn" data-act="sheet" data-sheet="child" data-id="'+c.id+'" aria-label="設定">✏️</button>' +
     '</div>';
@@ -1287,27 +1595,44 @@ function papaHTML(){
   }).join('') + '<button class="vtag ghost" data-act="vscan" data-uid="'+esc(ui.randomUid)+'">❓ 未登録タグ</button>';
 
   var editRows = S.chores.map(function(ch){
-    return '<form class="chore-edit" data-form="chore" data-code="'+esc(ch.code)+'">' +
+    return '<div class="chore-edit" data-bulk-chore="'+esc(ch.code)+'">' +
       '<span class="ce-code">'+esc(ch.code)+'</span>' +
-      '<input class="ce-emoji" name="emoji" value="'+esc(ch.emoji)+'" maxlength="4" aria-label="アイコン">' +
-      '<input class="ce-label" name="label" value="'+esc(ch.label)+'" maxlength="20" aria-label="ラベル">' +
-      '<input class="ce-amt" name="amount" type="number" inputmode="numeric" value="'+Number(ch.amount)+'" aria-label="金額">' +
-      '<button class="ce-save" type="submit">保存</button>' +
-    '</form>';
+      '<input class="ce-emoji" data-field="emoji" value="'+esc(ch.emoji)+'" maxlength="4" aria-label="アイコン">' +
+      '<input class="ce-label" data-field="label" value="'+esc(ch.label)+'" maxlength="20" aria-label="ラベル">' +
+      '<input class="ce-amt" data-field="amount" type="number" inputmode="numeric" min="0" step="1" value="'+Number(ch.amount)+'" aria-label="金額">' +
+    '</div>';
   }).join('');
 
   return '' + offlineBanner() +
-  '<div class="papa-head"><h2>パパの管理画面</h2><p>'+monthLabel(S.month)+' ・ こども '+S.children.length+'人</p></div>' +
+  '<div class="papa-head">' +
+    '<div style="display:flex;align-items:flex-start;gap:10px">' +
+      '<div style="flex:1"><h2>パパの管理画面</h2><p>'+monthLabel(S.month)+' ・ こども '+S.children.length+'人</p></div>' +
+      '<button class="btn soft" data-act="admin-lock" style="padding:8px 11px;font-size:11.5px">🔒 ロックする</button>' +
+    '</div>' +
+  '</div>' +
   '<div class="stat-grid">' +
     '<div class="stat"><div class="stat-label">手元合計</div><div class="stat-val">'+yen(t.wallet)+'</div></div>' +
     '<div class="stat"><div class="stat-label">パパバンク</div><div class="stat-val mint">'+yen(t.savings)+'</div></div>' +
     '<div class="stat"><div class="stat-label">らいげつ利息</div><div class="stat-val">+'+yen(t.interest_projected)+'</div></div>' +
   '</div>' +
 
+  '<div class="bulk-scope">' +
   '<section class="section">' +
-    '<div class="section-head"><h2>こどもたち</h2><span class="muted">タップで設定</span></div>' +
+    '<div class="section-head"><h2>こどもたち</h2><span class="muted">名前・基本給をここで変更</span></div>' +
     '<div class="card">'+kids+'</div>' +
   '</section>' +
+
+  '<section class="section">' +
+    '<div class="section-head"><h2>お手伝いメニュー</h2><span class="muted">名前と金額を変更</span></div>' +
+    '<div class="card">'+editRows+'</div>' +
+  '</section>' +
+
+  '<div class="bulk-bar">' +
+    '<div class="bb-state" id="bb-state">未保存の変更はありません</div>' +
+    '<button class="btn mint block" data-act="bulk-save">💾 変更を一括保存</button>' +
+    '<p class="bb-note">こども・お手伝いの変更を まとめて保存します</p>' +
+  '</div>' +
+  '</div>' +
 
   '<section class="section">' +
     '<div class="section-head"><h2>NFCタグ</h2><span class="muted">キーホルダーの登録</span></div>' +
@@ -1326,8 +1651,24 @@ function papaHTML(){
   '</section>' +
 
   '<section class="section">' +
-    '<div class="section-head"><h2>お手伝いメニュー</h2><span class="muted">名前と金額を変更</span></div>' +
-    '<div class="card">'+editRows+'</div>' +
+    '<div class="section-head"><h2>パパ管理のパスコード</h2><span class="muted">4〜20文字</span></div>' +
+    '<div class="card">' +
+      ((S.admin && S.admin.password_is_default)
+        ? '<div class="hint" style="margin:0 0 12px"><span>⚠️</span>いまは初期パスコード「1234」のままです。こどもに ばれないように かえておこう。</div>'
+        : '') +
+      '<form data-form="admin-password">' +
+        '<label class="field"><span>今のパスコード</span>' +
+          '<input name="current" type="password" inputmode="numeric" autocomplete="current-password" maxlength="20"></label>' +
+        '<label class="field"><span>新しいパスコード</span>' +
+          '<input name="new_password" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20" placeholder="4文字以上"></label>' +
+        '<label class="field"><span>新しいパスコード（もう一度）</span>' +
+          '<input name="confirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20"></label>' +
+        '<button class="btn primary block" type="submit">パスコードを変更する</button>' +
+      '</form>' +
+      '<div class="divider"></div>' +
+      '<button class="btn ghost block" data-act="admin-lock">🔒 パパ管理をロックする</button>' +
+      '<p class="fineprint">ロックすると、次にパパ管理をひらくときに パスコードが必要になります。こども画面も いっしょに とじます。</p>' +
+    '</div>' +
   '</section>' +
 
   '<section class="section">' +
@@ -1566,12 +1907,27 @@ function onClick(e){
 
   switch(act){
     case 'close': closeSheet(); break;
-    case 'tab':
-      ui.tab = el.getAttribute('data-tab');
+    case 'tab': {
+      var nextTab = el.getAttribute('data-tab');
+      if(ui.tab === 'papa' && nextTab !== 'papa' && ui.bulkDirty){
+        setBulkDirty(false);
+        toast('保存していない変更は すてました', 'err');
+      }
+      ui.tab = nextTab;
       renderTabbar(); renderView(); break;
+    }
     case 'kid':
       ui.kidId = Number(id);
       renderView(); renderTabbar(); break;
+    case 'endkid': lockKid('manual'); break;
+    case 'simscan': {
+      ui.noAutoSwitchUntil = 0;
+      ui.kidLastTouch = Date.now();
+      call('POST','/api/scan',{uid:el.getAttribute('data-uid')}, {type:'scan'});
+      break;
+    }
+    case 'admin-lock': lockAdmin(); break;
+    case 'bulk-save': submitBulk(); break;
     case 'sheet': {
       var kindSheet = el.getAttribute('data-sheet');
       if(kindSheet === 'child') openSheet({type:'child', id:Number(id)});
@@ -1667,6 +2023,16 @@ function onSubmit(e){
     return;
   }
 
+  if(kind === 'admin-login'){
+    submitAdminLogin((fd.get('password') || '').toString(), f);
+    return;
+  }
+
+  if(kind === 'admin-password'){
+    submitPasswordChange(f, fd);
+    return;
+  }
+
   if(kind === 'child'){
     var cid2 = Number(f.getAttribute('data-id'));
     var name = (fd.get('name') || '').toString().trim();
@@ -1681,22 +2047,138 @@ function onSubmit(e){
   }
 
   if(kind === 'chore'){
-    var code = f.getAttribute('data-code');
-    var chAmt = Number(fd.get('amount'));
-    if(isNaN(chAmt) || chAmt < 0 || chAmt !== Math.floor(chAmt)){ toast('金額は0円以上の整数で入れてください', 'err'); return; }
-    call('POST','/api/chores/'+code, {
-      label:(fd.get('label')||'').toString().trim(),
-      amount:chAmt,
-      emoji:(fd.get('emoji')||'').toString().trim()
-    });
+    /* お手伝いメニューはいまは行ごとの「保存」と一括保存で編集します */
     return;
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* パパ管理のパスコード                                                */
+/* ------------------------------------------------------------------ */
+function submitAdminLogin(password, form){
+  if(!password){ toast('パスコードを入れてください', 'err'); return; }
+  store.request('POST', '/api/admin/login', {password:password}).then(function(res){
+    ui.adminAuthed = true;
+    ui.adminToken = res.token || null;
+    if(MODE === 'server' && store) store.adminToken = res.token || null;
+    if(res.admin && S) S.admin = res.admin;
+    ui.sheet = null;
+    render();
+    toast(res.message || 'パパ管理をひらきました', 'ok');
+  }).catch(function(err){
+    vibrate([20,60,20]);
+    toast(err.message || 'パスコードがちがいます', 'err');
+    var inp = form && form.querySelector('input[name="password"]');
+    if(inp){ inp.value = ''; inp.focus(); }
+  });
+}
+
+function submitPasswordChange(form, fd){
+  var cur = (fd.get('current') || '').toString();
+  var np = (fd.get('new_password') || '').toString();
+  var cf = (fd.get('confirm') || '').toString();
+  if(!cur){ toast('今のパスコードを入れてください', 'err'); return; }
+  if(np.length < 4){ toast('新しいパスコードは4文字以上にしてください', 'err'); return; }
+  if(np.length > 20){ toast('新しいパスコードは20文字までにしてください', 'err'); return; }
+  if(np !== cf){ toast('新しいパスコードが 2回とも同じになるように入れてください', 'err'); return; }
+  store.request('POST', '/api/admin/password', {
+    admin_token: ui.adminToken, current: cur, new_password: np
+  }).then(function(res){
+    if(res.token){
+      ui.adminToken = res.token;
+      if(MODE === 'server' && store) store.adminToken = res.token;
+    }
+    if(res.admin && S) S.admin = res.admin;
+    form.reset();
+    render();
+    toast(res.message || 'パスコードを変更しました', 'ok');
+  }).catch(function(err){
+    toast(err.message || 'パスコードを変更できませんでした', 'err');
+  });
+}
+
+function lockAdmin(silent){
+  var token = ui.adminToken;
+  ui.adminAuthed = false;
+  ui.adminToken = null;
+  ui.sheet = null;
+  ui.bulkDirty = false;
+  ui.kidUnlocked = null;   /* パパがロックしたら こども画面も とじる */
+  if(MODE === 'server' && store) store.adminToken = null;
+  if(store && store.request){
+    store.request('POST', '/api/admin/logout', token ? {admin_token:token} : {}).catch(function(){});
+  }
+  if(ui.tab === 'kid') ui.tab = 'papa';
+  render();
+  if(!silent) toast('パパ管理をロックしました', 'ok');
+}
+
+/* ------------------------------------------------------------------ */
+/* 変更を一括保存                                                      */
+/* ------------------------------------------------------------------ */
+function setBulkDirty(dirty){
+  ui.bulkDirty = !!dirty;
+  var el = document.getElementById('bb-state');
+  if(!el) return;
+  el.textContent = dirty
+    ? '● 未保存の変更があります（下のボタンでまとめて保存）'
+    : '未保存の変更はありません';
+  el.className = 'bb-state' + (dirty ? ' dirty' : '');
+}
+
+function eachBulkRow(sel, fn){
+  if(!viewEl) return;
+  Array.prototype.forEach.call(viewEl.querySelectorAll(sel), fn);
+}
+
+function submitBulk(){
+  if(!ui.adminAuthed){ toast('パパ管理のパスコードを入れてください', 'err'); return; }
+  var kids = [], chores = [], bad = null;
+
+  eachBulkRow('[data-bulk-kid]', function(row){
+    var id = Number(row.getAttribute('data-bulk-kid'));
+    var nameEl = row.querySelector('[data-field="name"]');
+    var salEl = row.querySelector('[data-field="base_salary"]');
+    var nm = (nameEl ? nameEl.value : '').trim();
+    var sal = Number(salEl ? salEl.value : NaN);
+    if(!nm || nm.length > 20){ bad = bad || '名前は1〜20文字で入れてください'; }
+    if(isNaN(sal) || sal < 0 || sal > 1000000 || sal !== Math.floor(sal)){ bad = bad || '基本給は0〜1,000,000円の整数で入れてください'; }
+    kids.push({id:id, name:nm, base_salary:sal});
+  });
+
+  eachBulkRow('[data-bulk-chore]', function(row){
+    var code = row.getAttribute('data-bulk-chore');
+    var emEl = row.querySelector('[data-field="emoji"]');
+    var lbEl = row.querySelector('[data-field="label"]');
+    var amEl = row.querySelector('[data-field="amount"]');
+    var em = (emEl ? emEl.value : '').trim();
+    var lb = (lbEl ? lbEl.value : '').trim();
+    var am = Number(amEl ? amEl.value : NaN);
+    if(!lb || lb.length > 20){ bad = bad || 'お手伝いの名前は1〜20文字で入れてください'; }
+    if(isNaN(am) || am < 0 || am > 1000000 || am !== Math.floor(am)){ bad = bad || '金額は0〜1,000,000円の整数で入れてください'; }
+    chores.push({code:code, label:lb, amount:am, emoji:em});
+  });
+
+  if(!kids.length && !chores.length){ toast('保存する変更がありません', 'err'); return; }
+  if(bad){ toast(bad, 'err'); return; }
+
+  var btn = viewEl && viewEl.querySelector('[data-act="bulk-save"]');
+  if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
+  call('POST', '/api/bulk', {children:kids, chores:chores}).then(function(res){
+    if(btn){ btn.disabled = false; btn.textContent = '💾 変更を一括保存'; }
+    if(res){
+      setBulkDirty(false);
+      render();
+    }
+  });
+}
+
 function onInput(e){
   var el = e.target;
-  if(el && el.name === 'amount' && el.classList.contains('amount-input')) ui.form.amount = el.value;
-  if(el && el.name === 'note') ui.form.note = el.value;
+  if(!el) return;
+  if(el.name === 'amount' && el.classList.contains('amount-input')) ui.form.amount = el.value;
+  if(el.name === 'note') ui.form.note = el.value;
+  if(el.getAttribute && el.getAttribute('data-field') && viewEl && viewEl.contains(el)) setBulkDirty(true);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1713,7 +2195,12 @@ function call(method, path, body, opts){
     }
     return res;
   }).catch(function(err){
-    toast(err.message || 'できませんでした', 'err');
+    if(err && err.status === 401 && ui.adminAuthed){
+      toast(err.message || 'パスコードを入れてください', 'err');
+      lockAdmin(true);
+      return null;
+    }
+    toast((err && err.message) || 'できませんでした', 'err');
     return null;
   });
 }
