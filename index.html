@@ -169,6 +169,18 @@ button{cursor:pointer}
 }
 .next-amount{font-size:17px;font-weight:800;color:#12907A;margin-top:2px;font-variant-numeric:tabular-nums}
 .bank-actions{display:flex;gap:8px}
+.bank-avg{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#F7FBF9;border:1px solid #E2F0EA;border-radius:14px;padding:8px 11px;margin:0 0 10px;
+}
+.bank-avg .ba-label{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.01em}
+.bank-avg .ba-amount{font-size:14px;font-weight:800;color:#12907A;font-variant-numeric:tabular-nums}
+.bank-note{font-size:10px;line-height:1.5;color:var(--muted);margin:-2px 0 12px}
+.bonus-line{
+  margin-top:10px;padding:8px 11px;border-radius:14px;background:#FFF4F8;border:1px solid #FBDCE7;
+  font-size:11px;font-weight:700;color:#B23A6A;
+}
+.bonus-line b{font-size:12.5px}
 
 /* ---------- buttons ---------- */
 .btn{
@@ -386,12 +398,16 @@ button.chore:active{transform:scale(.97)}
 .pick-note{font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
 .pick-papa{
   margin-top:12px;width:100%;border:1px dashed #F0D9C6;background:#FFFDFB;border-radius:20px;
-  padding:14px 15px;display:flex;align-items:center;gap:11px;font-size:14.5px;font-weight:800;color:var(--ink);
+  padding:14px 15px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  font-size:14.5px;font-weight:800;color:var(--ink);
   box-shadow:var(--shadow-soft);
 }
 .pick-papa:active{transform:scale(.985)}
+.pick-papa .pp-main{display:flex;align-items:center;justify-content:center;gap:11px;white-space:nowrap}
 .pick-papa .pp-ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:var(--coral-soft)}
-.pick-papa .pp-sub{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--muted)}
+.pick-papa .pp-label{font-size:15px;letter-spacing:.06em;text-align:center}
+.pick-papa .pp-sub{font-size:9.5px;font-weight:800;color:var(--muted);justify-self:end;text-align:right}
+.pick-papa .pp-side{justify-self:start}
 .pick-foot{margin-top:14px}
 .kidauth-head{display:flex;align-items:center;gap:11px;margin:2px 0 14px}
 .kidauth-head .ka-av{
@@ -697,6 +713,9 @@ var MODE = window.APP_MODE || 'server';
 var RATE = 10;
 var SCAN_WINDOW = 10;
 var KID_IDLE = 60;
+var DEFAULT_BONUS_MONTHS = [4, 8, 12];   // 年3回のボーナス月（初期値）
+var BONUS_AMOUNT_DEFAULT = 1000;         // 子どもごとのボーナス金額（円）の初期値
+var MAX_BONUS_MONTHS = 3;
 var LS_KEY = 'papaBank.v1';
 var FAMILY_KEY = 'papaBank.family';   // この端末を ファミリーに つないだ記録
 var KEEP_KEY = 'papaBank.keep';       // こども画面を 60秒で とじない設定
@@ -705,6 +724,7 @@ var KINDS = {
   chore_denied: {icon:'🚫', color:'#C0603A', name:'否認'},
   salary:   {icon:'💰', color:'#E9A23B', name:'基本給'},
   interest: {icon:'🏦', color:'#2FBFA3', name:'利息'},
+  bonus:    {icon:'🎁', color:'#E8608C', name:'ボーナス'},
   deposit:  {icon:'📥', color:'#4C8DFF', name:'預け入れ'},
   withdraw: {icon:'📤', color:'#9B7BFF', name:'引き出し'},
   cashout:  {icon:'👛', color:'#FF7A9C', name:'現金で出金'},
@@ -797,9 +817,11 @@ function rateOf(c){
   if(isNaN(r) || r < 0 || r > 100) r = RATE;
   return Math.round(r);
 }
-function interestOf(c){
-  if(!c || !c.savings || c.savings <= 0) return 0;
-  return Math.floor(c.savings * rateOf(c) / 100);
+/* 金額（パパバンクの日割り平均残高）に対する利息（1円未満切り捨て） */
+function interestOn(amount, c){
+  var base = Number(amount == null ? 0 : amount);
+  if(!c || !(base > 0)) return 0;
+  return Math.floor(base * rateOf(c) / 100);
 }
 
 /* お試し版（localStorage）用のかんたんなハッシュ。
@@ -864,9 +886,12 @@ LocalStore.prototype.ensureDb = function(db){
   if(!db.meta) db.meta = {};
   if(db.meta.close_day == null) db.meta.close_day = 0;
   if(db.meta.pay_day == null) db.meta.pay_day = 1;
+  if(!db.meta.bonus_months) db.meta.bonus_months = DEFAULT_BONUS_MONTHS.slice();
   var self = this;
   (db.children || []).forEach(function(c){
     if(c.interest_rate == null) c.interest_rate = 10;
+    if(c.bonus_amount == null) c.bonus_amount = BONUS_AMOUNT_DEFAULT;
+    if(c.bonus_month === undefined) c.bonus_month = null;
     self.ensureKidPw(c);
   });
   if(!db.admins || !db.admins.length){
@@ -930,7 +955,7 @@ LocalStore.prototype._setPassword = function(pw){
   a.is_default = (String(pw) === '1234');
 };
 LocalStore.prototype._requireAdmin = function(){
-  if(!this.session || !this.session.token) throw new Error('パパ管理のパスワードを入れてください');
+  if(!this.session || !this.session.token) throw new Error('管理のパスワードを入れてください');
 };
 LocalStore.prototype.adminList = function(){
   return (this.db.admins || []).map(function(a){
@@ -954,6 +979,7 @@ LocalStore.prototype._setAdminPw = function(a, pw){
 var ADMIN_ACTIONS = {
   '/api/adjust':1, '/api/cashout':1, '/api/reset':1, '/api/bind':1, '/api/bulk':1,
   '/api/salary/pay':1, '/api/interest/run':1, '/api/monthly/run':1,
+  '/api/bonus/run':1,
   '/api/payday/run':1, '/api/schedule':1, '/api/children':1, '/api/chores':1,
   '/api/pending/approve_all':1, '/api/push':1, '/api/push/test':1, '/api/admins':1
 };
@@ -986,7 +1012,8 @@ LocalStore.prototype.seed = function(){
   var db = {
     v:1, monthOffset:0, seq:1, version:1,
     children: [], chores: [], ledger: [], scans: [], pending: [],
-    meta: {last_uid:'', last_child_id:null, last_scan_ts:0, close_day:0, pay_day:1}
+    meta: {last_uid:'', last_child_id:null, last_scan_ts:0, close_day:0, pay_day:1,
+           bonus_months: DEFAULT_BONUS_MONTHS.slice()}
   };
   this.ensureAdmin(db);
   var now = new Date();
@@ -995,9 +1022,9 @@ LocalStore.prototype.seed = function(){
   var day = function(n){ return new Date(now.getTime() - n*86400000); };
 
   db.children = [
-    {id:1, name:'子ども1', emoji:'🐣', color:'#FF8A5B', nfc_uid:'04A1B2C3', base_salary:500, interest_rate:10, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:1},
-    {id:2, name:'子ども2', emoji:'🐼', color:'#2FBFA3', nfc_uid:'04D4E5F6', base_salary:500, interest_rate:10, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:2},
-    {id:3, name:'子ども3', emoji:'🦊', color:'#7C8CF8', nfc_uid:'04AABBCC', base_salary:500, interest_rate:10, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:3}
+    {id:1, name:'子ども1', emoji:'🐣', color:'#FF8A5B', nfc_uid:'04A1B2C3', base_salary:500, interest_rate:10, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:1},
+    {id:2, name:'子ども2', emoji:'🐼', color:'#2FBFA3', nfc_uid:'04D4E5F6', base_salary:500, interest_rate:10, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:2},
+    {id:3, name:'子ども3', emoji:'🦊', color:'#7C8CF8', nfc_uid:'04AABBCC', base_salary:500, interest_rate:10, bonus_amount:1000, bonus_month:prevMonth, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:3}
   ];
   var self0 = this;
   db.children.forEach(function(c){ self0.ensureKidPw(c); });
@@ -1066,10 +1093,12 @@ LocalStore.prototype.monthly = function(force){
   var changed = false;
   var self = this;
   if(!force && !this.paydayDue()) return false;
+  var sched = this.scheduleView();
   for(var i=0;i<db.children.length;i++){
     var c = db.children[i];
     if(c.interest_month !== month){
-      var interest = interestOf(c);
+      /* 利息は「締め期間の日割り平均残高 × その子の月利」 */
+      var interest = interestOn(this.avgBalance(c, sched).average, c);
       if(interest > 0) this._addLedger(db, c.id, 'interest', 'パパバンクの利息（月利'+rateOf(c)+'%）', {savings:interest, month:month});
       c.interest_month = month;
       changed = true;
@@ -1077,6 +1106,14 @@ LocalStore.prototype.monthly = function(force){
     if(c.salary_month !== month){
       if(c.base_salary > 0) this._addLedger(db, c.id, 'salary', '今月の基本給', {savings:c.base_salary, month:month});
       c.salary_month = month;
+      changed = true;
+    }
+    /* ボーナス（年3回の設定月の支払日） */
+    var bMonths = this.bonusMonths();
+    if(bMonths.indexOf(this.now().getMonth()+1) >= 0 && c.bonus_month !== month){
+      var bonus = Number(c.bonus_amount || 0);
+      if(bonus > 0) this._addLedger(db, c.id, 'bonus', '🎁 ボーナス（'+(this.now().getMonth()+1)+'月）', {savings:bonus, month:month});
+      c.bonus_month = month;
       changed = true;
     }
   }
@@ -1103,8 +1140,11 @@ LocalStore.prototype.paydayDue = function(){
   var p = this.payDateThisMonth();
   if(now.getDate() < p.d) return false;
   var mk = this.monthKey();
-  var self = this;
-  return this.db.children.some(function(c){ return c.salary_month !== mk || c.interest_month !== mk; });
+  var bMonths = this.bonusMonths();
+  var bonusThisMonth = bMonths.indexOf(now.getMonth()+1) >= 0;
+  return this.db.children.some(function(c){
+    return c.salary_month !== mk || c.interest_month !== mk || (bonusThisMonth && c.bonus_month !== mk);
+  });
 };
 LocalStore.prototype.scheduleView = function(){
   var db = this.db, now = this.now();
@@ -1121,7 +1161,11 @@ LocalStore.prototype.scheduleView = function(){
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   var payThis = dateOf(today.getFullYear(), today.getMonth(), payDay);
   var mkNow = this.monthKey();
-  var unpaid = db.children.filter(function(c){ return c.salary_month !== mkNow || c.interest_month !== mkNow; }).length;
+  var bmNow = this.bonusMonths();
+  var bonusThis = bmNow.indexOf(today.getMonth()+1) >= 0;
+  var unpaid = db.children.filter(function(c){
+    return c.salary_month !== mkNow || c.interest_month !== mkNow || (bonusThis && c.bonus_month !== mkNow);
+  }).length;
   var due = payThis.getTime() <= today.getTime() && unpaid > 0;
   var nextPay = due ? payThis
     : (payThis.getTime() >= today.getTime() ? payThis
@@ -1154,9 +1198,101 @@ LocalStore.prototype.scheduleView = function(){
   };
 };
 
+/* いま開いている締め期間（前回の締め日の翌日〜今日）。日割り平均残高の表示に使う */
+LocalStore.prototype.livePeriod = function(){
+  var now = this.now();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var closeDay = Number((this.db.meta && this.db.meta.close_day) || 0);
+  var self = this;
+  function closeIn(y, m){
+    var dim = new Date(y, m+1, 0).getDate();
+    return new Date(y, m, closeDay ? Math.min(closeDay, dim) : dim);
+  }
+  var c = closeIn(today.getFullYear(), today.getMonth());
+  if(c.getTime() >= today.getTime()) c = closeIn(today.getFullYear(), today.getMonth()-1);
+  var start = new Date(c.getFullYear(), c.getMonth(), c.getDate()+1);
+  if(start.getTime() > today.getTime()) start = today;
+  return {period_start: dateKey(start), period_end: dateKey(today)};
+};
+
 LocalStore.prototype.child = function(id){
   for(var i=0;i<this.db.children.length;i++){ if(this.db.children[i].id === Number(id)) return this.db.children[i]; }
   return null;
+};
+
+/* ---- ボーナス（年3回・お試し版） ---- */
+LocalStore.prototype.bonusMonths = function(){
+  var m = this.db.meta && this.db.meta.bonus_months;
+  if(!m || !m.length) return [];
+  return m.slice().sort(function(a,b){ return a-b; }).slice(0, MAX_BONUS_MONTHS);
+};
+LocalStore.prototype.bonusLabel = function(){
+  var m = this.bonusMonths();
+  if(!m.length) return 'なし';
+  return m.map(function(x){ return x+'月'; }).join('・');
+};
+LocalStore.prototype.nextBonus = function(){
+  var months = this.bonusMonths();
+  if(!months.length) return null;
+  var now = this.now();
+  var payDay = Number((this.db.meta && this.db.meta.pay_day) || 0);
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  for(var i=0;i<13;i++){
+    var m = new Date(now.getFullYear(), now.getMonth()+i, 1);
+    if(months.indexOf(m.getMonth()+1) < 0) continue;
+    var dim = new Date(m.getFullYear(), m.getMonth()+1, 0).getDate();
+    var d = payDay ? Math.min(payDay, dim) : dim;
+    var pay = new Date(m.getFullYear(), m.getMonth(), d);
+    if(pay.getTime() < today.getTime()) continue;
+    return {month:m.getMonth()+1, year:m.getFullYear(), pay:dateKey(pay),
+            month_label:(m.getMonth()+1)+'月'};
+  }
+  return null;
+};
+
+/* 日割り平均残高（お試し版）
+   締め期間の各日の終わり時点のパパバンク残高を ledger から作り直し、
+   経過した日数で割って 1円未満を切り捨てる。 */
+LocalStore.prototype.avgBalance = function(c, sched){
+  var db = this.db;
+  sched = sched || this.scheduleView();
+  function toDate(k){
+    var p = String(k||'').split('-');
+    return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  }
+  var start = toDate(sched.period_start), end = toDate(sched.period_end);
+  var now = this.now();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if(isNaN(start.getTime()) || isNaN(end.getTime())){
+    start = end = today;
+  }
+  if(end.getTime() > today.getTime()) end = today;
+  if(start.getTime() > end.getTime()) start = end;
+  var days = Math.floor((end.getTime()-start.getTime())/86400000) + 1;
+  if(days < 1) days = 1;
+  var endKey = dateKey(end);
+  var startKey = dateKey(start);
+  /* 期間末より後の入出金を 今の残高から さかのぼって引く */
+  var after = db.ledger.filter(function(l){
+    return l.child_id===c.id && String(l.created_at).slice(0,10) > endKey;
+  }).reduce(function(s,l){ return s + (l.savings_delta||0); }, 0);
+  var balance = (c.savings||0) - after;
+  var deltas = {};
+  db.ledger.forEach(function(l){
+    if(l.child_id !== c.id) return;
+    var k = String(l.created_at).slice(0,10);
+    if(k < startKey || k > endKey) return;
+    deltas[k] = (deltas[k]||0) + (l.savings_delta||0);
+  });
+  var total = 0;
+  var d = new Date(end.getTime());
+  while(d.getTime() >= start.getTime()){
+    total += balance;
+    balance -= (deltas[dateKey(d)]||0);
+    d.setDate(d.getDate()-1);
+  }
+  return {average: Math.floor(total/days), total: total, days: days,
+          start: startKey, end: endKey};
 };
 
 LocalStore.prototype.rowView = function(r){
@@ -1175,6 +1311,8 @@ LocalStore.prototype.buildState = function(message){
   var db = this.db, self = this;
   var now = this.now(), today = dateKey(now), month = this.monthKey();
   var nowSec = Date.now()/1000;
+  var sched = this.scheduleView();
+  var liveP = this.livePeriod();
 
   var pend = (db.pending||[]).filter(function(p){ return p.status === 'pending'; }).sort(function(a,b){ return b.id-a.id; });
   function pendOf(cid){
@@ -1197,11 +1335,16 @@ LocalStore.prototype.buildState = function(message){
       return l.child_id===c.id && (l.kind==='chore'||l.kind==='salary') && String(l.created_at).slice(0,7)===month;
     }).reduce(function(s,l){ return s + l.wallet_delta; }, 0);
     var mine = pendOf(c.id);
+    var avg = self.avgBalance(c, liveP);
     return {
       id:c.id, name:c.name, emoji:c.emoji, color:c.color, nfc_uid:c.nfc_uid||'',
       base_salary:c.base_salary, interest_rate: rateOf(c),
+      bonus_amount: Number(c.bonus_amount || 0),
+      bonus_paid: c.bonus_month===month,
       wallet:c.wallet, savings:c.savings, total:c.wallet+c.savings,
-      next_interest: interestOf(c),
+      next_interest: interestOn(avg.average, c),
+      avg_balance: avg.average, avg_days: avg.days,
+      avg_period_start: avg.start, avg_period_end: avg.end,
       salary_paid: c.salary_month===month, interest_paid: c.interest_month===month,
       chores_today: choresToday, earned_this_month: earned, recent: recent,
       pending_count: mine.length, pending: mine,
@@ -1240,15 +1383,19 @@ LocalStore.prototype.buildState = function(message){
     pending: pend.length
   };
 
-  var sched = this.scheduleView();
   var pendingList = [];
   pend.forEach(function(p){ pendingList = pendingList.concat(pendOf(p.child_id).filter(function(x){ return x.id===p.id; })); });
 
   var st = {
-    ok:true, app:{name:'パパバンク', version:'1.3.0'},
+    ok:true, app:{name:'パパバンク', version:'1.4.0'},
     now: isoLocal(now), date: today, month: month,
-    interest:{rate_pct:RATE, rounding:'floor', rounding_label:'1円未満は切り捨て', schedule:'毎月'+(sched.pay_day?sched.pay_day+'日':'末日')},
+    interest:{rate_pct:RATE, rounding:'floor', rounding_label:'1円未満は切り捨て',
+              method:'daily_average', method_label:'日割り平均残高',
+              schedule:'毎月'+(sched.pay_day?sched.pay_day+'日':'末日')},
     schedule: sched,
+    bonus: {enabled: this.bonusMonths().length > 0, months: this.bonusMonths(),
+            label: this.bonusLabel(), max_months: MAX_BONUS_MONTHS,
+            amount_default: BONUS_AMOUNT_DEFAULT, next: this.nextBonus()},
     chores: db.chores.slice().sort(function(a,b){ return a.sort-b.sort; }).map(function(ch){
       return {code:ch.code, label:ch.label, amount:ch.amount, emoji:ch.emoji,
               fixed: 'ABCD'.indexOf(String(ch.code)) >= 0};
@@ -1416,7 +1563,7 @@ LocalStore.prototype.request = function(method, path, body){
       this.session = {token:'local-' + Date.now() + '-' + Math.floor(Math.random()*1e6)};
       this.adminName = hitAdmin ? hitAdmin.name : 'パパ';
       return Promise.resolve({
-        ok:true, message: this.adminName + ' として パパ管理をひらきました', token:this.session.token,
+        ok:true, message: this.adminName + ' として 管理をひらきました', token:this.session.token,
         admin:{required:true, password_is_default: this._adminPwOk(ownerA, '1234'), password_min:4, password_max:20,
                max_children:10, admins:this.adminList(),
                me: hitAdmin ? {id:hitAdmin.id, name:hitAdmin.name, icon:hitAdmin.icon, is_owner:!!hitAdmin.is_owner} : null}
@@ -1468,7 +1615,7 @@ LocalStore.prototype.request = function(method, path, body){
     }
     if(p === '/api/admin/logout'){
       this.session = null;
-      return Promise.resolve({ok:true, message:'パパ管理をロックしました'});
+      return Promise.resolve({ok:true, message:'管理をロックしました'});
     }
     if(p === '/api/admin/password'){
       this._requireAdmin();
@@ -1481,7 +1628,7 @@ LocalStore.prototype.request = function(method, path, body){
       this.session = {token:'local-' + Date.now()};
       this.persist();
       return Promise.resolve({
-        ok:true, message:'パパ管理のパスワードを変更しました', token:this.session.token,
+        ok:true, message:'管理のパスワードを変更しました', token:this.session.token,
         admin:{required:true, password_is_default:!!this.db.admin.is_default, password_min:4, password_max:20}
       });
     }
@@ -1730,15 +1877,16 @@ LocalStore.prototype.request = function(method, path, body){
       var c6 = this.child(body.child_id);
       var mk2 = this.monthKey();
       if(c6.interest_month === mk2) throw new Error(c6.name+' の今月分の利息はすでに付与済みです');
-      var interest = interestOf(c6);
+      var avg6 = this.avgBalance(c6, this.livePeriod());
+      var interest = interestOn(avg6.average, c6);
       if(interest <= 0){
         c6.interest_month = mk2; db.version++; this.persist();
-        msg = c6.name+' のパパバンク残高が0円（または月利0%）のため、利息はつきませんでした（今月分は処理済みにしました）';
+        msg = c6.name+' の日割り平均残高が0円（または月利0%）のため、利息はつきませんでした（今月分は処理済みにしました）';
       } else {
         this._addLedger(db, c6.id, 'interest', 'パパバンクの利息（月利'+rateOf(c6)+'%）', {savings:interest, month:mk2});
         c6.interest_month = mk2;
         db.version++; this.persist();
-        msg = c6.name+' にパパバンクの利息 '+yen(interest)+' を付与しました';
+        msg = c6.name+' にパパバンクの利息 '+yen(interest)+' を付与しました（日割り平均残高 '+yen(avg6.average)+' × 月利'+rateOf(c6)+'%）';
       }
     }
     else if(p === '/api/bind'){
@@ -1904,8 +2052,9 @@ LocalStore.prototype.request = function(method, path, body){
     }
     else if(p === '/api/bulk'){
       var kList = body.children || [], cList = body.chores || [], sched = body.schedule || null;
+      var bMonthsIn = body.bonus_months;
       var kidNew = [], chNew = [], bi, kk;
-      if(!kList.length && !cList.length && !sched) throw new Error('保存する内容がありません');
+      if(!kList.length && !cList.length && !sched && bMonthsIn == null) throw new Error('保存する内容がありません');
       for(bi=0; bi<kList.length; bi++){
         kk = this.child(kList[bi].id);
         if(!kk) throw new Error('子どもが見つかりません');
@@ -1915,7 +2064,9 @@ LocalStore.prototype.request = function(method, path, body){
         if(isNaN(ks) || ks<0 || ks>1000000 || ks !== Math.floor(ks)) throw new Error('基本給は0〜1,000,000円の整数で入力してください');
         var kr = Number(kList[bi].interest_rate == null || kList[bi].interest_rate === '' ? rateOf(kk) : kList[bi].interest_rate);
         if(isNaN(kr) || kr<0 || kr>100 || kr !== Math.floor(kr)) throw new Error('月利は0〜100の整数（%）で入力してください');
-        kidNew.push({row:kk, name:kn, salary:ks, rate:kr});
+        var kb = Number(kList[bi].bonus_amount == null || kList[bi].bonus_amount === '' ? (kk.bonus_amount || 0) : kList[bi].bonus_amount);
+        if(isNaN(kb) || kb<0 || kb>1000000 || kb !== Math.floor(kb)) throw new Error('ボーナス金額は0〜1,000,000円の整数で入力してください');
+        kidNew.push({row:kk, name:kn, salary:ks, rate:kr, bonus:kb});
       }
       var pwNew = [];
       for(bi=0; bi<kList.length; bi++){
@@ -1943,17 +2094,59 @@ LocalStore.prototype.request = function(method, path, body){
         if((scd < 0 || scd > 28) || (spd < 0 || spd > 28)) throw new Error('日は1〜28日、または末日で選んでください');
         schedNew = [scd, spd];
       }
-      kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; k.row.interest_rate = k.rate; });
+      kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; k.row.interest_rate = k.rate; k.row.bonus_amount = k.bonus; });
       chNew.forEach(function(c){ c.row.label = c.label; c.row.amount = c.amount; c.row.emoji = c.emoji; });
       pwNew.forEach(function(p){ this._setKidPw(p.row, p.pw); }, this);
       if(schedNew){ db.meta.close_day = schedNew[0]; db.meta.pay_day = schedNew[1]; }
+      var bmNew = null;
+      if(bMonthsIn != null){
+        var arr = Array.isArray(bMonthsIn) ? bMonthsIn : String(bMonthsIn).split(/[,、\s]+/);
+        var mm = [];
+        arr.forEach(function(x){
+          if(x === '' || x == null || Number(x) === 0) return;
+          var n = Number(x);
+          if(isNaN(n) || n<1 || n>12 || n !== Math.floor(n)) throw new Error('ボーナス月は1〜12月で選んでください');
+          if(mm.indexOf(n) < 0) mm.push(n);
+        });
+        if(mm.length > MAX_BONUS_MONTHS) throw new Error('ボーナスは年' + MAX_BONUS_MONTHS + '回までです');
+        bmNew = mm.sort(function(a,b){ return a-b; });
+      }
       db.version++; this.persist();
       var parts = [];
       if(kidNew.length) parts.push('こども ' + kidNew.length + '人');
       if(pwNew.length) parts.push('パスワード ' + pwNew.length + '件');
       if(chNew.length) parts.push('お手伝い ' + chNew.length + '件');
       if(schedNew) parts.push('締め日 ' + (schedNew[0]?schedNew[0]+'日':'末日') + '・支払日 ' + (schedNew[1]?schedNew[1]+'日':'末日'));
+      if(bmNew){ db.meta.bonus_months = bmNew; parts.push('ボーナス ' + (bmNew.length ? bmNew.map(function(x){ return x+'月'; }).join('・') : 'なし')); }
       msg = parts.join('・') + ' の設定をまとめて保存しました';
+    }
+    else if(p === '/api/bonus/run'){
+      var bTarget = body.child_id;
+      var bAll = (bTarget == null || bTarget === '' || Number(bTarget) === 0);
+      var bWhere = String(body.target || 'savings');
+      if(bWhere !== 'savings' && bWhere !== 'wallet') throw new Error('入金先は「パパバンク」か「つかえるお金」から選んでください');
+      var bNote = String(body.note == null ? '' : body.note).trim();
+      if(bNote.length > 20) throw new Error('メモは20文字までにしてください');
+      var bAmount = null;
+      if(body.amount != null && body.amount !== ''){
+        bAmount = Number(body.amount);
+        if(isNaN(bAmount) || bAmount < 1 || bAmount > 1000000 || bAmount !== Math.floor(bAmount)) throw new Error('ボーナス金額は1〜1,000,000円の整数で入力してください');
+      }
+      var bRows = bAll ? this.db.children.slice() : [this.child(bTarget)];
+      if(!bRows.length || (bRows.length===1 && !bRows[0])) throw new Error('子どもが見つかりません');
+      var bLabel = '🎁 ボーナス' + (bNote ? '（' + bNote + '）' : '');
+      var bPaid = [], selfB = this;
+      bRows.forEach(function(c){
+        var amt = bAmount == null ? Number(c.bonus_amount || 0) : bAmount;
+        if(amt <= 0) return;
+        if(bWhere === 'wallet') selfB._addLedger(db, c.id, 'bonus', bLabel, {wallet:amt});
+        else selfB._addLedger(db, c.id, 'bonus', bLabel, {savings:amt});
+        bPaid.push({name:c.name, amount:amt});
+      });
+      if(!bPaid.length) throw new Error('支給するボーナスが0円です。金額を入れてください');
+      db.version++; this.persist();
+      var bTotal = bPaid.reduce(function(s,x){ return s+x.amount; }, 0);
+      msg = bPaid.map(function(x){ return x.name; }).join('、') + ' に ' + yen(bTotal) + ' のボーナスを支給しました（' + (bWhere === 'savings' ? 'パパバンク' : 'つかえるお金') + '）';
     }
     else if(p === '/api/monthly/run'){
       this.monthly(true);
@@ -2580,8 +2773,8 @@ function renderTabbar(){
   if(!tabbarEl) return;
   /* 子どもが 開く画面（「だれが つかう？」・こどものページ・ファミリーの ログイン）には、
      下の タブバーを 一切 出さない。
-     パパ・ママは「だれが つかう？」の「👨‍💼 パパ管理」カードから パパ管理へ入り、
-     パパ管理では 上の「← だれが つかう？」（と この タブバーの「こども」）で もどる。 */
+     パパ・ママは「だれが つかう？」の「👨‍💼 管理」カードから 管理画面へ入り、
+     管理画面では 上の「← だれが つかう？」（と この タブバーの「こども」）で もどる。 */
   if(ui.tab === 'kid'){
     tabbarEl.innerHTML = '';
     tabbarEl.style.display = 'none';
@@ -2594,7 +2787,7 @@ function renderTabbar(){
       '<span class="tab-ico">🏠</span><span>こども</span></button>' +
     '<button class="tab '+(ui.tab==='papa'?'active':'')+'" data-act="tab" data-tab="papa">' +
       (pend ? '<span class="tab-badge">'+(pend > 9 ? '9+' : pend)+'</span>' : '') +
-      '<span class="tab-ico">👨‍👧</span><span>パパ管理</span></button>';
+      '<span class="tab-ico">👨‍👧</span><span>管理</span></button>';
 }
 
 function renderView(){
@@ -2753,7 +2946,9 @@ function pickHTML(){
       '<div class="pick-head"><h2>だれが つかう？</h2><span class="muted">アイコンを タップ</span></div>' +
       '<div class="pick-grid">' + cards + '</div>' +
       '<button class="pick-papa" data-act="tab" data-tab="papa">' +
-        '<span class="pp-ico">👨‍💼</span>パパ管理<span class="pp-sub">パスワード</span></button>' +
+        '<span class="pp-side"></span>' +
+        '<span class="pp-main"><span class="pp-ico">👨‍💼</span><span class="pp-label">管理</span></span>' +
+        '<span class="pp-sub">パスワード</span></button>' +
       '<div class="pick-foot nfc-box" style="margin-top:14px">' +
         '<button class="btn mint block" data-act="webnfc">📱 スマホのNFCでよみとる</button>' +
         '<div class="nfc-status" id="nfc-status"></div>' +
@@ -2809,6 +3004,15 @@ function kidPageHTML(c){
     : '';
 
   var sched = S.schedule || {};
+  var bonus = S.bonus || {};
+  var bonusLine = '';
+  if(bonus.enabled && bonus.next){
+    bonusLine = '<div class="bonus-line">🎁 つぎの ボーナス <b>' + esc(bonus.next.month_label) + '</b>' +
+      '（' + esc(sched.pay_label || '') + 'の 支払日）' +
+      (Number(c.bonus_amount) > 0 ? ' +' + yen(c.bonus_amount) : '') + '</div>';
+  } else if(Number(c.bonus_amount) > 0){
+    bonusLine = '<div class="bonus-line">🎁 ボーナス ' + yen(c.bonus_amount) + '（'+esc(bonus.label || 'なし')+'）</div>';
+  }
   var payLine = '<div class="payline">' +
       '💸 つぎの おしごと代 <b>'+esc(sched.next_pay_label||'')+'</b>' +
       '<br>基本給 '+yen(c.base_salary)+' ＋ 利息 '+yen(c.next_interest) + ' → パパバンクに入るよ' +
@@ -2852,10 +3056,16 @@ function kidPageHTML(c){
       '<div class="bank-next"><div class="label">つぎの 利息</div>' +
         '<div class="next-amount">+'+yen(c.next_interest)+'</div></div>' +
     '</div>' +
+    '<div class="bank-avg">' +
+      '<span class="ba-label">今月の へいきん残高（日わり）</span>' +
+      '<span class="ba-amount">'+yen(c.avg_balance)+'</span>' +
+    '</div>' +
+    '<div class="bank-note">月末だけ たくさん あずけても ふえないよ！毎日コツコツ あずけた へいきんの 金額に 利息が つくよ（月利'+rateOf(c)+'%）。</div>' +
     '<div class="bank-actions">' +
       '<button class="btn primary flex" data-act="sheet" data-sheet="deposit" data-id="'+c.id+'">あずける</button>' +
       '<button class="btn ghost flex" data-act="sheet" data-sheet="withdraw" data-id="'+c.id+'">おろす</button>' +
     '</div>' +
+    bonusLine +
     payLine +
   '</section>' +
 
@@ -2927,7 +3137,7 @@ function papaLockHTML(){
     return '<button class="admin-card" data-act="admin-pick" data-id="' + a.id + '">' +
       '<span class="ap-icon">' + esc(a.icon) + '</span>' + esc(a.name) + '</button>';
   }).join('');
-  return '<div class="papa-head"><h2>パパの管理画面</h2><p>' +
+  return '<div class="papa-head"><h2>管理画面</h2><p>' +
       (admins.length > 1 ? 'だれが 管理する？' : 'パスワードで 鍵がかかっています') + '</p></div>' +
     '<button class="btn ghost block" data-act="tab" data-tab="kid" style="margin:0 0 12px">← だれが つかう？へ もどる</button>' +
     (pend ? '<div class="hint" style="margin:0 0 12px"><span>🔔</span>お手伝いの承認待ちが <b>' + pend + '件</b> あります。パスワードを入れて 確認してね。</div>' : '') +
@@ -2987,11 +3197,61 @@ function scheduleCardHTML(){
       '<div class="sched-info">' +
         '次回の締め日: <b>'+esc(s.next_close_label||'')+'</b><br>' +
         '次回の支払い: <b>'+esc(s.next_pay_label||'')+'</b>（対象期間 '+esc(s.period_label||'')+'）<br>' +
-        '支払日には <b>基本給＋パパバンクの利息（子どもごとの 月利）</b> がパパバンクに入金されます（利息は1円未満切り捨て）。' +
+        '支払日には <b>基本給＋パパバンクの利息（日割り平均残高 × 子どもごとの 月利）</b> がパパバンクに入金されます（利息は1円未満切り捨て）。' +
         (s.due ? '<br><span style="color:#C2542A">● 今月の支払いがまだです（まもなく入金されます）</span>' : '') +
       '</div>' +
       '<button class="btn soft block" data-act="payday-run">💸 支払日をテスト実行（今すぐ入金）</button>' +
       '<p class="fineprint">毎回の起動時・画面をひらいたとき・より30秒ごとに、支払日が来ていれば自動で入金されます（同じ月に2回は入りません）。</p>' +
+    '</div>' +
+  '</section>';
+}
+
+function monthSelectOptions(selected){
+  var out = '<option value="0"'+(Number(selected)===0?' selected':'')+'>なし</option>';
+  for(var m=1;m<=12;m++){
+    out += '<option value="'+m+'"'+(Number(selected)===m?' selected':'')+'>'+m+'月</option>';
+  }
+  return out;
+}
+
+function bonusCardHTML(){
+  var b = S.bonus || {enabled:false, months:[], label:'なし', next:null, amount_default:BONUS_AMOUNT_DEFAULT};
+  var months = b.months || [];
+  var slots = '';
+  for(var i=0;i<MAX_BONUS_MONTHS;i++){
+    slots += '<label class="field"><span>'+(i+1)+'回目</span>' +
+      '<select data-field="bonus_month'+(i+1)+'">'+monthSelectOptions(months[i]||0)+'</select></label>';
+  }
+  var sched = S.schedule || {};
+  var nextLine = b.next
+    ? 'つぎのボーナス: <b>'+esc(b.next.month_label)+'</b>（'+esc(b.next.pay_label||'')+'の支払い）'
+    : 'いまは ボーナス オフです（月を選ぶと、その月の支払日に 自動で入金されます）';
+  var kidOpts = '<option value="0">全員</option>' + S.children.map(function(c){
+    return '<option value="'+c.id+'">'+esc(c.emoji)+' '+esc(c.name) +
+      '（'+(Number(c.bonus_amount) > 0 ? '¥'+Number(c.bonus_amount).toLocaleString('ja-JP') : '金額なし')+'）</option>';
+  }).join('');
+  return '<section class="section">' +
+    '<div class="section-head"><h2>🎁 ボーナス（年3回）</h2><span class="muted">設定した月の支払日に自動で入金</span></div>' +
+    '<div class="card">' +
+      '<div class="field-row">'+slots+'</div>' +
+      '<div class="sched-info">'+nextLine +
+        '<br>金額は「こどもたち」の <b>ボーナス◯円/回</b> で 子ごとに 決められます（初期 '+yen(b.amount_default||BONUS_AMOUNT_DEFAULT)+'）。' +
+        '<br>月を「なし」にすると その回は 支給しません（年3回まで）。</div>' +
+      '<p class="fineprint" style="margin-bottom:0">変えたら、下の「💾 変更を一括保存」で 保存されます。</p>' +
+    '</div>' +
+    '<div class="card" style="margin-top:12px">' +
+      '<div class="card-head"><h2>🎁 今すぐボーナスを支給</h2></div>' +
+      '<form data-form="bonus">' +
+        '<div class="field-row">' +
+          '<label class="field"><span>だれに</span><select name="child_id">'+kidOpts+'</select></label>' +
+          '<label class="field"><span>金額（円）</span><input name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="各子の設定額"></label>' +
+        '</div>' +
+        '<label class="field"><span>メモ（任意）</span><input name="note" maxlength="20" placeholder="例: 冬休みボーナス"></label>' +
+        '<label class="field"><span>入金先</span><select name="target">' +
+          '<option value="savings">パパバンク</option><option value="wallet">つかえるお金</option></select></label>' +
+        '<button class="btn mint block" type="submit">🎁 ボーナスを支給する</button>' +
+        '<p class="fineprint">設定月以外でも いつでも ワンタップで 支給できます。履歴には「🎁 ボーナス」と残ります（金額を空にすると 各子の設定額）。</p>' +
+      '</form>' +
     '</div>' +
   '</section>';
 }
@@ -3046,6 +3306,8 @@ function papaHTML(){
           '<input class="ki-salary" data-field="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'" aria-label="基本給">円/月</div>' +
         '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">月利' +
           '<input class="ki-salary" data-field="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+rateOf(c)+'" aria-label="月利（%）">％</div>' +
+        '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">ボーナス' +
+          '<input class="ki-salary" data-field="bonus_amount" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="'+Number(c.bonus_amount||0)+'" aria-label="ボーナス金額（円）">円/回</div>' +
         '<div class="kid-sub" style="display:flex;align-items:center;gap:5px;margin-top:4px">' +
           '<input class="ki-pw" data-field="kid_password" maxlength="20" autocomplete="off" placeholder="新しいパスワード（変更するとき）" aria-label="子どもパスワード">' +
           pwTag + '</div>' +
@@ -3100,7 +3362,7 @@ function papaHTML(){
   return '' + offlineBanner() +
   '<div class="papa-head">' +
     '<div style="display:flex;align-items:flex-start;gap:10px">' +
-      '<div style="flex:1"><h2>パパの管理画面</h2><p>'+monthLabel(S.month)+' ・ こども '+S.children.length+'人</p></div>' +
+      '<div style="flex:1"><h2>管理画面</h2><p>'+monthLabel(S.month)+' ・ こども '+S.children.length+'人</p></div>' +
       '<div class="papa-head-btns">' +
         '<button class="btn soft" data-act="tab" data-tab="kid" style="padding:8px 11px;font-size:11.5px">← だれが つかう？</button>' +
         '<button class="btn soft" data-act="admin-lock" style="padding:8px 11px;font-size:11.5px">🔒 ロックする</button>' +
@@ -3123,6 +3385,8 @@ function papaHTML(){
   '</section>' +
 
   scheduleCardHTML() +
+
+  bonusCardHTML() +
 
   '<section class="section">' +
     '<div class="section-head"><h2>お手伝いメニュー</h2>' +
@@ -3165,8 +3429,10 @@ function papaHTML(){
     '<div class="card rules">' +
       '<ul style="margin:0;padding-left:16px">' +
         '<li><b>基本給</b>：支払日に、子どもごとの基本給が<b>パパバンク</b>へ入金されます。</li>' +
-        '<li><b>パパバンク</b>：支払日に、残高に<b>その子の月利</b>の利息がつきます（子どもごとに 0〜100% で設定）。</li>' +
+        '<li><b>パパバンク</b>：支払日に、<b>日割り平均残高</b>（締め期間の毎日の残高の平均）に <b>その子の月利</b>の利息がつきます（子どもごとに 0〜100% で設定）。</li>' +
+        '<li><b>月末だけ たくさん預けても増えないよ！</b> 毎日コツコツ預けた<b>平均の金額</b>に利息がつきます。</li>' +
         '<li><b>利息の端数</b>は1円未満を<b>切り捨て</b>（例：¥2,150 → +¥215）。</li>' +
+        '<li><b>ボーナス（年3回）</b>：設定した月の支払日に、子ごとのボーナス金額がパパバンクに入金されます。「今すぐボーナス」でいつでも手動でもOK。</li>' +
         '<li><b>締め日・支払日</b>は上のカードで設定（初期は末日締め・1日払い）。</li>' +
         '<li><b>お手伝い</b>：ボタンを押すと「承認待ち」。パパが承認すると手元のお金に加算。</li>' +
         '<li>同じ月に2回は支給されません（月ごとに記録しています）。</li>' +
@@ -3185,7 +3451,7 @@ function papaHTML(){
       '</div>' +
       (MODE === 'offline'
         ? '<div class="data-row" style="margin-top:8px"><button class="btn ghost flex" data-act="ask-reset">デモを初期化</button></div>' +
-          '<p class="fineprint">「1ヶ月すすめる」を押すと、翌月の基本給とパパバンク利息（月利10%）が実際に計算されて付与されます。何度でも試せます。</p>'
+          '<p class="fineprint">「1ヶ月すすめる」を押すと、翌月の基本給とパパバンク利息（日割り平均残高 × 月利）が実際に計算されて付与されます。何度でも試せます。</p>'
         : '<p class="fineprint">データはZero 2 Wの <code>data/pocket_money.db</code> に保存されます。初期化すると元に戻せません。</p>') +
     '</div>' +
   '</section>' +
@@ -3212,7 +3478,7 @@ function adminSettingsHTML(){
       '<p class="fineprint">承認・否認の記録には、おこなった管理者の名前が のこります（例：「ママ が承認」）。</p>' +
     '</div>' +
     '<div class="card" style="margin-top:12px">' +
-      '<button class="btn ghost block" data-act="admin-lock">🔒 パパ管理をロックする</button>' +
+      '<button class="btn ghost block" data-act="admin-lock">🔒 管理をロックする</button>' +
       '<p class="fineprint">ロックすると、次からは 管理者をえらんで パスワードで入ります。こども画面も いっしょに とじます。</p>' +
     '</div>' +
   '</section>';
@@ -3259,7 +3525,7 @@ function papaChildHTML(c){
   return '' + offlineBanner() +
   '<div class="papa-head"><div style="display:flex;align-items:flex-start;gap:10px">' +
     '<div style="flex:1"><h2>' + esc(c.emoji) + ' ' + esc(c.name) + ' の詳細</h2>' +
-      '<p>パパ管理 ・ こどものパスワードなしで 見られます</p></div>' +
+      '<p>管理画面 ・ こどものパスワードなしで 見られます</p></div>' +
     '<button class="btn soft" data-act="papa-top" style="padding:8px 11px;font-size:11.5px">← 管理トップ</button>' +
   '</div></div>' +
   '<div class="pchild-switch">' + switchTabs + '</div>' +
@@ -3277,7 +3543,8 @@ function papaChildHTML(c){
     '<div class="stat"><div class="stat-label">今月の基本給</div><div class="stat-val">' + yen(c.base_salary) +
       '<span style="font-size:9px;font-weight:700;color:var(--muted)"> ' + (c.salary_paid ? '支給済' : '未払い') + '</span></div></div>' +
     '<div class="stat"><div class="stat-label">今月のおてつだい</div><div class="stat-val">+' + yen(c.earned_this_month) + '</div></div>' +
-    '<div class="stat"><div class="stat-label">月利</div><div class="stat-val">' + rateOf(c) + '%</div></div>' +
+    '<div class="stat"><div class="stat-label">今月のへいきん残高（日わり）</div><div class="stat-val" style="font-size:16px">' + yen(c.avg_balance) +
+      '<span style="font-size:9px;font-weight:700;color:var(--muted)"> ' + (c.avg_days||0) + '日</span></div></div>' +
   '</div>' +
   '<div class="pchild-ops">' +
     '<button class="btn mint" data-act="sheet" data-sheet="deposit" data-id="' + c.id + '">📥 あずける</button>' +
@@ -3474,7 +3741,7 @@ function addChildSheet(){
         '<input name="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="10"></label>' +
       '<label class="field"><span>子ども用パスワード（4文字以上）</span>' +
         '<input name="kid_password" value="'+esc(suggest)+'" maxlength="20" autocomplete="off"></label>' +
-      '<p class="fineprint" style="margin-top:-6px">このパスワードをこどもに教えてください（パパ管理から後で確認・変更できます）。空にするとパスワードログインなしになります。</p>' +
+      '<p class="fineprint" style="margin-top:-6px">このパスワードをこどもに教えてください（管理画面から後で確認・変更できます）。空にするとパスワードログインなしになります。</p>' +
       '<button class="btn primary block" type="submit">＋ 追加する</button>' +
     '</form>';
 }
@@ -4033,6 +4300,21 @@ function onSubmit(e){
     return;
   }
 
+  if(kind === 'bonus'){
+    var bcid = Number(fd.get('child_id'));
+    var bamtRaw = (fd.get('amount') || '').toString().trim();
+    var bamt = bamtRaw === '' ? null : Number(bamtRaw);
+    if(bamt !== null && (isNaN(bamt) || bamt < 1 || bamt > 1000000 || bamt !== Math.floor(bamt))){
+      toast('金額は1〜1,000,000円の整数で入れてください', 'err'); return;
+    }
+    var bnote = (fd.get('note') || '').toString().trim();
+    var bto = (fd.get('target') || 'savings').toString();
+    var bodyB = {child_id: bcid, note: bnote, target: bto};
+    if(bamt !== null) bodyB.amount = bamt;
+    call('POST', '/api/bonus/run', bodyB);
+    return;
+  }
+
   if(kind === 'admin-login'){
     submitAdminLogin((fd.get('password') || '').toString(), f);
     return;
@@ -4145,7 +4427,7 @@ function adminLoginSubmit(payload, form){
     pushSwToken(ui.adminToken);
     render();
     loadSettings(true);
-    toast(res.message || (ui.adminName ? ui.adminName + ' として パパ管理をひらきました' : 'パパ管理をひらきました'), 'ok');
+    toast(res.message || (ui.adminName ? ui.adminName + ' として 管理をひらきました' : '管理をひらきました'), 'ok');
   }).catch(function(err){
     vibrate([20,60,20]);
     toast((err && err.message) || 'パスワードがちがいます', 'err');
@@ -4212,7 +4494,7 @@ function lockAdmin(silent){
   }
   if(ui.tab === 'kid') ui.tab = 'papa';
   render();
-  if(!silent) toast('パパ管理をロックしました', 'ok');
+  if(!silent) toast('管理をロックしました', 'ok');
 }
 
 /* ------------------------------------------------------------------ */
@@ -4234,7 +4516,7 @@ function eachBulkRow(sel, fn){
 }
 
 function submitBulk(){
-  if(!ui.adminAuthed){ toast('パパ管理のパスワードを入れてください', 'err'); return; }
+  if(!ui.adminAuthed){ toast('管理のパスワードを入れてください', 'err'); return; }
   var kids = [], chores = [], bad = null;
 
   eachBulkRow('[data-bulk-kid]', function(row){
@@ -4242,16 +4524,19 @@ function submitBulk(){
     var nameEl = row.querySelector('[data-field="name"]');
     var salEl = row.querySelector('[data-field="base_salary"]');
     var rateEl = row.querySelector('[data-field="interest_rate"]');
+    var bonusEl = row.querySelector('[data-field="bonus_amount"]');
     var pwEl = row.querySelector('[data-field="kid_password"]');
     var nm = (nameEl ? nameEl.value : '').trim();
     var sal = Number(salEl ? salEl.value : NaN);
     var rt = Number(rateEl ? rateEl.value : NaN);
+    var bn = Number(bonusEl ? bonusEl.value : NaN);
     var pw = (pwEl ? pwEl.value : '').trim();
     if(!nm || nm.length > 20){ bad = bad || '名前は1〜20文字で入れてください'; }
     if(isNaN(sal) || sal < 0 || sal > 1000000 || sal !== Math.floor(sal)){ bad = bad || '基本給は0〜1,000,000円の整数で入れてください'; }
     if(isNaN(rt) || rt < 0 || rt > 100 || rt !== Math.floor(rt)){ bad = bad || '月利は0〜100の整数（%）で入れてください'; }
+    if(isNaN(bn) || bn < 0 || bn > 1000000 || bn !== Math.floor(bn)){ bad = bad || 'ボーナス金額は0〜1,000,000円の整数で入れてください'; }
     if(pw && pw.length < 4){ bad = bad || 'パスワードは4文字以上で入れてください'; }
-    var item = {id:id, name:nm, base_salary:sal, interest_rate:rt};
+    var item = {id:id, name:nm, base_salary:sal, interest_rate:rt, bonus_amount:bn};
     if(pw) item.kid_password = pw;
     kids.push(item);
   });
@@ -4269,7 +4554,7 @@ function submitBulk(){
     chores.push({code:code, label:lb, amount:am, emoji:em});
   });
 
-  if(!kids.length && !chores.length){ toast('保存する変更がありません', 'err'); return; }
+  if(!kids.length && !chores.length && !viewEl.querySelector('[data-field="bonus_month1"]')){ toast('保存する変更がありません', 'err'); return; }
   if(bad){ toast(bad, 'err'); return; }
 
   var schedule = null;
@@ -4279,10 +4564,24 @@ function submitBulk(){
     schedule = {close_day: Number(cdEl.value), pay_day: Number(pdEl.value)};
   }
 
+  /* ボーナス月（年3回）。3つのスロットのうち「なし」以外を集める */
+  var bonusMonths = null;
+  var bmEls = viewEl ? viewEl.querySelectorAll('[data-field^="bonus_month"]') : [];
+  if(bmEls.length){
+    bonusMonths = [];
+    Array.prototype.forEach.call(bmEls, function(el){
+      var v = Number(el.value);
+      if(v >= 1 && v <= 12 && bonusMonths.indexOf(v) < 0) bonusMonths.push(v);
+    });
+    bonusMonths.sort(function(a,b){ return a-b; });
+    if(bonusMonths.length > MAX_BONUS_MONTHS){ toast('ボーナスは年' + MAX_BONUS_MONTHS + '回までです', 'err'); return; }
+  }
+
   var btn = viewEl && viewEl.querySelector('[data-act="bulk-save"]');
   if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
   var payload = {children:kids, chores:chores};
   if(schedule) payload.schedule = schedule;
+  if(bonusMonths) payload.bonus_months = bonusMonths;
   call('POST', '/api/bulk', payload).then(function(res){
     if(btn){ btn.disabled = false; btn.textContent = '💾 変更を一括保存'; }
     if(res){
