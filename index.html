@@ -366,6 +366,13 @@ button{cursor:pointer}
   font-weight:800;text-align:right;background:#FFFDFB;color:var(--ink);outline:none;
 }
 .ki-name:focus,.ki-salary:focus{border-color:#FFB48C;box-shadow:0 0 0 3px rgba(255,122,69,.1)}
+.ki-pw{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:11px;
+  background:#FFFDFB;color:var(--ink);outline:none;
+}
+.ki-pw:focus{border-color:#FFB48C;box-shadow:0 0 0 3px rgba(255,122,69,.1)}
+.pwtag{font-size:9px;font-weight:800;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.pwtag.off{color:#B0692F}
 .bulk-bar{
   position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;
   margin-top:14px;padding:10px;border-radius:18px;
@@ -473,6 +480,51 @@ button{cursor:pointer}
   to{transform:translate(var(--dx),-170px) rotate(var(--rot));opacity:0}
 }
 
+/* ---------- pending approval ---------- */
+.pending-card{border:1px solid #FFD9BF;background:linear-gradient(180deg,#FFFDFB,#FFF7EF)}
+.pending-card.has{border-color:#FFC79F;box-shadow:0 14px 30px -18px rgba(255,122,69,.7)}
+.pending-card .card-head{margin-bottom:6px}
+.pending-card .card-head h2{font-size:14.5px}
+.prow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.prow:last-child{border-bottom:0}
+.pav{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--coral-soft);flex:0 0 auto}
+.pmain{flex:1;min-width:0}
+.plabel{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plabel small{font-weight:700;color:var(--muted);font-size:10px;margin-left:4px}
+.psub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.pact{display:flex;gap:5px;flex:0 0 auto}
+.mini.ok{background:var(--mint-soft);color:#12876F}
+.mini.rej{background:#FFF0F0;color:var(--danger)}
+.kid-pend{margin-top:12px;border-radius:16px;background:#FFF8EC;border:1px dashed #F2D8B7;padding:11px 13px}
+.kid-pend .kp-head{font-size:12px;font-weight:800;color:#9A6524;display:flex;align-items:center;gap:6px}
+.kid-pend .kp-head b{margin-left:auto;background:#fff;border-radius:99px;padding:2px 8px;font-size:11px;color:#C2542A}
+.kid-pend .kp-row{display:flex;align-items:center;gap:8px;font-size:11.5px;margin-top:7px;color:#7A5A2E}
+.kid-pend .kp-row .kp-amt{margin-left:auto;font-weight:800;color:#C2542A}
+.kid-pend .kp-note{font-size:10.5px;color:#9A6524;margin-top:8px;line-height:1.6}
+.payline{margin-top:10px;padding:10px 12px;border-radius:14px;background:#F4FBF8;border:1px solid #DAF1E8;font-size:11px;color:#146F5C;line-height:1.7}
+.payline b{font-size:12px}
+.sched-info{background:#FFFAF4;border:1px dashed #F0DDC8;border-radius:14px;padding:10px 12px;font-size:11.5px;line-height:1.8;color:#7A5A2E;margin:4px 0 10px}
+.sched-info b{color:var(--ink)}
+.tab-badge{
+  position:absolute;top:2px;right:calc(50% - 26px);min-width:16px;height:16px;border-radius:99px;
+  background:var(--danger);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;
+  box-shadow:0 2px 6px -2px rgba(0,0,0,.4);
+}
+.tab{position:relative}
+.pw-form{display:flex;gap:7px;margin-top:10px}
+.pw-form input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px;
+  background:#fff;color:var(--ink);outline:none;letter-spacing:.12em;
+}
+.pw-form input:focus{border-color:#FFB48C;box-shadow:0 0 0 4px rgba(255,122,69,.12)}
+.pw-form .btn{padding:12px 16px;font-size:13px;border-radius:13px;flex:0 0 auto}
+.pw-login{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.pw-login .pw-title{font-size:11px;font-weight:800;color:var(--ink-2);text-align:left;margin-bottom:2px}
+.kid-self-hero{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.kid-self-hero .avatar{background:var(--coral-soft)}
+.kid-self-hero .who{font-size:14px;font-weight:800}
+.kid-self-hero .sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+
 /* ---------- misc ---------- */
 .loading{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px}
 .loading .dot{display:inline-block;animation:blink 1.1s infinite}
@@ -503,6 +555,7 @@ var KID_IDLE = 60;
 var LS_KEY = 'papaBank.v1';
 var KINDS = {
   chore:    {icon:'🙌', color:'#FF7A45', name:'お手伝い'},
+  chore_denied: {icon:'🚫', color:'#C0603A', name:'否認'},
   salary:   {icon:'💰', color:'#E9A23B', name:'基本給'},
   interest: {icon:'🏦', color:'#2FBFA3', name:'利息'},
   deposit:  {icon:'📥', color:'#4C8DFF', name:'預け入れ'},
@@ -607,6 +660,7 @@ LocalStore.prototype.load = function(){
       var db = JSON.parse(raw);
       if(db && db.v === 1 && db.children && db.children.length){
         this.ensureAdmin(db);
+        this.ensureDb(db);
         return db;
       }
     }
@@ -614,6 +668,48 @@ LocalStore.prototype.load = function(){
   var fresh = this.seed();
   try{ localStorage.setItem(LS_KEY, JSON.stringify(fresh)); }catch(e){}
   return fresh;
+};
+
+/* 古い保存データにも、あとから追加した項目（承認待ち・締め日・子どもパスワード）を足す */
+LocalStore.prototype.ensureDb = function(db){
+  if(!db.pending) db.pending = [];
+  if(!db.meta) db.meta = {};
+  if(db.meta.close_day == null) db.meta.close_day = 0;
+  if(db.meta.pay_day == null) db.meta.pay_day = 1;
+  var self = this;
+  (db.children || []).forEach(function(c){ self.ensureKidPw(c); });
+};
+
+LocalStore.prototype.kidDefaultPw = function(id){
+  var s = '';
+  for(var i=0;i<4;i++) s += String(id);
+  return s;
+};
+LocalStore.prototype.ensureKidPw = function(c){
+  if(!c.kid_pw || !c.kid_pw.hash){
+    c.kid_pw = {salt:'kid-'+c.id+'-fixed', iterations:300, is_default:true};
+    c.kid_pw.hash = pwDigest(this.kidDefaultPw(c.id), c.kid_pw.salt, c.kid_pw.iterations);
+  }
+  return c.kid_pw;
+};
+LocalStore.prototype._checkKidPw = function(c, pw){
+  var k = this.ensureKidPw(c);
+  return pwDigest(String(pw||''), k.salt, k.iterations||300) === k.hash;
+};
+LocalStore.prototype._setKidPw = function(c, pw){
+  c.kid_pw = {salt:'kid-'+Math.random().toString(36).slice(2,10), iterations:300,
+              is_default: String(pw) === this.kidDefaultPw(c.id)};
+  c.kid_pw.hash = pwDigest(pw, c.kid_pw.salt, c.kid_pw.iterations);
+};
+LocalStore.prototype._kidPwUsedBy = function(pw, excludeId){
+  pw = String(pw||'');
+  if(!pw) return null;
+  for(var i=0;i<this.db.children.length;i++){
+    var c = this.db.children[i];
+    if(c.id === Number(excludeId)) continue;
+    if(c.kid_pw && c.kid_pw.hash && this._checkKidPw(c, pw)) return c;
+  }
+  return null;
 };
 LocalStore.prototype.ensureAdmin = function(db){
   if(!db.admin) db.admin = {salt:'papabank', iterations:300, is_default:true};
@@ -642,13 +738,17 @@ LocalStore.prototype._requireAdmin = function(){
 };
 var ADMIN_ACTIONS = {
   '/api/adjust':1, '/api/cashout':1, '/api/reset':1, '/api/bind':1, '/api/bulk':1,
-  '/api/salary/pay':1, '/api/interest/run':1, '/api/monthly/run':1
+  '/api/salary/pay':1, '/api/interest/run':1, '/api/monthly/run':1,
+  '/api/payday/run':1, '/api/schedule':1, '/api/children':1,
+  '/api/pending/approve_all':1, '/api/push':1, '/api/push/test':1
 };
 function isAdminAction(p){
   if(ADMIN_ACTIONS[p]) return true;
   if(/^\/api\/children\/\d+$/.test(p)) return true;
+  if(/^\/api\/children\/\d+\/delete$/.test(p)) return true;
   if(/^\/api\/chores\/[A-Za-z]$/.test(p)) return true;
   if(/^\/api\/ledger\/\d+\/revert$/.test(p)) return true;
+  if(/^\/api\/pending\/\d+\/(approve|reject)$/.test(p)) return true;
   return false;
 }
 LocalStore.prototype.persist = function(){
@@ -667,8 +767,8 @@ LocalStore.prototype.save = function(){ this.persist(); };
 LocalStore.prototype.seed = function(){
   var db = {
     v:1, monthOffset:0, seq:1, version:1,
-    children: [], chores: [], ledger: [], scans: [],
-    meta: {last_uid:'', last_child_id:null, last_scan_ts:0}
+    children: [], chores: [], ledger: [], scans: [], pending: [],
+    meta: {last_uid:'', last_child_id:null, last_scan_ts:0, close_day:0, pay_day:1}
   };
   this.ensureAdmin(db);
   var now = new Date();
@@ -681,6 +781,8 @@ LocalStore.prototype.seed = function(){
     {id:2, name:'子ども2', emoji:'🐼', color:'#2FBFA3', nfc_uid:'04D4E5F6', base_salary:500, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:2},
     {id:3, name:'子ども3', emoji:'🦊', color:'#7C8CF8', nfc_uid:'04AABBCC', base_salary:500, wallet:0, savings:0, salary_month:prevMonth, interest_month:prevMonth, sort:3}
   ];
+  var self0 = this;
+  db.children.forEach(function(c){ self0.ensureKidPw(c); });
   db.chores = [
     {code:'A', label:'お風呂そうじ', amount:100, emoji:'🛁', sort:0},
     {code:'B', label:'お皿あらい', amount:50, emoji:'🍽️', sort:1},
@@ -740,10 +842,12 @@ LocalStore.prototype.addLedger = function(childId, kind, label, opts){
   return row;
 };
 
-LocalStore.prototype.monthly = function(){
+LocalStore.prototype.monthly = function(force){
   var db = this.db;
   var month = this.monthKey();
   var changed = false;
+  var self = this;
+  if(!force && !this.paydayDue()) return false;
   for(var i=0;i<db.children.length;i++){
     var c = db.children[i];
     if(c.interest_month !== month){
@@ -753,12 +857,83 @@ LocalStore.prototype.monthly = function(){
       changed = true;
     }
     if(c.salary_month !== month){
-      if(c.base_salary > 0) this._addLedger(db, c.id, 'salary', '今月の基本給', {wallet:c.base_salary, month:month});
+      if(c.base_salary > 0) this._addLedger(db, c.id, 'salary', '今月の基本給', {savings:c.base_salary, month:month});
       c.salary_month = month;
       changed = true;
     }
   }
-  if(changed){ db.version++; this.persist(); }
+  if(changed){
+    db.meta.payday_done_month = month;
+    db.meta.payday_last_run = isoLocal(this.now());
+    db.version++;
+    this.persist();
+  }
+  return changed;
+};
+
+/* ---- 締め日・支払日（お試し版） ---- */
+LocalStore.prototype.effDay = function(y, m, day){
+  var dim = new Date(y, m+1, 0).getDate();
+  return day ? Math.min(Number(day), dim) : dim;
+};
+LocalStore.prototype.payDateThisMonth = function(){
+  var now = this.now();
+  return {y:now.getFullYear(), m:now.getMonth(), d:this.effDay(now.getFullYear(), now.getMonth(), this.db.meta.pay_day)};
+};
+LocalStore.prototype.paydayDue = function(){
+  var now = this.now();
+  var p = this.payDateThisMonth();
+  if(now.getDate() < p.d) return false;
+  var mk = this.monthKey();
+  var self = this;
+  return this.db.children.some(function(c){ return c.salary_month !== mk || c.interest_month !== mk; });
+};
+LocalStore.prototype.scheduleView = function(){
+  var db = this.db, now = this.now();
+  var closeDay = Number(db.meta.close_day || 0), payDay = Number(db.meta.pay_day || 0);
+  function eff(y, m, day){
+    var dim = new Date(y, m+1, 0).getDate();
+    return day ? Math.min(Number(day), dim) : dim;
+  }
+  function dateOf(y, m, day){
+    var base = new Date(y, m, 1);
+    var yy = base.getFullYear(), mm = base.getMonth();
+    return new Date(yy, mm, eff(yy, mm, day));
+  }
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var payThis = dateOf(today.getFullYear(), today.getMonth(), payDay);
+  var mkNow = this.monthKey();
+  var unpaid = db.children.filter(function(c){ return c.salary_month !== mkNow || c.interest_month !== mkNow; }).length;
+  var due = payThis.getTime() <= today.getTime() && unpaid > 0;
+  var nextPay = due ? payThis
+    : (payThis.getTime() >= today.getTime() ? payThis
+      : dateOf(today.getFullYear(), today.getMonth()+1, payDay));
+  if(!due && unpaid === 0 && payThis.getTime() <= today.getTime() && nextPay.getTime() === payThis.getTime()){
+    nextPay = dateOf(today.getFullYear(), today.getMonth()+1, payDay);
+  }
+  var nextClose = dateOf(today.getFullYear(), today.getMonth(), closeDay);
+  if(nextClose.getTime() < today.getTime()) nextClose = dateOf(today.getFullYear(), today.getMonth()+1, closeDay);
+  var closeInPayMonth = dateOf(nextPay.getFullYear(), nextPay.getMonth(), closeDay);
+  var periodEnd = closeInPayMonth.getTime() > nextPay.getTime()
+    ? dateOf(nextPay.getFullYear(), nextPay.getMonth()-1, closeDay)
+    : closeInPayMonth;
+  var prevClose = dateOf(periodEnd.getFullYear(), periodEnd.getMonth()-1, closeDay);
+  var periodStart = new Date(prevClose.getFullYear(), prevClose.getMonth(), prevClose.getDate()+1);
+  if(periodStart.getTime() > periodEnd.getTime()) periodStart = new Date(periodEnd.getFullYear(), periodEnd.getMonth(), 1);
+  function ja(d){
+    return (d.getMonth()+1)+'月'+d.getDate()+'日（'+'月火水木金土日'[d.getDay()]+'）';
+  }
+  return {
+    close_day: closeDay, pay_day: payDay,
+    close_label: closeDay ? closeDay+'日' : '末日',
+    pay_label: payDay ? payDay+'日' : '末日',
+    next_close: dateKey(nextClose), next_close_label: ja(nextClose),
+    next_pay: dateKey(nextPay), next_pay_label: ja(nextPay),
+    period_start: dateKey(periodStart), period_end: dateKey(periodEnd),
+    period_label: (periodStart.getMonth()+1)+'/'+periodStart.getDate()+'〜'+(periodEnd.getMonth()+1)+'/'+periodEnd.getDate(),
+    due: due, unpaid_children: unpaid,
+    paid_month: db.meta.payday_done_month||'', last_paid_at: db.meta.payday_last_run||''
+  };
 };
 
 LocalStore.prototype.child = function(id){
@@ -783,6 +958,16 @@ LocalStore.prototype.buildState = function(message){
   var now = this.now(), today = dateKey(now), month = this.monthKey();
   var nowSec = Date.now()/1000;
 
+  var pend = (db.pending||[]).filter(function(p){ return p.status === 'pending'; }).sort(function(a,b){ return b.id-a.id; });
+  function pendOf(cid){
+    return pend.filter(function(p){ return p.child_id === cid; }).map(function(p){
+      var c = self.child(p.child_id);
+      return {id:p.id, child_id:p.child_id, child_name:c?c.name:'', child_emoji:c?c.emoji:'',
+              code:p.code, label:p.label, amount:p.amount, status:p.status,
+              created_at:p.created_at, decided_at:p.decided_at||null, ledger_id:p.ledger_id||null};
+    });
+  }
+
   var children = db.children.map(function(c){
     var recent = db.ledger.filter(function(l){ return l.child_id===c.id; })
       .sort(function(a,b){ return b.id-a.id; }).slice(0,6)
@@ -793,12 +978,16 @@ LocalStore.prototype.buildState = function(message){
     var earned = db.ledger.filter(function(l){
       return l.child_id===c.id && (l.kind==='chore'||l.kind==='salary') && String(l.created_at).slice(0,7)===month;
     }).reduce(function(s,l){ return s + l.wallet_delta; }, 0);
+    var mine = pendOf(c.id);
     return {
       id:c.id, name:c.name, emoji:c.emoji, color:c.color, nfc_uid:c.nfc_uid||'',
       base_salary:c.base_salary, wallet:c.wallet, savings:c.savings, total:c.wallet+c.savings,
       next_interest: Math.floor(c.savings * RATE / 100),
       salary_paid: c.salary_month===month, interest_paid: c.interest_month===month,
-      chores_today: choresToday, earned_this_month: earned, recent: recent
+      chores_today: choresToday, earned_this_month: earned, recent: recent,
+      pending_count: mine.length, pending: mine,
+      kid_pw_enabled: !!(c.kid_pw && c.kid_pw.hash),
+      kid_pw_is_default: !!(c.kid_pw && c.kid_pw.is_default)
     };
   });
 
@@ -828,22 +1017,31 @@ LocalStore.prototype.buildState = function(message){
     wallet: children.reduce(function(s,c){ return s+c.wallet; },0),
     savings: children.reduce(function(s,c){ return s+c.savings; },0),
     salary: children.reduce(function(s,c){ return s+c.base_salary; },0),
-    interest_projected: children.reduce(function(s,c){ return s+c.next_interest; },0)
+    interest_projected: children.reduce(function(s,c){ return s+c.next_interest; },0),
+    pending: pend.length
   };
 
+  var sched = this.scheduleView();
+  var pendingList = [];
+  pend.forEach(function(p){ pendingList = pendingList.concat(pendOf(p.child_id).filter(function(x){ return x.id===p.id; })); });
+
   var st = {
-    ok:true, app:{name:'パパバンク', version:'1.0.0'},
+    ok:true, app:{name:'パパバンク', version:'1.2.0'},
     now: isoLocal(now), date: today, month: month,
-    interest:{rate_pct:RATE, rounding:'floor', rounding_label:'1円未満は切り捨て', schedule:'毎月1日'},
+    interest:{rate_pct:RATE, rounding:'floor', rounding_label:'1円未満は切り捨て', schedule:'毎月'+(sched.pay_day?sched.pay_day+'日':'末日')},
+    schedule: sched,
     chores: db.chores.slice().sort(function(a,b){ return a.sort-b.sort; }),
     children: children, scan: scan, unregistered: unregistered, activity: activity,
+    pending: pendingList, pending_count: pendingList.length,
     totals: totals, version: db.version,
+    push: {enabled:false},
     admin: {
       required: true,
       password_is_default: !!(db.admin && db.admin.is_default),
-      password_min: 4, password_max: 20
+      password_min: 4, password_max: 20, max_children: 10
     },
-    kid: {idle_sec: KID_IDLE},
+    kid: {idle_sec: KID_IDLE, password_min: 4, password_max: 20,
+          password_login: children.some(function(c){ return c.kid_pw_enabled; })},
     demo: {month_offset: db.monthOffset}
   };
   if(message) st.message = message;
@@ -885,11 +1083,47 @@ LocalStore.prototype.opButton = function(code){
   for(var i=0;i<db.chores.length;i++){ if(db.chores[i].code===String(code).toUpperCase()) chore = db.chores[i]; }
   if(!chore) throw new Error('お手伝い '+code+' が見つかりません');
   if(chore.amount <= 0) throw new Error(chore.label+' の金額が0円に設定されています');
-  this._addLedger(db, c.id, 'chore', chore.label, {wallet:chore.amount, code:chore.code});
+  if(!db.pending) db.pending = [];
+  db.pending.push({
+    id: db.seq++, child_id: c.id, code: chore.code, label: chore.label, amount: chore.amount,
+    status: 'pending', created_at: isoLocal(this.now()), decided_at: null, ledger_id: null
+  });
   db.meta.last_scan_ts = 0;   // 1スキャン1回
   db.version++;
   this.persist();
-  return {message: chore.label+' を記録しました（+'+yen(chore.amount)+'）', amount:chore.amount, label:chore.label, child_name:c.name};
+  var mine = db.pending.filter(function(p){ return p.status==='pending'; }).length;
+  return {message: '⏳ '+c.name+'「'+chore.label+'」をパパにおしらせしました（しょうにんまち）',
+          amount:chore.amount, label:chore.label, is_pending:true, child_name:c.name,
+          child_id:c.id, child_emoji:c.emoji, pending_count:mine, wallet:c.wallet, savings:c.savings};
+};
+
+LocalStore.prototype.opApprove = function(pid){
+  var db = this.db;
+  var p = null;
+  for(var i=0;i<(db.pending||[]).length;i++){ if(db.pending[i].id === Number(pid)) p = db.pending[i]; }
+  if(!p) throw new Error('承認待ちの記録が見つかりません');
+  if(p.status === 'approved') throw new Error('この記録はすでに承認済みです');
+  if(p.status === 'rejected') throw new Error('この記録はすでに否認済みです');
+  var c = this.child(p.child_id);
+  var row = this._addLedger(db, p.child_id, 'chore', p.label, {wallet:p.amount, code:p.code});
+  p.status = 'approved'; p.decided_at = isoLocal(this.now()); p.ledger_id = row.id;
+  db.version++; this.persist();
+  return {message: c.name+' の「'+p.label+'」'+yen(p.amount)+'を承認しました', amount:p.amount};
+};
+
+LocalStore.prototype.opReject = function(pid){
+  var db = this.db;
+  var p = null;
+  for(var i=0;i<(db.pending||[]).length;i++){ if(db.pending[i].id === Number(pid)) p = db.pending[i]; }
+  if(!p) throw new Error('承認待ちの記録が見つかりません');
+  if(p.status === 'approved') throw new Error('この記録はすでに承認済みです');
+  if(p.status === 'rejected') throw new Error('この記録はすでに否認済みです');
+  var c = this.child(p.child_id);
+  var row = this._addLedger(db, p.child_id, 'chore_denied', p.label,
+    {wallet:0, code:p.code, note:'否認（'+yen(p.amount)+'）'});
+  p.status = 'rejected'; p.decided_at = isoLocal(this.now()); p.ledger_id = row.id;
+  db.version++; this.persist();
+  return {message: c.name+' の「'+p.label+'」を否認しました（お金は増えません）'};
 };
 
 LocalStore.prototype.request = function(method, path, body){
@@ -943,10 +1177,80 @@ LocalStore.prototype.request = function(method, path, body){
         admin:{required:true, password_is_default:!!this.db.admin.is_default, password_min:4, password_max:20}
       });
     }
-    if(isAdminAction(p)) this._requireAdmin();
 
-    if(p === '/api/scan'){ var r = this.opScan(body.uid); msg = r.message; extra = r; }
+    /* --- こども用パスワードログイン（お試し版） ---------------------- */
+    if(p === '/api/kid-login'){
+      var kpw = String((body && body.password) || '').trim();
+      if(!kpw) throw new Error('パスワードを入れてください');
+      var hit = null;
+      for(var ki=0; ki<db.children.length; ki++){
+        var kc = db.children[ki];
+        if(kc.kid_pw && kc.kid_pw.hash && this._checkKidPw(kc, kpw)) hit = kc;
+      }
+      if(!hit) throw new Error('パスワードが ちがいます');
+      this.kidSession = {child_id: hit.id, token: 'kid-' + Date.now()};
+      return Promise.resolve({
+        ok:true, message: hit.name + ' さんのページをひらきました',
+        kid_token: this.kidSession.token,
+        child: {id:hit.id, name:hit.name, emoji:hit.emoji, color:hit.color, wallet:hit.wallet, savings:hit.savings}
+      });
+    }
+    if(p === '/api/kid/self' || p === '/api/kid/password'){
+      var ks = this.kidSession;
+      if(!ks || !ks.token) throw new Error('もう一度キーホルダーをかざすか、パスワードで入りなおしてください');
+      var kc2 = this.child(ks.child_id);
+      if(body.child_id != null && Number(body.child_id) !== kc2.id) throw new Error('じぶんの設定しか かえられません');
+      if(p === '/api/kid/self'){
+        var ke = String(body.emoji == null ? kc2.emoji : body.emoji).trim() || '🙂';
+        kc2.emoji = ke.slice(0,4);
+        msg = kc2.name + ' のアイコンを ' + kc2.emoji + ' にしました';
+      } else {
+        var knp = String(body.new_password || '').trim();
+        if(knp.length < 4) throw new Error('新しいパスワードは4文字以上にしてください');
+        if(knp.length > 20) throw new Error('新しいパスワードは20文字までにしてください');
+        if(/\s/.test(knp)) throw new Error('パスワードに空白は使えません');
+        var used = this._kidPwUsedBy(knp, kc2.id);
+        if(used) throw new Error('そのパスワードは ほかの人が つかっています');
+        this._setKidPw(kc2, knp);
+        msg = kc2.name + ' のパスワードを変更しました';
+      }
+      db.version++; this.persist();
+      var kst = this.buildState(msg);
+      kst.child_id = kc2.id;
+      return Promise.resolve(kst);
+    }
+    else if(isAdminAction(p)) this._requireAdmin();
+
+    if(p === '/api/scan'){ var r = this.opScan(body.uid); msg = r.message; extra = r; if(r.registered) this.kidSession = {child_id: r.child_id, token:'kid-' + Date.now()}; }
     else if(p === '/api/button'){ var r2 = this.opButton(body.code); msg = r2.message; extra = r2; }
+    else if(p === '/api/pending/approve_all'){
+      var pendAll = (db.pending||[]).filter(function(x){ return x.status==='pending'; });
+      if(!pendAll.length) throw new Error('承認待ちはありません');
+      var totalAll = 0;
+      var self0 = this;
+      pendAll.forEach(function(x){ self0.opApprove(x.id); totalAll += x.amount; });
+      msg = '承認待ち ' + pendAll.length + '件（' + yen(totalAll) + '）をすべて承認しました';
+    }
+    else if((m = p.match(/^\/api\/pending\/(\d+)\/(approve|reject)$/))){
+      var pr = m[2] === 'approve' ? this.opApprove(m[1]) : this.opReject(m[1]);
+      msg = pr.message; extra = pr;
+    }
+    else if(p === '/api/payday/run'){
+      var paidRun = this.monthly(true);
+      msg = paidRun ? '支払日をテスト実行しました（基本給と利息をパパバンクに入金）'
+                    : '支払日をテスト実行しました（今月分はすべて入金済みです）';
+    }
+    else if(p === '/api/schedule'){
+      var cd = body.close_day === '' || body.close_day == null ? 0 : Number(body.close_day);
+      var pd = body.pay_day === '' || body.pay_day == null ? 0 : Number(body.pay_day);
+      if((cd < 0 || cd > 28) || (pd < 0 || pd > 28)) throw new Error('日は1〜28日、または末日で選んでください');
+      db.meta.close_day = cd; db.meta.pay_day = pd;
+      db.version++; this.persist();
+      msg = '締め日を' + (cd?cd+'日':'末日') + '、支払日を' + (pd?pd+'日':'末日') + 'にしました';
+    }
+    else if(p === '/api/push' || p === '/api/push/test'){
+      throw new Error('お試し版では外部への通知は使えません（サーバー版で使えます）');
+    }
     else if(p === '/api/chore'){
       var chore = null;
       for(var i=0;i<db.chores.length;i++){ if(db.chores[i].code===String(body.code).toUpperCase()) chore = db.chores[i]; }
@@ -1046,8 +1350,69 @@ LocalStore.prototype.request = function(method, path, body){
         }
         c7.nfc_uid = nu;
       }
+      var pwNote = '';
+      if(body.kid_password !== undefined){
+        var kp2 = String(body.kid_password||'').trim();
+        if(kp2){
+          if(kp2.length < 4) throw new Error('パスワードは4文字以上にしてください');
+          if(kp2.length > 20) throw new Error('パスワードは20文字までにしてください');
+          var used2 = this._kidPwUsedBy(kp2, c7.id);
+          if(used2) throw new Error('そのパスワードは '+used2.name+' が使っています');
+          this._setKidPw(c7, kp2);
+          pwNote = '（パスワードも変更）';
+        } else {
+          c7.kid_pw = null;
+          pwNote = '（パスワードログインをオフにしました）';
+        }
+      }
       db.version++; this.persist();
-      msg = c7.name+' の設定を保存しました';
+      msg = c7.name+' の設定を保存しました'+pwNote;
+    }
+    else if(p === '/api/children'){
+      if(db.children.length >= 10) throw new Error('こどもは10人までです');
+      var newName = String(body.name||'').trim();
+      if(!newName || newName.length>20) throw new Error('名前は1〜20文字で入力してください');
+      var newEmoji = String(body.emoji||'').trim() || '🙂';
+      var newBase = Number(body.base_salary == null ? 0 : body.base_salary);
+      if(isNaN(newBase) || newBase<0 || newBase>1000000 || newBase !== Math.floor(newBase)) throw new Error('基本給は0〜1,000,000円の整数で入力してください');
+      var palette = ['#FF8A5B','#2FBFA3','#7C8CF8','#F2B23E','#FF6FA8','#4C8DFF','#9B7BFF','#31B36B'];
+      var usedColors = db.children.map(function(c){ return c.color; });
+      var newColor = palette.filter(function(c){ return usedColors.indexOf(c) < 0; })[0] || palette[db.children.length % palette.length];
+      var newSort = db.children.reduce(function(s,c){ return Math.max(s, c.sort||0); }, 0) + 1;
+      var newId = db.children.reduce(function(s,c){ return Math.max(s, c.id); }, 0) + 1;
+      var newUid = String(body.nfc_uid||'').toUpperCase().replace(/[:\-\s]/g,'');
+      if(!newUid){
+        do { newUid = randomUid(); } while(db.children.some(function(c){ return c.nfc_uid === newUid; }));
+      }
+      var nc = {id:newId, name:newName, emoji:newEmoji.slice(0,4), color:newColor, nfc_uid:newUid,
+                base_salary:newBase, wallet:0, savings:0, salary_month:null, interest_month:null, sort:newSort};
+      var newPw = String(body.kid_password||'').trim();
+      if(newPw){
+        if(newPw.length < 4) throw new Error('パスワードは4文字以上にしてください');
+        var used3 = this._kidPwUsedBy(newPw, null);
+        if(used3) throw new Error('そのパスワードは '+used3.name+' が使っています');
+        this._setKidPw(nc, newPw);
+      } else {
+        this.ensureKidPw(nc);
+        nc.kid_pw = null;
+      }
+      db.children.push(nc);
+      db.version++; this.persist();
+      msg = newName + ' を追加しました（キーホルダー ' + newUid + (newPw?'・パスワードも設定':'・パスワードログインなし') + '）';
+      extra = {child_id: newId};
+    }
+    else if((m = p.match(/^\/api\/children\/(\d+)\/delete$/))){
+      if(body.confirm !== 'DELETE') throw new Error('削除するには確認（confirm=DELETE）が必要です');
+      if(db.children.length <= 1) throw new Error('こどもは1人は のこしてください');
+      var dcid = Number(m[1]);
+      var dc = this.child(dcid);
+      if(!dc) throw new Error('子どもが見つかりません');
+      db.children = db.children.filter(function(c){ return c.id !== dcid; });
+      db.ledger = db.ledger.filter(function(l){ return l.child_id !== dcid; });
+      db.pending = (db.pending||[]).filter(function(pp){ return pp.child_id !== dcid; });
+      db.scans.forEach(function(sc){ if(sc.child_id === dcid) sc.child_id = null; });
+      db.version++; this.persist();
+      msg = dc.name + ' を削除しました（お金の記録と承認待ちも削除）';
     }
     else if((m = p.match(/^\/api\/chores\/([A-Za-z])$/))){
       var code = m[1].toUpperCase();
@@ -1079,9 +1444,9 @@ LocalStore.prototype.request = function(method, path, body){
       msg = child.name+' の「'+row.label+'」を取り消しました';
     }
     else if(p === '/api/bulk'){
-      var kList = body.children || [], cList = body.chores || [];
+      var kList = body.children || [], cList = body.chores || [], sched = body.schedule || null;
       var kidNew = [], chNew = [], bi, kk;
-      if(!kList.length && !cList.length) throw new Error('保存する内容がありません');
+      if(!kList.length && !cList.length && !sched) throw new Error('保存する内容がありません');
       for(bi=0; bi<kList.length; bi++){
         kk = this.child(kList[bi].id);
         if(!kk) throw new Error('子どもが見つかりません');
@@ -1090,6 +1455,15 @@ LocalStore.prototype.request = function(method, path, body){
         var ks = Number(kList[bi].base_salary == null ? kk.base_salary : kList[bi].base_salary);
         if(isNaN(ks) || ks<0 || ks>1000000 || ks !== Math.floor(ks)) throw new Error('基本給は0〜1,000,000円の整数で入力してください');
         kidNew.push({row:kk, name:kn, salary:ks});
+      }
+      var pwNew = [];
+      for(bi=0; bi<kList.length; bi++){
+        if(kList[bi].kid_password == null || String(kList[bi].kid_password).trim() === '') continue;
+        var kp3 = String(kList[bi].kid_password).trim();
+        if(kp3.length < 4) throw new Error('パスワードは4文字以上にしてください');
+        var used4 = this._kidPwUsedBy(kp3, kList[bi].id);
+        if(used4) throw new Error('そのパスワードは '+used4.name+' が使っています');
+        pwNew.push({row:this.child(kList[bi].id), pw:kp3});
       }
       for(bi=0; bi<cList.length; bi++){
         var cc = null;
@@ -1102,23 +1476,35 @@ LocalStore.prototype.request = function(method, path, body){
         var cem = String(cList[bi].emoji == null ? cc.emoji : cList[bi].emoji).trim() || cc.emoji;
         chNew.push({row:cc, label:cl, amount:ca, emoji:cem.slice(0,4)});
       }
+      var schedNew = null;
+      if(sched){
+        var scd = sched.close_day === '' || sched.close_day == null ? 0 : Number(sched.close_day);
+        var spd = sched.pay_day === '' || sched.pay_day == null ? 0 : Number(sched.pay_day);
+        if((scd < 0 || scd > 28) || (spd < 0 || spd > 28)) throw new Error('日は1〜28日、または末日で選んでください');
+        schedNew = [scd, spd];
+      }
       kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; });
       chNew.forEach(function(c){ c.row.label = c.label; c.row.amount = c.amount; c.row.emoji = c.emoji; });
+      pwNew.forEach(function(p){ this._setKidPw(p.row, p.pw); }, this);
+      if(schedNew){ db.meta.close_day = schedNew[0]; db.meta.pay_day = schedNew[1]; }
       db.version++; this.persist();
       var parts = [];
       if(kidNew.length) parts.push('こども ' + kidNew.length + '人');
+      if(pwNew.length) parts.push('パスワード ' + pwNew.length + '件');
       if(chNew.length) parts.push('お手伝い ' + chNew.length + '件');
+      if(schedNew) parts.push('締め日 ' + (schedNew[0]?schedNew[0]+'日':'末日') + '・支払日 ' + (schedNew[1]?schedNew[1]+'日':'末日'));
       msg = parts.join('・') + ' の設定をまとめて保存しました';
     }
     else if(p === '/api/monthly/run'){
-      this.monthly();
-      msg = '月次処理を実行しました';
+      this.monthly(true);
+      msg = '支払処理を実行しました';
     }
     else if(p === '/api/reset'){
       if(body.confirm !== 'RESET') throw new Error('初期化するには確認文字 RESET が必要です');
       var keepAdmin = this.db.admin;
       this.db = this.seed();
       if(keepAdmin) this.db.admin = keepAdmin;
+      this.kidSession = null;
       this.persist();
       msg = 'すべてのデータを初期化しました';
     }
@@ -1264,6 +1650,7 @@ function boot(){
   document.addEventListener('click', onClick);
   document.addEventListener('submit', onSubmit);
   document.addEventListener('input', onInput);
+  document.addEventListener('change', onChange);
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
   document.addEventListener('pointerdown', noteKidActivity, true);
   document.addEventListener('keydown', noteKidActivity, true);
@@ -1277,10 +1664,13 @@ function applyState(st){
   if(!st) return;
   var prev = S;
   st._at = Date.now();
+  if(st.kid_token) ui.kidToken = st.kid_token;
   S = st;
   if(!ui.kidId || !S.children.some(function(c){ return c.id === ui.kidId; })){
     ui.kidId = S.children.length ? S.children[0].id : null;
   }
+  if(ui.kidUnlocked && !S.children.some(function(c){ return c.id === ui.kidUnlocked; })) ui.kidUnlocked = null;
+  noticeNewPending(prev, st);
   var sc = S.scan;
   if(sc && sc.active && sc.child_id && Date.now() > ui.noAutoSwitchUntil &&
      (!prev || !prev.scan || prev.scan.ts !== sc.ts)){
@@ -1297,6 +1687,84 @@ function applyState(st){
   }
   if(ui.kidUnlocked && !childById(ui.kidUnlocked)) ui.kidUnlocked = null;
   render();
+}
+
+/* ------------------------------------------------------------------ */
+/* 承認待ちのおしらせ（SSE + ブラウザ通知）                            */
+/* ------------------------------------------------------------------ */
+function noticeNewPending(prev, st){
+  var nowN = st.pending_count || 0;
+  var prevN = prev ? (prev.pending_count || 0) : nowN;
+  if(!prev || nowN <= prevN) return;
+  var prevIds = {};
+  (prev.pending || []).forEach(function(p){ prevIds[p.id] = true; });
+  var fresh = (st.pending || []).filter(function(p){ return !prevIds[p.id]; });
+  var p = fresh[0];
+  if(!p) return;
+  var text = (p.child_name || '') + ' が「' + (p.label || '') + '」' + yen(p.amount) + ' を押したよ';
+  toast('🔔 ' + text, 'ok');
+  if(ui.adminAuthed) browserNotify('お手伝いの承認待ち', text + '。パパバンクで 承認してね。');
+}
+
+function browserNotify(title, body){
+  try{
+    if(!('Notification' in window) || Notification.permission !== 'granted') return;
+    var fallback = function(){
+      try{ new Notification(title, {body: body}); }catch(e){}
+    };
+    if(MODE !== 'offline' && navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(reg){
+        try{
+          var pr = reg.showNotification(title, {body: body, icon:'/static/icon-192.png',
+                                                tag:'papabank-pending'});
+          if(pr && pr.catch) pr.catch(function(){ fallback(); });
+        }catch(e){ fallback(); }
+      }).catch(function(){ fallback(); });
+      return;
+    }
+    fallback();
+  }catch(e){}
+}
+
+function askNotify(){
+  if(!('Notification' in window)){ toast('この端末は通知に未対応です', 'err'); return; }
+  if(Notification.permission === 'granted'){ toast('通知は もう ON です', 'ok'); return; }
+  try{
+    Notification.requestPermission().then(function(p){
+      if(p === 'granted'){
+        browserNotify('🔔 パパバンク', '通知をONにしました。お手伝いの承認待ちが届くと ここに出ます。');
+        toast('通知をONにしました', 'ok');
+      } else {
+        toast('通知が許可されませんでした', 'err');
+      }
+      render();
+    });
+  }catch(e){ toast('通知をONにできませんでした', 'err'); }
+}
+
+function loadSettings(force){
+  if(MODE === 'offline' || !ui.adminAuthed) return;
+  if(ui.pushLoaded && !force) return;
+  store.request('GET','/api/settings').then(function(res){
+    if(res && res.push){
+      ui.pushUrl = res.push.url || '';
+      ui.pushLoaded = true;
+      var inp = document.getElementById('push-url');
+      if(inp && !inp.value) inp.value = ui.pushUrl;
+    }
+  }).catch(function(){});
+}
+
+function savePushUrl(){
+  var inp = document.getElementById('push-url');
+  var url = inp ? inp.value.trim() : '';
+  call('POST','/api/push',{url:url}).then(function(res){
+    if(res){ ui.pushUrl = url; ui.pushLoaded = true; render(); }
+  });
+}
+
+function testPush(){
+  call('POST','/api/push/test',{});
 }
 
 /* ------------------------------------------------------------------ */
@@ -1381,16 +1849,19 @@ function renderTop(){
 
 function renderTabbar(){
   if(!tabbarEl) return;
+  var pend = (S && S.pending_count) || 0;
   tabbarEl.innerHTML =
     '<button class="tab '+(ui.tab==='kid'?'active':'')+'" data-act="tab" data-tab="kid">' +
       '<span class="tab-ico">🏠</span><span>こども</span></button>' +
     '<button class="tab '+(ui.tab==='papa'?'active':'')+'" data-act="tab" data-tab="papa">' +
+      (pend ? '<span class="tab-badge">'+(pend > 9 ? '9+' : pend)+'</span>' : '') +
       '<span class="tab-ico">👨‍👧</span><span>パパ管理</span></button>';
 }
 
 function renderView(){
   if(!viewEl || !S) return;
   viewEl.innerHTML = ui.tab === 'kid' ? kidHTML() : papaHTML();
+  if(ui.tab === 'papa' && ui.adminAuthed) loadSettings(false);
 }
 
 function offlineBanner(){
@@ -1413,12 +1884,22 @@ function standbyHTML(){
       '<p class="fineprint">お試し版では、本物のNFCの代わりにこのボタンで「かざす」を再現できます。押すと その子のページだけがひらきます（ほかの子の画面には切り替えられません）。</p>' +
     '</div>';
   }
+  var pwLogin = (S.kid && S.kid.password_login === false) ? '' :
+    '<div class="pw-login">' +
+      '<div class="pw-title">🔑 パスワードでひらく</div>' +
+      '<form class="pw-form" data-form="kid-login">' +
+        '<input name="password" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="こどものパスワード" placeholder="パスワード（4けた）">' +
+        '<button class="btn primary" type="submit">ひらく</button>' +
+      '</form>' +
+      '<p class="fineprint">パスワードは パパにきいてね。キーホルダーがなくても じぶんのページをひらけます。</p>' +
+    '</div>';
   return '' + offlineBanner() +
     '<div class="standby">' +
       '<div class="lock-emoji">🔒</div>' +
       '<h2>キーホルダーをかざしてね！</h2>' +
       '<p>じぶんのキーホルダーを かざすと、<br>じぶんのページがひらくよ。</p>' +
       '<div class="standby-note">'+idleSec()+'秒 さわらないと じどうで とじます</div>' +
+      pwLogin +
     '</div>' + tags;
 }
 
@@ -1442,9 +1923,28 @@ function kidHTML(){
     ? c.recent.map(function(r){ return histRow(r, false); }).join('')
     : '<div class="empty"><span class="big">🌱</span>まだ記録がないよ。お手伝いして ピッ！してみよう</div>';
 
+  var pendingBox = (c.pending_count > 0)
+    ? '<div class="kid-pend">' +
+        '<div class="kp-head">⏳ しょうにんまち<b>'+c.pending_count+'件</b></div>' +
+        c.pending.map(function(p){
+          return '<div class="kp-row"><span>'+esc(p.code||'')+'</span><span>'+esc(p.label)+'</span>' +
+            '<span class="kp-amt">'+yen(p.amount)+'</span></div>';
+        }).join('') +
+        '<div class="kp-note">パパが「オッケー」したら、お金がふえるよ。まだ まってね。</div>' +
+      '</div>'
+    : '';
+
+  var sched = S.schedule || {};
+  var payLine = '<div class="payline">' +
+      '💸 つぎの おしごと代 <b>'+esc(sched.next_pay_label||'')+'</b>' +
+      '<br>基本給 '+yen(c.base_salary)+' ＋ 利息 '+yen(c.next_interest) + ' → パパバンクに入るよ' +
+      '<br><span class="muted">締め日 '+esc(sched.close_label||'')+'（次回 '+esc(sched.next_close_label||'')+'）</span>' +
+    '</div>';
+
   return '' + offlineBanner() +
   '<div class="kid-bar">' +
     '<span class="who">'+esc(c.emoji)+' '+esc(c.name)+'</span>' +
+    '<button class="btn soft" data-act="kid-settings" data-id="'+c.id+'">⚙️ せってい</button>' +
     '<button class="btn soft" data-act="endkid">おわる</button>' +
     '<span class="kid-left" id="kid-left">あと '+idleSec()+'秒で とじます</span>' +
   '</div>' +
@@ -1459,8 +1959,10 @@ function kidHTML(){
       '<span>今月 +'+yen(c.earned_this_month)+'</span>' +
       '<span>きょう お手伝い '+c.chores_today+'回</span>' +
       '<span>あわせて '+yen(c.total)+'</span>' +
+      (c.pending_count > 0 ? '<span>⏳ しょうにんまち '+c.pending_count+'件</span>' : '') +
     '</div>' +
   '</section>' +
+  pendingBox +
 
   '<section class="card bank">' +
     '<div class="card-head">' +
@@ -1470,19 +1972,20 @@ function kidHTML(){
     '</div>' +
     '<div class="bank-body">' +
       '<div><div class="label">あずけているお金</div><div class="bank-amount">'+yen(c.savings)+'</div></div>' +
-      '<div class="bank-next"><div class="label">らいげつ もらえる利息</div>' +
+      '<div class="bank-next"><div class="label">つぎの 利息</div>' +
         '<div class="next-amount">+'+yen(c.next_interest)+'</div></div>' +
     '</div>' +
     '<div class="bank-actions">' +
       '<button class="btn primary flex" data-act="sheet" data-sheet="deposit" data-id="'+c.id+'">あずける</button>' +
       '<button class="btn ghost flex" data-act="sheet" data-sheet="withdraw" data-id="'+c.id+'">おろす</button>' +
     '</div>' +
+    payLine +
   '</section>' +
 
   '<section class="section">' +
     '<div class="section-head"><h2>きょうのおてつだい</h2><span class="muted">リビングのボタンで ピッ！</span></div>' +
     '<div class="chore-grid">'+chores+'</div>' +
-    '<div class="hint"><span>💡</span>キーホルダーをかざして、10秒以内に A〜D のボタンを押すと、このページにお金が足されるよ。</div>' +
+    '<div class="hint"><span>💡</span>キーホルダーをかざして、10秒以内に A〜D のボタンを押すと、パパに おしらせがとどくよ。パパが「オッケー」したら、このページにお金が足されるよ。</div>' +
   '</section>' +
 
   '<section class="section">' +
@@ -1507,7 +2010,9 @@ function histSub(r){
   if(r.kind === 'deposit') return 'パパバンクへ';
   if(r.kind === 'withdraw') return 'パパバンクから';
   if(r.kind === 'interest') return 'パパバンク';
+  if(r.kind === 'salary') return 'パパバンクへ入金';
   if(r.kind === 'cashout') return r.note ? esc(r.note) : '現金でうけとり';
+  if(r.kind === 'chore_denied') return r.note ? ('パパが 否認 ・ ' + esc(r.note)) : 'パパが 否認（お金はふえません）';
   if(r.kind === 'adjust' && r.note) return esc(r.note);
   if(r.kind === 'revert') return '取り消し';
   return '';
@@ -1516,17 +2021,20 @@ function histSub(r){
 function histRow(r, withChild, actionHTML){
   var k = kindOf(r);
   var amt = r.wallet_delta !== 0 ? r.wallet_delta : (r.savings_delta !== 0 ? r.savings_delta : r.cash_delta);
+  var denied = r.kind === 'chore_denied';
   var sign = amt > 0 ? '+' : (amt < 0 ? '−' : '');
   var cls = amt > 0 ? 'plus' : (amt < 0 ? 'minus' : 'zero');
   var sub = histSub(r);
   var childTag = withChild && r.child_name ? '<span class="hist-child">'+esc(r.child_name)+'</span>' : '';
+  var amtHTML = denied ? '<span style="font-size:11px">否認</span>'
+    : (r.reverted ? '<s>'+sign+yen(Math.abs(amt))+'</s>' : sign+yen(Math.abs(amt)));
   return '<div class="hist '+(r.reverted?'reverted':'')+'">' +
     '<div class="hist-icon" style="--k:'+k.color+'">'+k.icon+'</div>' +
     '<div class="hist-main">' +
       '<div class="hist-label">'+esc(r.label || k.name)+childTag+'</div>' +
       '<div class="hist-sub">'+fmtWhen(r.created_at)+(sub?' ・ '+sub:'')+'</div>' +
     '</div>' +
-    '<div class="hist-amt '+cls+'">'+(r.reverted?'<s>'+sign+yen(Math.abs(amt))+'</s>':sign+yen(Math.abs(amt)))+'</div>' +
+    '<div class="hist-amt '+cls+'">'+amtHTML+'</div>' +
     (actionHTML || '') +
   '</div>';
 }
@@ -1536,7 +2044,9 @@ function histRow(r, withChild, actionHTML){
 /* ------------------------------------------------------------------ */
 function papaLockHTML(){
   var isDefault = !(S.admin && S.admin.password_is_default === false);
+  var pend = S.pending_count || 0;
   return '<div class="papa-head"><h2>パパの管理画面</h2><p>パスコードで 鍵がかかっています</p></div>' +
+    (pend ? '<div class="hint" style="margin:0 0 12px"><span>🔔</span>お手伝いの承認待ちが <b>'+pend+'件</b> あります。パスコードを入れて 確認してね。</div>' : '') +
     '<div class="card admin-lock">' +
       '<div class="lock-emoji">🔒</div>' +
       '<h2>パスコードを入れてください</h2>' +
@@ -1551,17 +2061,106 @@ function papaLockHTML(){
     '</div>';
 }
 
+function pendingCardHTML(){
+  var list = S.pending || [];
+  var n = list.length;
+  var rows = n ? list.map(function(p){
+    return '<div class="prow">' +
+      '<div class="pav">'+esc(p.child_emoji||'🙂')+'</div>' +
+      '<div class="pmain">' +
+        '<div class="plabel">'+esc(p.child_name||'')+' <small>'+esc(p.label)+'</small></div>' +
+        '<div class="psub">'+fmtWhen(p.created_at)+' ・ '+yen(p.amount)+'</div>' +
+      '</div>' +
+      '<div class="pact">' +
+        '<button class="mini ok" data-act="approve" data-id="'+p.id+'">✅ 承認</button>' +
+        '<button class="mini rej" data-act="reject" data-id="'+p.id+'">❌ 否認</button>' +
+      '</div>' +
+    '</div>';
+  }).join('') : '<div class="empty" style="padding:12px 4px"><span class="big">🌤</span>いまは 承認待ちはありません</div>';
+  return '<section class="card pending-card '+(n?'has':'')+'" id="pending-card">' +
+    '<div class="card-head">' +
+      '<h2>🔔 お手伝いの承認待ち（'+n+'件）</h2>' +
+      (n ? '<button class="mini primary" data-act="approve-all">すべて承認</button>' : '') +
+    '</div>' + rows +
+    (n ? '<p class="fineprint">承認すると こどもの「つかえるお金」に加算されます。否認しても履歴に残ります。</p>' : '') +
+  '</section>';
+}
+
+function dayOptions(selected){
+  var out = '';
+  for(var d=1; d<=28; d++){
+    out += '<option value="'+d+'"'+(Number(selected)===d?' selected':'')+'>'+d+'日</option>';
+  }
+  out += '<option value="0"'+(Number(selected)===0?' selected':'')+'>末日</option>';
+  return out;
+}
+
+function scheduleCardHTML(){
+  var s = S.schedule || {};
+  return '<section class="section">' +
+    '<div class="section-head"><h2>締め日・支払日</h2><span class="muted">支払日に自動で入金</span></div>' +
+    '<div class="card">' +
+      '<div class="field-row">' +
+        '<label class="field"><span>締め日</span><select data-field="close_day">'+dayOptions(s.close_day)+'</select></label>' +
+        '<label class="field"><span>支払日</span><select data-field="pay_day">'+dayOptions(s.pay_day)+'</select></label>' +
+      '</div>' +
+      '<div class="sched-info">' +
+        '次回の締め日: <b>'+esc(s.next_close_label||'')+'</b><br>' +
+        '次回の支払い: <b>'+esc(s.next_pay_label||'')+'</b>（対象期間 '+esc(s.period_label||'')+'）<br>' +
+        '支払日には <b>基本給＋パパバンクの利息（月利'+S.interest.rate_pct+'%）</b> がパパバンクに入金されます（利息は1円未満切り捨て）。' +
+        (s.due ? '<br><span style="color:#C2542A">● 今月の支払いがまだです（まもなく入金されます）</span>' : '') +
+      '</div>' +
+      '<button class="btn soft block" data-act="payday-run">💸 支払日をテスト実行（今すぐ入金）</button>' +
+      '<p class="fineprint">毎回の起動時・画面をひらいたとき・より30秒ごとに、支払日が来ていれば自動で入金されます（同じ月に2回は入りません）。</p>' +
+    '</div>' +
+  '</section>';
+}
+
+function notifyCardHTML(){
+  var perm = 'default';
+  try{ perm = ('Notification' in window) ? Notification.permission : 'unsupported'; }catch(e){ perm = 'unsupported'; }
+  var label = perm === 'granted' ? '🔔 スマホ通知は ON です'
+    : (perm === 'denied' ? '🔕 通知がブロックされています（ブラウザの設定から許可してね）'
+       : (perm === 'unsupported' ? 'この端末は通知に未対応です' : '🔔 スマホ通知をONにする'));
+  var btn = (perm === 'granted' || perm === 'denied' || perm === 'unsupported')
+    ? '<button class="btn soft block" disabled>'+esc(label)+'</button>'
+    : '<button class="btn soft block" data-act="notify-on">'+esc(label)+'</button>';
+  var pushBlock = (MODE === 'offline')
+    ? '<p class="fineprint">外部への通知（ntfy / Discord など）は サーバー版（Zero 2 W）だけで使えます。</p>'
+    : '<label class="field"><span>外部プッシュ通知URL（ntfy / Discord Webhook など）</span>' +
+        '<input id="push-url" name="push_url" value="'+esc(ui.pushUrl||'')+'" placeholder="https://ntfy.sh/your-topic" autocomplete="off">' +
+      '</label>' +
+      '<div class="data-row">' +
+        '<button class="btn ghost flex" data-act="push-save">URLを保存</button>' +
+        '<button class="btn ghost flex" data-act="push-test">テスト送信</button>' +
+      '</div>' +
+      '<p class="fineprint">ボタンが押された瞬間に、サーバーからこのURLへ通知します（送れなくても記録は残ります）。' +
+        (S.push && S.push.enabled ? ' いまは ON です。' : ' いまは未設定（OFF）です。') + '</p>';
+  return '<section class="section">' +
+    '<div class="section-head"><h2>おしらせ（通知）</h2><span class="muted">ボタンが押されたら</span></div>' +
+    '<div class="card">' + btn +
+      '<p class="fineprint">この画面をひらいたままなら、承認待ちが届いた瞬間にトーストとバッジで知らせます。</p>' +
+      '<div class="divider"></div>' + pushBlock +
+    '</div>' +
+  '</section>';
+}
+
 function papaHTML(){
   if(!ui.adminAuthed) return papaLockHTML();
   var t = S.totals;
 
   var kids = S.children.map(function(c){
+    var pwTag = !c.kid_pw_enabled ? '<span class="pwtag off">🔑 なし</span>'
+      : (c.kid_pw_is_default ? '<span class="pwtag">🔑 初期</span>' : '<span class="pwtag">🔑 設定済</span>');
     return '<div class="kid-row" data-bulk-kid="'+c.id+'">' +
       '<div class="avatar sm" style="background:'+mixWhite(c.color,.8)+'">'+esc(c.emoji)+'</div>' +
       '<div class="kid-info">' +
         '<input class="ki-name" data-field="name" value="'+esc(c.name)+'" maxlength="20" aria-label="名前">' +
         '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:5px">基本給' +
           '<input class="ki-salary" data-field="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'" aria-label="基本給">円/月</div>' +
+        '<div class="kid-sub" style="display:flex;align-items:center;gap:5px;margin-top:4px">' +
+          '<input class="ki-pw" data-field="kid_password" maxlength="20" autocomplete="off" placeholder="新しいパスワード（変更するとき）" aria-label="子どもパスワード">' +
+          pwTag + '</div>' +
       '</div>' +
       '<div class="kid-money">'+yen(c.wallet)+'<small>バンク '+yen(c.savings)+'</small></div>' +
       '<button class="icon-btn" data-act="sheet" data-sheet="child" data-id="'+c.id+'" aria-label="設定">✏️</button>' +
@@ -1610,17 +2209,21 @@ function papaHTML(){
       '<button class="btn soft" data-act="admin-lock" style="padding:8px 11px;font-size:11.5px">🔒 ロックする</button>' +
     '</div>' +
   '</div>' +
-  '<div class="stat-grid">' +
+  pendingCardHTML() +
+  '<div class="stat-grid" style="margin-top:12px">' +
     '<div class="stat"><div class="stat-label">手元合計</div><div class="stat-val">'+yen(t.wallet)+'</div></div>' +
     '<div class="stat"><div class="stat-label">パパバンク</div><div class="stat-val mint">'+yen(t.savings)+'</div></div>' +
-    '<div class="stat"><div class="stat-label">らいげつ利息</div><div class="stat-val">+'+yen(t.interest_projected)+'</div></div>' +
+    '<div class="stat"><div class="stat-label">つぎの利息</div><div class="stat-val">+'+yen(t.interest_projected)+'</div></div>' +
   '</div>' +
 
   '<div class="bulk-scope">' +
   '<section class="section">' +
-    '<div class="section-head"><h2>こどもたち</h2><span class="muted">名前・基本給をここで変更</span></div>' +
+    '<div class="section-head"><h2>こどもたち</h2>' +
+      '<button class="mini primary" data-act="add-child">＋ こどもを追加</button></div>' +
     '<div class="card">'+kids+'</div>' +
   '</section>' +
+
+  scheduleCardHTML() +
 
   '<section class="section">' +
     '<div class="section-head"><h2>お手伝いメニュー</h2><span class="muted">名前と金額を変更</span></div>' +
@@ -1630,9 +2233,11 @@ function papaHTML(){
   '<div class="bulk-bar">' +
     '<div class="bb-state" id="bb-state">未保存の変更はありません</div>' +
     '<button class="btn mint block" data-act="bulk-save">💾 変更を一括保存</button>' +
-    '<p class="bb-note">こども・お手伝いの変更を まとめて保存します</p>' +
+    '<p class="bb-note">こども・パスワード・締め日/支払日・お手伝いの変更を まとめて保存します</p>' +
   '</div>' +
   '</div>' +
+
+  notifyCardHTML() +
 
   '<section class="section">' +
     '<div class="section-head"><h2>NFCタグ</h2><span class="muted">キーホルダーの登録</span></div>' +
@@ -1644,7 +2249,7 @@ function papaHTML(){
   '<section class="section">' +
     '<div class="section-head"><h2>仮想デバイス（テスト）</h2><span class="muted">本物のボタンなしで</span></div>' +
     '<div class="card">' +
-      '<p class="fineprint" style="margin-top:0">下のボタンが「タグをかざす」の代わりです。10秒以内に A〜D を押すと、本物と同じように記録されます。</p>' +
+      '<p class="fineprint" style="margin-top:0">下のボタンが「タグをかざす」の代わりです。10秒以内に A〜D を押すと、本物と同じように「承認待ち」になります。</p>' +
       '<div class="vscan-row">'+vtags+'</div>' +
       virtualPadHTML() +
     '</div>' +
@@ -1675,11 +2280,12 @@ function papaHTML(){
     '<div class="section-head"><h2>お金のルール</h2></div>' +
     '<div class="card rules">' +
       '<ul style="margin:0;padding-left:16px">' +
-        '<li><b>基本給</b>：毎月1日に、子どもごとの基本給が手元に入ります。</li>' +
-        '<li><b>パパバンク</b>：預けたお金に毎月1日、<b>月利'+S.interest.rate_pct+'%</b>の利息がつきます。</li>' +
+        '<li><b>基本給</b>：支払日に、子どもごとの基本給が<b>パパバンク</b>へ入金されます。</li>' +
+        '<li><b>パパバンク</b>：支払日に、残高に<b>月利'+S.interest.rate_pct+'%</b>の利息がつきます。</li>' +
         '<li><b>利息の端数</b>は1円未満を<b>切り捨て</b>（例：¥2,150 → +¥215）。</li>' +
+        '<li><b>締め日・支払日</b>は上のカードで設定（初期は末日締め・1日払い）。</li>' +
+        '<li><b>お手伝い</b>：ボタンを押すと「承認待ち」。パパが承認すると手元のお金に加算。</li>' +
         '<li>同じ月に2回は支給されません（月ごとに記録しています）。</li>' +
-        '<li>次の利息予定＝今のパパバンク残高 × '+S.interest.rate_pct+'%（切り捨て）。</li>' +
       '</ul>' +
     '</div>' +
   '</section>' +
@@ -1791,6 +2397,8 @@ function renderSheet(){
   s._renderedKey = key;
   var body = '';
   if(s.type === 'child') body = childSheet(s);
+  else if(s.type === 'addchild') body = addChildSheet(s);
+  else if(s.type === 'kidself') body = kidSelfSheet(s);
   else if(s.type === 'money') body = moneySheet(s);
   else if(s.type === 'history') body = historySheet(s);
   else if(s.type === 'confirm') body = confirmSheet(s);
@@ -1806,6 +2414,8 @@ function childSheet(s){
   var c = childById(s.id);
   if(!c) return sheetHead('設定');
   var emojis = ['🐣','🐼','🦊','🐰','🐻','🐨','🦁','🐯','🐸','🐧'];
+  var pwNote = !c.kid_pw_enabled ? 'いまは パスワードログインなし'
+    : (c.kid_pw_is_default ? '初期パスワード（'+(String(c.id).repeat(4))+ '）のままです。変えておこう。' : 'パスワード設定済み');
   return sheetHead(c.emoji+' '+c.name+' の設定') +
     '<form data-form="child" data-id="'+c.id+'">' +
       '<div class="field-row">' +
@@ -1815,6 +2425,10 @@ function childSheet(s){
       '<div class="emoji-presets">'+emojis.map(function(e){ return '<button type="button" data-act="emoji" data-val="'+e+'">'+e+'</button>'; }).join('')+'</div>' +
       '<label class="field"><span>毎月の基本給（円）</span>' +
         '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'"></label>' +
+      '<label class="field"><span>子ども用パスワード（ログイン用・4文字以上）</span>' +
+        '<input name="kid_password" value="" maxlength="20" autocomplete="off" placeholder="変更するときだけ入力">' +
+      '</label>' +
+      '<p class="fineprint" style="margin-top:-6px">'+esc(pwNote)+' 空欄のまま保存すると 今のパスワードのまま。ログインをオフにしたいときは下のボタン。</p>' +
       '<label class="field"><span>NFCタグのUID</span>' +
         '<input name="nfc_uid" value="'+esc(c.nfc_uid)+'" placeholder="例: 04A1B2C3" autocomplete="off">' +
       '</label>' +
@@ -1822,14 +2436,71 @@ function childSheet(s){
     '</form>' +
     '<div class="divider"></div>' +
     '<div class="quick-grid">' +
-      '<button class="btn soft" data-act="salary" data-id="'+c.id+'">今月の基本給を支給</button>' +
+      '<button class="btn soft" data-act="salary" data-id="'+c.id+'">今月の基本給を入金</button>' +
       '<button class="btn soft" data-act="interest" data-id="'+c.id+'">利息を付与（テスト）</button>' +
       '<button class="btn soft" data-act="sheet" data-sheet="cashout" data-id="'+c.id+'">現金で出す</button>' +
       '<button class="btn soft" data-act="sheet" data-sheet="adjust" data-id="'+c.id+'">残高を調整</button>' +
       '<button class="btn soft" data-act="history" data-id="'+c.id+'">記録を見る</button>' +
       '<button class="btn soft danger" data-act="cleartag" data-id="'+c.id+'">タグを解除</button>' +
     '</div>' +
-    '<p class="fineprint">支給と利息は月に1回だけ。すでに今月分が済んでいるときは二重に付与しません。タグを登録するには、Zero 2 Wにタグをかざしてから「パパ管理」→「NFCタグ」で紐付けるのが簡単です。</p>';
+    '<div class="divider"></div>' +
+    '<button class="btn ghost block" data-act="kid-pw-off" data-id="'+c.id+'">🔑 パスワードログインをオフにする</button>' +
+    '<div style="height:8px"></div>' +
+    '<button class="btn danger block" data-act="ask-delete" data-id="'+c.id+'">🗑️ このこどもを削除する</button>' +
+    '<p class="fineprint">支給と利息は月に1回だけ。すでに今月分が済んでいるときは二重に付与しません。削除すると、その子のお金の記録と承認待ちも一緒に消えます（元に戻せません）。</p>';
+}
+
+function addChildSheet(){
+  var emojis = ['🐣','🐼','🦊','🐰','🐻','🐨','🦁','🐯','🐸','🐧'];
+  var nextId = (S.children.reduce(function(m,c){ return Math.max(m, c.id); }, 0) + 1);
+  var suggest = String(nextId).repeat(4).slice(0, 20);
+  return sheetHead('こどもを追加') +
+    '<p class="sheet-sub">名前・アイコン・毎月の基本給をきめて追加します。キーホルダー（仮のID）とパスワードも自動でつきます。</p>' +
+    '<form data-form="add-child">' +
+      '<div class="field-row">' +
+        '<label class="field small"><span>アイコン</span><input name="emoji" value="🐣" maxlength="4"></label>' +
+        '<label class="field"><span>名前</span><input name="name" maxlength="20" placeholder="例: はると" autocomplete="off"></label>' +
+      '</div>' +
+      '<div class="emoji-presets">'+emojis.map(function(e){ return '<button type="button" data-act="add-emoji" data-val="'+e+'">'+e+'</button>'; }).join('')+'</div>' +
+      '<label class="field"><span>毎月の基本給（円）</span>' +
+        '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="500"></label>' +
+      '<label class="field"><span>子ども用パスワード（4文字以上）</span>' +
+        '<input name="kid_password" value="'+esc(suggest)+'" maxlength="20" autocomplete="off"></label>' +
+      '<p class="fineprint" style="margin-top:-6px">このパスワードをこどもに教えてください（パパ管理から後で確認・変更できます）。空にするとパスワードログインなしになります。</p>' +
+      '<button class="btn primary block" type="submit">＋ 追加する</button>' +
+    '</form>';
+}
+
+function kidSelfSheet(s){
+  var c = childById(s.id) || (ui.kidUnlocked ? childById(ui.kidUnlocked) : null);
+  if(!c) return sheetHead('せってい');
+  var emojis = ['🐣','🐼','🦊','🐰','🐻','🐨','🦁','🐯','🐸','🐧','🐵','🐶','🐱','🦄','🐲'];
+  var pwNote = c.kid_pw_enabled ? (c.kid_pw_is_default ? 'いまは 初期パスワードです。' : 'パスワード設定済み。')
+                                : 'いまは パスワードログインなし（パパに 設定してもらってね）。';
+  return sheetHead('⚙️ せってい') +
+    '<div class="kid-self-hero" style="--c:'+esc(c.color)+'">' +
+      '<div class="avatar sm" style="background:'+mixWhite(c.color,.8)+'">'+esc(c.emoji)+'</div>' +
+      '<div><div class="who">'+esc(c.emoji)+' '+esc(c.name)+'</div>' +
+        '<div class="sub">じぶんの せってい</div></div>' +
+    '</div>' +
+    '<form data-form="kid-self" data-id="'+c.id+'">' +
+      '<label class="field"><span>アイコン（じぶんのマーク）</span>' +
+        '<input name="emoji" value="'+esc(c.emoji)+'" maxlength="4"></label>' +
+      '<div class="emoji-presets">'+emojis.map(function(e){ return '<button type="button" data-act="kid-emoji" data-val="'+e+'">'+e+'</button>'; }).join('')+'</div>' +
+      '<button class="btn primary block" type="submit">アイコンを保存</button>' +
+    '</form>' +
+    '<div class="divider"></div>' +
+    '<p class="sheet-sub" style="margin-bottom:8px">🔑 ログイン パスワードをかえる<br><span style="font-size:10.5px">'+esc(pwNote)+'4〜20文字。ほかの人と おなじには できません。</span></p>' +
+    '<form data-form="kid-password" data-id="'+c.id+'">' +
+      '<label class="field"><span>新しいパスワード</span>' +
+        '<input name="new_password" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20" placeholder="4文字以上"></label>' +
+      '<label class="field"><span>新しいパスワード（もう一度）</span>' +
+        '<input name="confirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20"></label>' +
+      '<button class="btn mint block" type="submit">パスワードを変更</button>' +
+    '</form>' +
+    '<div class="divider"></div>' +
+    '<button class="btn ghost block" data-act="goto-papa">🔒 パパの管理設定をひらく</button>' +
+    '<p class="fineprint">パパの管理設定は パスコードで守られています。名前・基本給・お手伝い・締め日などは パパの画面から変えられます。</p>';
 }
 
 function moneySheet(s){
@@ -1947,6 +2618,46 @@ function onClick(e){
       if(inp) inp.value = el.getAttribute('data-val');
       break;
     }
+    case 'kid-emoji': {
+      var kinp = document.querySelector('form[data-form="kid-self"] input[name="emoji"]');
+      if(kinp) kinp.value = el.getAttribute('data-val');
+      break;
+    }
+    case 'add-emoji': {
+      var ainp = document.querySelector('form[data-form="add-child"] input[name="emoji"]');
+      if(ainp) ainp.value = el.getAttribute('data-val');
+      break;
+    }
+    case 'kid-settings': openSheet({type:'kidself', id:Number(id) || (ui.kidUnlocked||null)}); break;
+    case 'goto-papa': {
+      ui.sheet = null;
+      ui.tab = 'papa';
+      renderTabbar(); renderView();
+      if(ui.adminAuthed) toast('パパの管理設定をひらきました', 'ok');
+      else toast('パパの管理設定は パスコードで開きます', 'scan');
+      break;
+    }
+    case 'add-child': openSheet({type:'addchild'}); break;
+    case 'approve': call('POST','/api/pending/'+Number(id)+'/approve',{}); break;
+    case 'reject': call('POST','/api/pending/'+Number(id)+'/reject',{}); break;
+    case 'approve-all': call('POST','/api/pending/approve_all',{}); break;
+    case 'payday-run': call('POST','/api/payday/run',{}); break;
+    case 'notify-on': askNotify(); break;
+    case 'push-save': savePushUrl(); break;
+    case 'push-test': testPush(); break;
+    case 'kid-pw-off': {
+      call('POST','/api/children/'+Number(id), {kid_password:''}).then(function(res){
+        if(res && ui.sheet) closeSheet();
+      });
+      break;
+    }
+    case 'ask-delete': {
+      var dc = childById(id);
+      openSheet({type:'confirm', title:'このこどもを削除しますか？',
+        body: esc(dc ? dc.name : '') + ' を削除します。お金の記録・承認待ちも一緒に消えます。この操作は元に戻せません。',
+        label:'削除する', action:{kind:'delete-child', id:Number(id)}});
+      break;
+    }
     case 'sign':
       ui.form.sign = Number(el.getAttribute('data-sign'));
       renderSheet();
@@ -1988,6 +2699,9 @@ function onClick(e){
       } else if(a.kind === 'reset'){
         closeSheet();
         call('POST','/api/reset',{confirm:'RESET'}).then(function(){ ui.tab='kid'; ui.kidId=null; });
+      } else if(a.kind === 'delete-child'){
+        closeSheet();
+        call('POST','/api/children/'+a.id+'/delete',{confirm:'DELETE'});
       }
       break;
     }
@@ -2038,11 +2752,71 @@ function onSubmit(e){
     var name = (fd.get('name') || '').toString().trim();
     var emoji = (fd.get('emoji') || '').toString().trim();
     var base = Number(fd.get('base_salary'));
+    var newPw = (fd.get('kid_password') || '').toString().trim();
     var nfc = (fd.get('nfc_uid') || '').toString().toUpperCase().replace(/[:\-\s]/g,'');
     if(!name){ toast('名前を入れてください', 'err'); return; }
     if(isNaN(base) || base < 0){ toast('基本給は0円以上で入れてください', 'err'); return; }
-    call('POST','/api/children/'+cid2, {name:name, emoji:emoji, base_salary:base, nfc_uid:nfc})
+    if(newPw && newPw.length < 4){ toast('パスワードは4文字以上にしてください', 'err'); return; }
+    var bodyChild = {name:name, emoji:emoji, base_salary:base, nfc_uid:nfc};
+    if(newPw) bodyChild.kid_password = newPw;
+    call('POST','/api/children/'+cid2, bodyChild)
       .then(function(res){ if(res){ closeSheet(); }});
+    return;
+  }
+
+  if(kind === 'kid-login'){
+    var kpw = (fd.get('password') || '').toString().trim();
+    if(!kpw){ toast('パスワードを入れてください', 'err'); return; }
+    store.request('POST','/api/kid-login',{password:kpw}).then(function(res){
+      if(!res || !res.child){ toast('パスワードが ちがいます', 'err'); return; }
+      if(res.kid_token) ui.kidToken = res.kid_token;
+      ui.noAutoSwitchUntil = Date.now() + 3000;
+      unlockKid(res.child.id, 'password');
+      if(res.children) applyState(res);
+      render();
+      toast('🔑 ' + res.child.emoji + ' ' + res.child.name + ' のページ', 'scan');
+      vibrate([12,30,12]);
+    }).catch(function(err){
+      vibrate([20,60,20]);
+      toast((err && err.message) || 'パスワードが ちがいます', 'err');
+      var inp = f.querySelector('input[name="password"]');
+      if(inp){ inp.value = ''; inp.focus(); }
+    });
+    return;
+  }
+
+  if(kind === 'kid-self'){
+    var kcid = Number(f.getAttribute('data-id'));
+    var kem = (fd.get('emoji') || '').toString().trim();
+    call('POST','/api/kid/self',{kid_token:ui.kidToken, child_id:kcid, emoji:kem})
+      .then(function(res){ if(res){ ui.kidLastTouch = Date.now(); render(); }});
+    return;
+  }
+
+  if(kind === 'kid-password'){
+    var kcid2 = Number(f.getAttribute('data-id'));
+    var npw = (fd.get('new_password') || '').toString().trim();
+    var npc = (fd.get('confirm') || '').toString().trim();
+    if(npw.length < 4){ toast('新しいパスワードは4文字以上にしてください', 'err'); return; }
+    if(npw !== npc){ toast('2回とも おなじパスワードを入れてください', 'err'); return; }
+    call('POST','/api/kid/password',{kid_token:ui.kidToken, child_id:kcid2, new_password:npw})
+      .then(function(res){ if(res){ f.reset(); ui.kidLastTouch = Date.now(); render(); }});
+    return;
+  }
+
+  if(kind === 'add-child'){
+    var aname = (fd.get('name') || '').toString().trim();
+    var aemoji = (fd.get('emoji') || '').toString().trim();
+    var abase = Number(fd.get('base_salary'));
+    var apw = (fd.get('kid_password') || '').toString().trim();
+    if(!aname){ toast('名前を入れてください', 'err'); return; }
+    if(isNaN(abase) || abase < 0){ toast('基本給は0円以上で入れてください', 'err'); return; }
+    if(apw && apw.length < 4){ toast('パスワードは4文字以上にしてください', 'err'); return; }
+    var payloadAdd = {name:aname, emoji:aemoji, base_salary:abase};
+    if(apw) payloadAdd.kid_password = apw;
+    call('POST','/api/children', payloadAdd).then(function(res){
+      if(res){ closeSheet(); toast('こどもを追加しました。キーホルダーをかざして登録してね', 'ok'); }
+    });
     return;
   }
 
@@ -2063,7 +2837,9 @@ function submitAdminLogin(password, form){
     if(MODE === 'server' && store) store.adminToken = res.token || null;
     if(res.admin && S) S.admin = res.admin;
     ui.sheet = null;
+    ui.pushLoaded = false;
     render();
+    loadSettings(true);
     toast(res.message || 'パパ管理をひらきました', 'ok');
   }).catch(function(err){
     vibrate([20,60,20]);
@@ -2139,11 +2915,16 @@ function submitBulk(){
     var id = Number(row.getAttribute('data-bulk-kid'));
     var nameEl = row.querySelector('[data-field="name"]');
     var salEl = row.querySelector('[data-field="base_salary"]');
+    var pwEl = row.querySelector('[data-field="kid_password"]');
     var nm = (nameEl ? nameEl.value : '').trim();
     var sal = Number(salEl ? salEl.value : NaN);
+    var pw = (pwEl ? pwEl.value : '').trim();
     if(!nm || nm.length > 20){ bad = bad || '名前は1〜20文字で入れてください'; }
     if(isNaN(sal) || sal < 0 || sal > 1000000 || sal !== Math.floor(sal)){ bad = bad || '基本給は0〜1,000,000円の整数で入れてください'; }
-    kids.push({id:id, name:nm, base_salary:sal});
+    if(pw && pw.length < 4){ bad = bad || 'パスワードは4文字以上で入れてください'; }
+    var item = {id:id, name:nm, base_salary:sal};
+    if(pw) item.kid_password = pw;
+    kids.push(item);
   });
 
   eachBulkRow('[data-bulk-chore]', function(row){
@@ -2162,9 +2943,18 @@ function submitBulk(){
   if(!kids.length && !chores.length){ toast('保存する変更がありません', 'err'); return; }
   if(bad){ toast(bad, 'err'); return; }
 
+  var schedule = null;
+  var cdEl = viewEl && viewEl.querySelector('[data-field="close_day"]');
+  var pdEl = viewEl && viewEl.querySelector('[data-field="pay_day"]');
+  if(cdEl && pdEl){
+    schedule = {close_day: Number(cdEl.value), pay_day: Number(pdEl.value)};
+  }
+
   var btn = viewEl && viewEl.querySelector('[data-act="bulk-save"]');
   if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
-  call('POST', '/api/bulk', {children:kids, chores:chores}).then(function(res){
+  var payload = {children:kids, chores:chores};
+  if(schedule) payload.schedule = schedule;
+  call('POST', '/api/bulk', payload).then(function(res){
     if(btn){ btn.disabled = false; btn.textContent = '💾 変更を一括保存'; }
     if(res){
       setBulkDirty(false);
@@ -2179,6 +2969,12 @@ function onInput(e){
   if(el.name === 'amount' && el.classList.contains('amount-input')) ui.form.amount = el.value;
   if(el.name === 'note') ui.form.note = el.value;
   if(el.getAttribute && el.getAttribute('data-field') && viewEl && viewEl.contains(el)) setBulkDirty(true);
+}
+
+function onChange(e){
+  var el = e.target;
+  if(!el || !el.getAttribute) return;
+  if(el.tagName === 'SELECT' && el.getAttribute('data-field') && viewEl && viewEl.contains(el)) setBulkDirty(true);
 }
 
 /* ------------------------------------------------------------------ */
