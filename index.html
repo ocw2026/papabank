@@ -238,6 +238,8 @@ button{cursor:pointer}
 .loan-calc .lc-row.total b{font-size:16px;color:#2C4694}
 .loan-credit-line{font-size:10.5px;color:var(--muted);line-height:1.6;margin:-4px 0 12px}
 .loan-note{font-size:10.5px;line-height:1.6;color:var(--muted);margin-top:6px}
+.repay-after{font-size:11.5px;font-weight:700;color:#2C4694;background:#F5F8FF;border:1px solid #DDE6FA;border-radius:12px;padding:8px 10px;margin:8px 0 12px;line-height:1.55}
+.repay-after.warn{color:#B23A2A;background:#FFF2F0;border-color:#F6D5CE}
 .ks-loan{font-size:10.5px;font-weight:800;color:#2C4694;margin-top:3px;line-height:1.4}
 
 /* ---------- 最初の 2択（とうろく / ろぐいん） ---------- */
@@ -320,6 +322,18 @@ button{cursor:pointer}
 .round-row input{width:20px;height:20px;accent-color:#FF7A45;flex:0 0 auto}
 .round-name{font-size:11.5px;font-weight:800;flex:0 0 auto}
 .round-when{font-size:9.5px;color:var(--muted);margin-left:auto;text-align:right}
+.bperiod-box{margin-top:10px;padding:9px 10px;border-radius:12px;background:#FFF9F1;border:1px solid #F6E2CB}
+.bperiod-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #F0DFC9;flex-wrap:wrap}
+.bperiod-row:last-of-type{border-bottom:0}
+.bp-name{font-size:11px;font-weight:800;flex:0 0 64px;color:var(--ink)}
+.bp-cell{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--muted);font-weight:800}
+.bp-months{display:flex;align-items:center;gap:3px}
+.bp-months em{font-style:normal;font-size:10px;color:var(--muted)}
+.bperiod-row select{
+  border:1px solid var(--line);border-radius:7px;padding:4px 2px;font-size:11px;font-weight:800;
+  background:#FFFDFB;color:var(--ink);outline:none;
+}
+.bperiod-row select:focus{border-color:#FFB48C;box-shadow:0 0 0 2px rgba(255,122,69,.12)}
 .be-block{border:1px solid #F3E1CA;border-radius:12px;background:#fff;padding:7px 10px;margin-top:7px}
 .be-block:first-child{margin-top:0}
 .be-block summary{font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer;line-height:1.5}
@@ -1034,13 +1048,16 @@ function interestOn(amount, c){
 /*   内部では 0.1点 = 1 の整数（tenths）で足し算する。                 */
 /* ------------------------------------------------------------------ */
 var BONUS_KINDS = ['first_half', 'second_half', 'annual'];
+/* お試し版（localStorage）が 集計期間・係数ON/OFF を 自前の meta から 計算するとき用の上書き */
+var BONUS_PERIODS_OVERRIDE = null;
+var BONUS_COEF_OVERRIDE = null;
 var BONUS_RULES = {
-  first_half: {kind:'first_half', label:'上半期ボーナス', short:'上半期', emoji:'🎁', pay_month:6,
-               period_label:'その年の1/1〜5/31'},
-  second_half:{kind:'second_half', label:'下半期ボーナス', short:'下半期', emoji:'🎁', pay_month:12,
-               period_label:'その年の6/1〜11/30'},
-  annual:     {kind:'annual', label:'お年玉', short:'お年玉', emoji:'🎍', pay_month:1,
-               period_label:'前年の1/1〜12/31'}
+  first_half: {kind:'first_half', label:'上半期ボーナス', short:'上半期', emoji:'🎁', pay_month:6, start_month:1, end_month:5,
+               period_label:'1/1〜5/31'},
+  second_half:{kind:'second_half', label:'下半期ボーナス', short:'下半期', emoji:'🎁', pay_month:12, start_month:6, end_month:11,
+               period_label:'6/1〜11/30'},
+  annual:     {kind:'annual', label:'お年玉', short:'お年玉', emoji:'🎍', pay_month:1, start_month:1, end_month:12,
+               period_label:'1/1〜12/31'}
 };
 var BONUS_KIND_BY_MONTH = {6:'first_half', 12:'second_half', 1:'annual'};
 /* 点数ルールの初期値（管理画面から あとで変えられる） */
@@ -1153,8 +1170,8 @@ function loanSet(){
                            min_months:1, max_months:LOAN_MAX_MONTHS};
 }
 function loanCoefSum(c){
-  /* 20倍の整数（1.30 → 26）。ボーナス機能がOFFなら 20（＝1.00） */
-  if(!bonusMaster()) return 20;
+  /* 20倍の整数（1.30 → 26）。ボーナス機能がOFF・係数OFFなら 20（＝1.00） */
+  if(!bonusMaster() || !bonusCoefOn()) return 20;
   var p = (c && c.points) ? c.points.annual : null;
   if(!p) return 20;
   return Math.round(Number(p.point_coef || 1) * 10) + Math.round(Number(p.grade_coef || 1) * 10);
@@ -1199,24 +1216,57 @@ function bonusAmount(kind, tenths, grade, base, cfg){
   var b = Math.max(0, Math.floor(Number(base || 0)));
   var mult = Math.round(bonusMult(kind, tenths, cfg) * 10);
   if(kind === 'annual'){
+    if(!bonusCoefOn()) return Math.floor(b * mult / POINTS_UNIT);
     var f20 = Math.round(pointCoef(tenths, cfg) * 10) + Math.round(gradeCoef(grade, cfg) * 10);
     return Math.floor(b * mult * f20 / (POINTS_UNIT * 10 * 2));
   }
   return Math.floor(b * mult / POINTS_UNIT);
 }
+/* そのボーナスの 集計期間・支給月（Admin設定の値。なければ初期値） */
+function bonusRule(kind){
+  var r = (BONUS_PERIODS_OVERRIDE && BONUS_PERIODS_OVERRIDE[kind]) ||
+          (S && S.bonus && S.bonus.rules && S.bonus.rules[kind]) || null;
+  var d = BONUS_RULES[kind] || BONUS_RULES.first_half;
+  return {
+    start_month: Number((r && r.start_month) || d.start_month || 1),
+    end_month: Number((r && r.end_month) || d.end_month || 12),
+    pay_month: Number((r && r.pay_month) || d.pay_month || 1),
+    period_label: (r && r.period_label) || d.period_label
+  };
+}
+function bonusPeriodLabelText(rule){
+  var s = rule.start_month, e = rule.end_month;
+  var last = new Date(2000, e, 0).getDate();
+  return s + '/1〜' + e + '/' + last;
+}
 function bonusPeriod(kind, year){
-  if(kind === 'first_half') return {start:new Date(year,0,1), end:new Date(year,4,31)};
-  if(kind === 'second_half') return {start:new Date(year,5,1), end:new Date(year,10,30)};
-  return {start:new Date(year,0,1), end:new Date(year,11,31)};
+  var r = bonusRule(kind);
+  var s = r.start_month, e = r.end_month;
+  var sy = s > e ? year - 1 : year;
+  return {start:new Date(sy, s-1, 1), end:new Date(year, e, 0)};
+}
+/* 支給する年（payYear）のボーナスが数える期間 */
+function bonusPeriodForPayment(kind, payYear){
+  var r = bonusRule(kind);
+  var endYear = (r.end_month < r.pay_month) ? payYear : payYear - 1;
+  var startYear = (r.start_month > r.end_month) ? endYear - 1 : endYear;
+  return {start:new Date(startYear, r.start_month-1, 1), end:new Date(endYear, r.end_month, 0)};
 }
 function currentPointsKind(now){
   var m = (now || new Date()).getMonth() + 1;
-  if(m === 12) return 'annual';
-  return m >= 6 ? 'second_half' : 'first_half';
+  var best = null, bestD = 99;
+  BONUS_KINDS.forEach(function(kind){
+    var d = (bonusRule(kind).pay_month - m + 12) % 12;
+    if(d === 0) d = 12;
+    if(d < bestD){ bestD = d; best = kind; }
+  });
+  return best || 'first_half';
 }
 function bonusCalcView(kind, tenths, base, grade, start, end, cfg){
   var c = cfg || bonusCfg();
   var rule = BONUS_RULES[kind];
+  var rr = bonusRule(kind);
+  var coefOn = bonusCoefOn();
   var tiers = c[kind].tiers;
   var idx = tierIndex(tiers, tenths);
   var next = null;
@@ -1225,7 +1275,8 @@ function bonusCalcView(kind, tenths, base, grade, start, end, cfg){
     next = {min:nt[0], mult:nt[1], to_next:Math.round((Math.round(nt[0]*10) - tenths)) / 10};
   }
   var view = {
-    kind:kind, label:rule.short, title:rule.label, emoji:rule.emoji, pay_month:rule.pay_month,
+    kind:kind, label:rule.short, title:rule.label, emoji:rule.emoji, pay_month:rr.pay_month,
+    start_month:rr.start_month, end_month:rr.end_month, coef_on:coefOn,
     points:Math.round(tenths)/10, base:Number(base||0),
     mult:bonusMult(kind, tenths, c), amount:bonusAmount(kind, tenths, grade, base, c), next:next,
     period_start:dateKey(start), period_end:dateKey(end),
@@ -1233,17 +1284,22 @@ function bonusCalcView(kind, tenths, base, grade, start, end, cfg){
     period_year:start.getFullYear()
   };
   if(kind === 'annual'){
-    var coefTiers = c.point_coef;
-    var pidx = tierIndex(coefTiers, tenths);
-    var pnext = null;
-    if(pidx > 0){
-      var pt = coefTiers[pidx-1];
-      pnext = {min:pt[0], coef:pt[1], to_next:Math.round(Math.round(pt[0]*10) - tenths) / 10};
+    if(!coefOn){
+      view.point_coef = null; view.grade_coef = null;
+      view.factor = 1; view.point_next = null;
+    } else {
+      var coefTiers = c.point_coef;
+      var pidx = tierIndex(coefTiers, tenths);
+      var pnext = null;
+      if(pidx > 0){
+        var pt = coefTiers[pidx-1];
+        pnext = {min:pt[0], coef:pt[1], to_next:Math.round(Math.round(pt[0]*10) - tenths) / 10};
+      }
+      view.point_coef = pointCoef(tenths, c);
+      view.grade_coef = gradeCoef(grade, c);
+      view.factor = bonusFactor(kind, tenths, grade, c);
+      view.point_next = pnext;
     }
-    view.point_coef = pointCoef(tenths, c);
-    view.grade_coef = gradeCoef(grade, c);
-    view.factor = bonusFactor(kind, tenths, grade, c);
-    view.point_next = pnext;
   }
   return view;
 }
@@ -1287,6 +1343,9 @@ function bonusLabelText(kind, tenths, grade, cfg){
   var r = BONUS_RULES[kind];
   var mult = bonusMult(kind, tenths, cfg).toFixed(1);
   if(kind === 'annual'){
+    if(!bonusCoefOn()){
+      return r.emoji + ' ' + r.label + '（' + fmtPoints(tenths) + '点・' + mult + '倍）';
+    }
     return r.emoji + ' ' + r.label + '（' + fmtPoints(tenths) + '点・' + mult + '倍 × 係数' +
       fmtFactor(bonusFactor(kind, tenths, grade, cfg)) + '）';
   }
@@ -1297,8 +1356,10 @@ function bonusRulesPublic(){
   var rules = {};
   BONUS_KINDS.forEach(function(kind){
     var r = BONUS_RULES[kind];
-    rules[kind] = {kind:kind, label:r.label, short:r.short, emoji:r.emoji, pay_month:r.pay_month,
-                   period_label:r.period_label,
+    var rr = bonusRule(kind);
+    rules[kind] = {kind:kind, label:r.label, short:r.short, emoji:r.emoji,
+                   pay_month:rr.pay_month, start_month:rr.start_month, end_month:rr.end_month,
+                   period_label:bonusPeriodLabelText(rr),
                    tiers:cfg[kind].tiers.map(function(t){ return {min:t[0], mult:t[1]}; })};
   });
   rules.point_coef = cfg.point_coef.map(function(t){ return {min:t[0], coef:t[1]}; });
@@ -1306,6 +1367,7 @@ function bonusRulesPublic(){
   rules.defaults = cfgToPublic(defaultBonusCfg());
   rules.grade_default = DEFAULT_GRADE_AVG;
   rules.points_max = POINTS_MAX;
+  rules.coef_enabled = bonusCoefOn();
   return rules;
 }
 
@@ -1372,9 +1434,18 @@ LocalStore.prototype.ensureDb = function(db){
   if(!db.loans) db.loans = [];
   if(db.meta.loan_base_limit == null) db.meta.loan_base_limit = 10000;
   if(db.meta.loan_rate_pct == null) db.meta.loan_rate_pct = 10;
+  if(db.meta.loan_enabled == null) db.meta.loan_enabled = true;
   if(db.meta.close_day == null) db.meta.close_day = 0;
   if(db.meta.pay_day == null) db.meta.pay_day = 1;
   if(db.meta.bonus_enabled == null) db.meta.bonus_enabled = true;
+  if(db.meta.bonus_coef_enabled == null) db.meta.bonus_coef_enabled = true;
+  if(!db.meta.bonus_periods){
+    db.meta.bonus_periods = {};
+    BONUS_KINDS.forEach(function(kind){
+      var d = BONUS_RULES[kind];
+      db.meta.bonus_periods[kind] = {start_month:d.start_month, end_month:d.end_month, pay_month:d.pay_month};
+    });
+  }
   if(!db.meta.bonus_months) db.meta.bonus_months = DEFAULT_BONUS_MONTHS.slice();
   if(db.meta.bonus_months_v2 == null){
     /* 旧い初期値（4・8・12月）のままなら、新しい初期値（6・12・1月）にする */
@@ -1636,7 +1707,7 @@ LocalStore.prototype.monthly = function(force){
     /* ボーナス（年3回の設定月の支払日）: お手伝いの点数から自動計算 */
     var bMonths = this.bonusMonths();
     if(this.bonusMaster() && bMonths.indexOf(this.now().getMonth()+1) >= 0 && c.bonus_month !== month){
-      var bkind = BONUS_KIND_BY_MONTH[this.now().getMonth()+1];
+      var bkind = this.bonusKindForMonth(this.now().getMonth()+1);
       var bonus = 0, blabel = '';
       if(bkind){
         var bres = this.bonusPaymentFor(c, bkind, this.now().getFullYear());
@@ -1760,8 +1831,7 @@ LocalStore.prototype.child = function(id){
 
 /* その回のボーナスの金額とラベル（お試し版）。payYear は 支給する年 */
 LocalStore.prototype.bonusPaymentFor = function(c, kind, payYear){
-  var year = payYear - (kind === 'annual' ? 1 : 0);
-  var p = bonusPeriod(kind, year);
+  var p = bonusPeriodForPayment(kind, payYear);
   var grade = gradeOf(c);
   var s = dateKey(p.start), e = dateKey(p.end), t = 0;
   this.db.ledger.forEach(function(l){
@@ -1777,6 +1847,51 @@ LocalStore.prototype.bonusPaymentFor = function(c, kind, payYear){
 /* ---- ボーナス（年3回・お試し版） ---- */
 LocalStore.prototype.bonusMaster = function(){
   return this.db.meta.bonus_enabled !== false;
+};
+LocalStore.prototype.bonusCoefOn = function(){
+  return this.db.meta.bonus_coef_enabled !== false;
+};
+LocalStore.prototype.bonusPeriods = function(){
+  var raw = this.db.meta && this.db.meta.bonus_periods;
+  var out = {};
+  BONUS_KINDS.forEach(function(kind){
+    var d = BONUS_RULES[kind];
+    var r = (raw && raw[kind]) || null;
+    out[kind] = {
+      start_month: Number((r && r.start_month) || d.start_month),
+      end_month: Number((r && r.end_month) || d.end_month),
+      pay_month: Number((r && r.pay_month) || d.pay_month)
+    };
+  });
+  return out;
+};
+LocalStore.prototype.bonusKindForMonth = function(m){
+  var p = this.bonusPeriods();
+  for(var i=0;i<BONUS_KINDS.length;i++){
+    var kind = BONUS_KINDS[i];
+    if(Number(p[kind].pay_month) === Number(m)) return kind;
+  }
+  return null;
+};
+LocalStore.prototype.bonusRulesPublic = function(){
+  var cfg = bonusCfg();
+  var periods = this.bonusPeriods();
+  var rules = {};
+  BONUS_KINDS.forEach(function(kind){
+    var r = BONUS_RULES[kind];
+    var pr = periods[kind];
+    rules[kind] = {kind:kind, label:r.label, short:r.short, emoji:r.emoji,
+                   pay_month:pr.pay_month, start_month:pr.start_month, end_month:pr.end_month,
+                   period_label:bonusPeriodLabelText(pr),
+                   tiers:cfg[kind].tiers.map(function(t){ return {min:t[0], mult:t[1]}; })};
+  });
+  rules.point_coef = cfg.point_coef.map(function(t){ return {min:t[0], coef:t[1]}; });
+  rules.grade_coef = cfg.grade_coef.map(function(t){ return {min:t[0], coef:t[1]}; });
+  rules.defaults = cfgToPublic(defaultBonusCfg());
+  rules.grade_default = DEFAULT_GRADE_AVG;
+  rules.points_max = POINTS_MAX;
+  rules.coef_enabled = this.bonusCoefOn();
+  return rules;
 };
 LocalStore.prototype.bonusMonths = function(){
   var m = this.db.meta && this.db.meta.bonus_months;
@@ -1803,13 +1918,13 @@ LocalStore.prototype.nextBonus = function(){
     if(pay.getTime() < today.getTime()) continue;
     if(pay.getTime() === today.getTime() && this.db.meta.payday_done_month === monthKey(m)) continue;
     var wd = '日月火水木金土'[pay.getDay()];
-    var bkind = BONUS_KIND_BY_MONTH[m.getMonth()+1] || '';
+    var bkind = this.bonusKindForMonth(m.getMonth()+1) || '';
     return {month:m.getMonth()+1, year:m.getFullYear(), pay:dateKey(pay),
             pay_label:(pay.getMonth()+1)+'月'+pay.getDate()+'日（'+wd+'）',
             month_label:(m.getMonth()+1)+'月', kind:bkind,
             kind_label: bkind ? BONUS_RULES[bkind].short : 'ボーナス',
             kind_title: bkind ? BONUS_RULES[bkind].label : 'ボーナス',
-            rule: bkind ? BONUS_RULES[bkind].period_label : ''};
+            rule: bkind ? bonusPeriodLabelText(bonusRule(bkind)) : ''};
   }
   return null;
 };
@@ -1873,6 +1988,8 @@ LocalStore.prototype.rowView = function(r){
 
 LocalStore.prototype.buildState = function(message){
   setBonusCfg(this.db.meta && this.db.meta.bonus_rules);
+  BONUS_PERIODS_OVERRIDE = this.bonusPeriods();
+  BONUS_COEF_OVERRIDE = this.bonusCoefOn();
   this.monthly();
   var db = this.db, self = this;
   var now = this.now(), today = dateKey(now), month = this.monthKey();
@@ -1908,6 +2025,7 @@ LocalStore.prototype.buildState = function(message){
       id:c.id, name:c.name, emoji:c.emoji, color:c.color, nfc_uid:c.nfc_uid||'',
       base_salary:c.base_salary, interest_rate: rateOf(c),
       grade_avg: gradeOf(c), points: bonusCalcFor(db.ledger, c, self.now()),
+      loan_enabled: (c.loan_enabled == null ? null : !!c.loan_enabled),
       bonus_rules: c.bonus_rules || null,
       bonus_rules_custom: !!c.bonus_rules,
       bonus_paid: c.bonus_month===month,
@@ -1969,16 +2087,18 @@ LocalStore.prototype.buildState = function(message){
     schedule: sched,
     bonus: (function(self){
       var months = self.bonusMonths(), master = self.bonusMaster();
+      var periods = self.bonusPeriods();
       var rounds = {};
       BONUS_KINDS.forEach(function(kind){
-        rounds[kind] = !!(master && months.indexOf(BONUS_RULES[kind].pay_month) >= 0);
+        rounds[kind] = !!(master && months.indexOf(Number(periods[kind].pay_month)) >= 0);
       });
       var active = !!(master && months.length);
       return {master:master, enabled:active, active:active,
               count:BONUS_KINDS.filter(function(k){ return rounds[k]; }).length,
               rounds:rounds, months:months, label:self.bonusLabel(),
               max_months:MAX_BONUS_MONTHS, amount_default:BONUS_AMOUNT_DEFAULT,
-              next: active ? self.nextBonus() : null, rules: bonusRulesPublic()};
+              coef_enabled:self.bonusCoefOn(), periods:periods,
+              next: active ? self.nextBonus() : null, rules: self.bonusRulesPublic()};
     })(this),
     chores: db.chores.slice().sort(function(a,b){ return a.sort-b.sort; }).map(function(ch){
       return {code:ch.code, label:ch.label, amount:ch.amount, emoji:ch.emoji,
@@ -2132,8 +2252,16 @@ LocalStore.prototype.loanSet = function(){
   return {
     base_limit: (m.loan_base_limit != null ? Number(m.loan_base_limit) : 10000),
     rate_pct: (m.loan_rate_pct != null ? Number(m.loan_rate_pct) : 10),
-    unit: 1000, min_months: 1, max_months: 12
+    unit: 1000, min_months: 1, max_months: 12,
+    enabled: this.loanGlobalEnabled()
   };
+};
+LocalStore.prototype.loanGlobalEnabled = function(){
+  return !(this.db.meta && this.db.meta.loan_enabled === false);
+};
+LocalStore.prototype.childLoanEnabled = function(c){
+  if(c && c.loan_enabled != null) return !!c.loan_enabled;
+  return this.loanGlobalEnabled();
 };
 LocalStore.prototype.loanCoefSum = function(c){
   if(!this.bonusMaster()) return 20;
@@ -2145,11 +2273,12 @@ LocalStore.prototype.loanLimitFor = function(c){
   var s = this.loanSet();
   return Math.floor(s.base_limit * this.loanCoefSum(c) / 20);
 };
-LocalStore.prototype.loanUsed = function(c){
+LocalStore.prototype.loanUsed = function(c, excludeId){
   var year = String(this.now().getFullYear());
   return (this.db.loans || []).filter(function(l){
     return l.child_id === c.id && String(l.year || '') === year &&
-      ['pending','active','done'].indexOf(l.status) >= 0;
+      ['pending','active','done'].indexOf(l.status) >= 0 &&
+      (excludeId == null || Number(l.id) !== Number(excludeId));
   }).reduce(function(s, l){ return s + Number(l.principal || 0); }, 0);
 };
 LocalStore.prototype.loanNextDue = function(l){
@@ -2178,8 +2307,10 @@ LocalStore.prototype.loanViewFor = function(c){
   var active = mine.filter(function(l){ return l.status === 'active'; }).map(function(l){ return self.loanViewRow(l); });
   var arrears = active.reduce(function(s2, l){ return s2 + Number(l.arrears || 0); }, 0);
   var available = Math.max(0, limit - used);
+  var enabled = this.childLoanEnabled(c);
   var reason = '';
   if(arrears > 0){ available = 0; reason = 'かえせてないお金（滞納）があるよ。返し終わるまで 新しく かりられないよ'; }
+  else if(!enabled){ available = 0; reason = 'かりる機能は いま OFF だよ。かりたいときは パパに きいてね'; }
   else if(available < s.unit){ reason = '今年 かりられる のこり枠が ありません（来年また かりられるよ）'; }
   return {
     base_limit: s.base_limit, rate_pct: s.rate_pct, unit: s.unit,
@@ -2191,7 +2322,9 @@ LocalStore.prototype.loanViewFor = function(c){
     remaining_principal: active.reduce(function(s2, l){ return s2 + Number(l.remaining_principal || 0); }, 0),
     months_left: (active.length ? Math.max.apply(null, active.map(function(l){ return Number(l.months_left || 0); })) : 0),
     next_due: active.reduce(function(s2, l){ return s2 + Number(l.next_due || 0); }, 0),
-    arrears: arrears, blocked: arrears > 0, blocked_reason: reason,
+    arrears: arrears, blocked: (arrears > 0) || !enabled, blocked_reason: reason,
+    enabled: enabled,
+    override: (c && c.loan_enabled != null) ? !!c.loan_enabled : null,
     year: this.now().getFullYear()
   };
 };
@@ -2229,6 +2362,59 @@ LocalStore.prototype.loanRepay = function(c, month){
     changed = true;
   }
   return changed;
+};
+
+LocalStore.prototype.kidRepay = function(c, amount, loanId){
+  var db = this.db;
+  var amt = Math.floor(Number(amount));
+  if(!(amt > 0)) throw new Error('かえす金額を 入れてください');
+  var mine = (db.loans || []).filter(function(l){
+    return l.child_id === c.id && l.status === 'active' &&
+      (loanId == null || loanId === '' || Number(l.id) === Number(loanId));
+  }).sort(function(a, b){ return a.id - b.id; });
+  if(!mine.length) throw new Error('いま 返している ローンが ありません');
+  var totalRemaining = mine.reduce(function(s, l){ return s + Math.max(0, Number(l.remaining || 0)); }, 0);
+  var arrearsBefore = mine.reduce(function(s, l){ return s + Math.max(0, Number(l.arrears || 0)); }, 0);
+  var savings = Math.max(0, Number(c.savings || 0));
+  if(savings <= 0) throw new Error('パパバンクに かえせる お金が ありません');
+  if(amt > savings) throw new Error('パパバンクの 残高は ' + yen(savings) + 'だよ');
+  if(amt > totalRemaining) throw new Error('のこりの 返済額は ' + yen(totalRemaining) + 'だよ');
+  var left = amt;
+  mine.forEach(function(l){
+    var rem = Math.max(0, Number(l.remaining || 0));
+    if(left <= 0 || rem <= 0) return;
+    var pay = Math.min(left, rem);
+    left -= pay;
+    var newRem = rem - pay;
+    var newArrears = Math.max(0, Number(l.arrears || 0) - pay);
+    var oldMonths = Math.max(1, Number(l.months_left || 0));
+    var newMonths, newMonthly;
+    if(newRem <= 0){ newRem = 0; newArrears = 0; newMonths = 0; newMonthly = 0; l.status = 'done'; }
+    else {
+      /* 臨時返済：回数は そのまま、毎月の 返済額を 残額から 計算しなおす */
+      l.status = 'active';
+      newMonths = oldMonths;
+      newMonthly = Math.max(1, Math.floor(newRem / newMonths));
+    }
+    l.remaining = newRem; l.months_left = newMonths; l.monthly = newMonthly; l.arrears = newArrears;
+  });
+  var applied = amt - left;
+  var afterRemaining = totalRemaining - applied;
+  var afterArrears = Math.max(0, arrearsBefore - applied);
+  var label = '💸 ローン返済（くりあげ） -' + yen(applied) +
+              '（のこり ' + yen(afterRemaining) + '）';
+  var note = 'パパバンクから すきな金額を くりあげ返済';
+  if(arrearsBefore > 0 && afterArrears === 0) note += '・かえせてないお金（滞納）も 消えたよ';
+  this._addLedger(db, c.id, 'loan_repay', label,
+    {savings:-applied, month:this.monthKey(), refId:(mine[0] ? mine[0].id : null), note:note});
+  db.version++; this.persist();
+  var done = afterRemaining <= 0;
+  var msg = done
+    ? '🎉 ' + yen(applied) + ' かえして、ぜんぶ 返し終わったよ！（パパバンク のこり ' + yen(savings - applied) + '）'
+    : '💸 ' + yen(applied) + ' かえしたよ（ローンの のこり ' + yen(afterRemaining) + '・パパバンク ' + yen(savings - applied) + '）';
+  if(arrearsBefore > 0 && afterArrears === 0 && !done) msg += '。かえせてなかった お金も 消えたよ';
+  return {message:msg, child_id:c.id, amount:applied, remaining:afterRemaining,
+          arrears:afterArrears, done:done};
 };
 
 LocalStore.prototype._kidOk = function(cid, body){
@@ -2540,6 +2726,7 @@ LocalStore.prototype.request = function(method, path, body){
       if(!(lamt >= ls.unit) || lamt % ls.unit !== 0) throw new Error('借りる金額は ' + yen(ls.unit) + '円きざみで えらんでね');
       if(!(lmon >= ls.min_months && lmon <= ls.max_months)) throw new Error('返済の回数は ' + ls.min_months + '〜' + ls.max_months + '回で えらんでね');
       var lv0 = this.loanViewFor(lc);
+      if(!lv0.enabled) throw new Error('かりる機能は いま OFF だよ。かりたいときは パパに きいてね');
       if(lv0.arrears > 0) throw new Error('かえせてないお金が あるよ。返し終わるまで 新しく かりられないよ');
       if(lamt > lv0.available) throw new Error('いま かりられる のこり枠は ' + yen(lv0.available) + 'だよ');
       var q = loanQuote(lamt, lmon, ls.rate_pct);
@@ -2570,6 +2757,18 @@ LocalStore.prototype.request = function(method, path, body){
       stLc.child_id = lcId2;
       return Promise.resolve(stLc);
     }
+    else if(p === '/api/kid/loan/repay'){
+      var rcId = this._kidOk(body.child_id, body);
+      var rc = this.child(rcId);
+      if(!rc) throw new Error('子どもが見つかりません');
+      var rres = this.kidRepay(rc, body.amount, body.loan_id);
+      var stR = this.buildState(rres.message);
+      stR.child_id = rcId;
+      stR.amount = rres.amount;
+      stR.remaining = rres.remaining;
+      stR.done = rres.done;
+      return Promise.resolve(stR);
+    }
     else if(isAdminAction(p)) this._requireAdmin();
 
     if(p === '/api/scan'){ var r = this.opScan(body.uid); msg = r.message; extra = r; if(r.registered) this.kidSession = {child_id: r.child_id, token:'kid-' + Date.now()}; }
@@ -2593,8 +2792,14 @@ LocalStore.prototype.request = function(method, path, body){
       if(!(lrs >= 0) || lrs > 100) throw new Error('年利は 0〜100%で 入れてください');
       db.meta.loan_base_limit = Math.floor(lbs / 1000) * 1000;
       db.meta.loan_rate_pct = lrs;
+      if(body.enabled !== undefined){
+        var len = body.enabled;
+        if(typeof len === 'string') len = !(len.trim().toLowerCase() === '0' || len.trim().toLowerCase() === 'false' || len.trim().toLowerCase() === 'off');
+        db.meta.loan_enabled = !!len;
+      }
       db.version++; this.persist();
-      msg = 'かりる の 基本枠を 年' + yen(db.meta.loan_base_limit) + '・年利' + lrs + '% に しました';
+      msg = 'かりる を 年' + yen(db.meta.loan_base_limit) + '・年利' + lrs + '%・' +
+            (db.meta.loan_enabled !== false ? 'ON' : 'OFF') + ' に しました';
     }
     else if((m = p.match(/^\/api\/loans\/(\d+)\/(approve|reject)$/))){
       var lrow = null;
@@ -2605,9 +2810,14 @@ LocalStore.prototype.request = function(method, path, body){
       if(lrow.status === 'canceled') throw new Error('この しんせい は こどもが とりけしました');
       var lc3 = this.child(lrow.child_id);
       if(m[2] === 'approve'){
+        if(!this.childLoanEnabled(lc3)) throw new Error(lc3.name + ' は いま かりる機能が OFF です（Admin設定）');
         var lv1 = this.loanViewFor(lc3);
         if(lv1.arrears > 0) throw new Error(lc3.name + ' には かえせてないお金が あるので かりられません');
-        if(Number(lrow.principal) > lv1.available) throw new Error('年間の のこり枠（' + yen(lv1.available) + '）を こえています');
+        /* 承認する この ローン自身は「申請中」として すでに used に 入っている。
+           そのぶんを 二重に 引かないように、じぶんを のぞいて のこり枠を 出す。 */
+        var usedOthers = this.loanUsed(lc3, lrow.id);
+        var remainLimit = Math.max(0, Number(lv1.limit || 0) - usedOthers);
+        if(Number(lrow.principal) > remainLimit) throw new Error('年間の のこり枠（' + yen(remainLimit) + '）を こえています');
         var lrow2 = this._addLedger(db, lrow.child_id, 'loan',
           '🏦 かりたお金（' + lrow.months + '回払い・利息' + yen(lrow.interest) + '）',
           {savings: lrow.principal, refId: lrow.id, month: this.monthKey(),
@@ -2758,6 +2968,12 @@ LocalStore.prototype.request = function(method, path, body){
         var ga = Number(body.grade_avg);
         if(isNaN(ga) || ga<0 || ga>100) throw new Error('評定平均は0〜100で入力してください');
         c7.grade_avg = Math.round(ga*10)/10;
+      }
+      if(body.loan_enabled !== undefined){
+        var le = body.loan_enabled;
+        if(le === null || le === '' || String(le).toLowerCase() === 'default') c7.loan_enabled = null;
+        else if(String(le).toLowerCase() === '0' || le === false || String(le).toLowerCase() === 'false') c7.loan_enabled = 0;
+        else c7.loan_enabled = 1;
       }
       if(body.bonus_amount !== undefined && body.bonus_amount !== ''){
         /* ボーナスの基準額は いつでも 基本給（受け取っても無視する） */
@@ -2919,8 +3135,11 @@ LocalStore.prototype.request = function(method, path, body){
       var bMonthsIn = body.bonus_months;
       var bRulesIn = body.bonus_rules;
       var bEnabledIn = body.bonus_enabled;
+      var bPeriodsIn = body.bonus_periods;
+      var bCoefIn = body.bonus_coef_enabled;
       var kidNew = [], chNew = [], bi, kk;
-      if(!kList.length && !cList.length && !sched && bMonthsIn == null && bRulesIn == null) throw new Error('保存する内容がありません');
+      if(!kList.length && !cList.length && !sched && bMonthsIn == null && bRulesIn == null
+         && bPeriodsIn == null && bCoefIn == null) throw new Error('保存する内容がありません');
       for(bi=0; bi<kList.length; bi++){
         kk = this.child(kList[bi].id);
         if(!kk) throw new Error('子どもが見つかりません');
@@ -2933,7 +3152,9 @@ LocalStore.prototype.request = function(method, path, body){
         var kb = Number(kList[bi].base_salary == null ? kk.base_salary : kList[bi].base_salary);
         var kg = Number(kList[bi].grade_avg == null || kList[bi].grade_avg === '' ? gradeOf(kk) : kList[bi].grade_avg);
         if(isNaN(kg) || kg<0 || kg>100) throw new Error('評定平均は0〜100で入力してください');
-        kidNew.push({row:kk, name:kn, salary:ks, rate:kr, bonus:kb, grade:kg});
+        var kle = (kList[bi].loan_enabled === undefined) ? (kk.loan_enabled == null ? null : !!kk.loan_enabled)
+                  : (kList[bi].loan_enabled == null || kList[bi].loan_enabled === '' ? null : !!Number(kList[bi].loan_enabled));
+        kidNew.push({row:kk, name:kn, salary:ks, rate:kr, bonus:kb, grade:kg, loan:kle});
       }
       var pwNew = [];
       for(bi=0; bi<kList.length; bi++){
@@ -2963,7 +3184,7 @@ LocalStore.prototype.request = function(method, path, body){
         if((scd < 0 || scd > 28) || (spd < 0 || spd > 28)) throw new Error('日は1〜28日、または末日で選んでください');
         schedNew = [scd, spd];
       }
-      kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; k.row.interest_rate = k.rate; k.row.bonus_amount = k.bonus; k.row.grade_avg = Math.round(k.grade*10)/10; });
+      kidNew.forEach(function(k){ k.row.name = k.name; k.row.base_salary = k.salary; k.row.interest_rate = k.rate; k.row.bonus_amount = k.bonus; k.row.grade_avg = Math.round(k.grade*10)/10; k.row.loan_enabled = k.loan; });
       chNew.forEach(function(c){ c.row.label = c.label; c.row.amount = c.amount; c.row.emoji = c.emoji; c.row.points = c.points; });
       pwNew.forEach(function(p){ this._setKidPw(p.row, p.pw); }, this);
       if(schedNew){ db.meta.close_day = schedNew[0]; db.meta.pay_day = schedNew[1]; }
@@ -2998,6 +3219,48 @@ LocalStore.prototype.request = function(method, path, body){
         setBonusCfg(db.meta.bonus_rules);
         parts.push('点数ルール');
       }
+      if(bPeriodsIn != null){
+        if(typeof bPeriodsIn === 'string'){
+          try{ bPeriodsIn = JSON.parse(bPeriodsIn); }catch(e){ throw new Error('集計期間の形式が正しくありません'); }
+        }
+        var pNew = {};
+        BONUS_KINDS.forEach(function(kind){
+          var d = BONUS_RULES[kind];
+          var sec = (bPeriodsIn && bPeriodsIn[kind]) || {};
+          var sm = Number(sec.start_month || d.start_month);
+          var em = Number(sec.end_month || d.end_month);
+          var pm = Number(sec.pay_month || d.pay_month);
+          [sm, em, pm].forEach(function(x){
+            if(isNaN(x) || x < 1 || x > 12 || x !== Math.floor(x)) throw new Error('集計期間・支給月は1〜12月で選んでください');
+          });
+          pNew[kind] = {start_month:sm, end_month:em, pay_month:pm};
+        });
+        var paysN = BONUS_KINDS.map(function(k){ return pNew[k].pay_month; });
+        if(paysN[0] === paysN[1] || paysN[1] === paysN[2] || paysN[0] === paysN[2]){
+          throw new Error('ボーナスの 支給月は それぞれ ちがう月にしてください');
+        }
+        /* 支給月が かわったら、ON のままの 回は 新しい 支給月に つけかえる */
+        var oldP = db.meta.bonus_periods || this.bonusPeriods();
+        var baseMonths = bmNew || this.bonusMonths();
+        if(baseMonths.length){
+          var nm2 = [];
+          BONUS_KINDS.forEach(function(kind){
+            if(baseMonths.indexOf(Number(oldP[kind].pay_month)) >= 0 && nm2.indexOf(pNew[kind].pay_month) < 0){
+              nm2.push(pNew[kind].pay_month);
+            }
+          });
+          db.meta.bonus_months = nm2.sort(function(a,b){ return a-b; });
+        }
+        db.meta.bonus_periods = pNew;
+        parts.push('集計期間・支給月');
+      }
+      if(bCoefIn != null){
+        var cbIn = bCoefIn;
+        if(typeof cbIn === 'string') cbIn = !(cbIn.trim().toLowerCase() === '0' || cbIn.trim().toLowerCase() === 'false' || cbIn.trim().toLowerCase() === 'off');
+        db.meta.bonus_coef_enabled = !!cbIn;
+        parts.push('係数 ' + (cbIn ? 'ON' : 'OFF'));
+      }
+      this.persist();
       msg = parts.join('・') + ' の設定をまとめて保存しました';
     }
     else if(p === '/api/bonus/toggle'){
@@ -4183,9 +4446,11 @@ function kidPageHTML(c){
     '<div class="bank-actions">' +
       '<button class="btn primary flex" data-act="sheet" data-sheet="deposit" data-id="'+c.id+'">💵 あずける</button>' +
       '<button class="btn ghost flex" data-act="sheet" data-sheet="withdraw" data-id="'+c.id+'">おろす</button>' +
-      '<button class="btn mint flex" data-act="sheet" data-sheet="loan" data-id="'+c.id+'">🏦 かりる</button>' +
+      (c.loan && c.loan.enabled === false ? '' :
+        '<button class="btn mint flex" data-act="sheet" data-sheet="loan" data-id="'+c.id+'">🏦 かりる</button>') +
+      loanRepayBtnHTML(c) +
     '</div>' +
-    loanKidBoxHTML(c) +
+    loanKidBoxHTML(c, true) +
     bonusLine +
     payLine +
   '</section>' +
@@ -4205,8 +4470,17 @@ function kidPageHTML(c){
   '<div class="endbar"><button class="btn ghost" data-act="endkid">おわる（画面をとじる）</button></div>';
 }
 
-/* 🏦 かりているお金・しんせい中（こども画面のパパバンク内） */
-function loanKidBoxHTML(c){
+/* 💸 かえす（パパバンクの残高から くりあげ返済。かりている ときだけ 出す） */
+function loanRepayBtnHTML(c){
+  var lv = c && c.loan;
+  if(!lv || !(lv.active_count > 0)) return '';
+  return '<button class="btn soft flex" data-act="sheet" data-sheet="repay" data-id="'+c.id+'">💸 かえす</button>';
+}
+
+/* 🏦 かりているお金・しんせい中（こども画面のパパバンク内）
+   withRepay: こども本人の画面のときだけ、「💸 かえす」ボタンを出す
+   （返済は こども本人の パパバンクから 引くので、本人の 画面でだけ 出す） */
+function loanKidBoxHTML(c, withRepay){
   var lv = c && c.loan;
   if(!lv) return '';
   var out = '';
@@ -4219,6 +4493,12 @@ function loanKidBoxHTML(c){
       '<div class="lb-row"><span>のこり</span><span><b>'+yen(lv.remaining)+'</b> <small>（元金 '+yen(lv.remaining_principal)+'）</small></span></div>' +
       '<div class="lb-row"><span>あと '+lv.months_left+'回 ・ つぎの返済</span><span><b>'+yen(lv.next_due)+'</b></span></div>' +
       warn +
+      (withRepay
+        ? '<button class="btn mint block" style="margin-top:9px" data-act="sheet" data-sheet="repay" data-id="'+c.id+'">💸 かえす（パパバンクから）</button>' +
+          (Number(c.savings || 0) > 0
+            ? ''
+            : '<div class="muted" style="font-size:10px;margin-top:5px">パパバンクに お金が あるときに かえせるよ。</div>')
+        : '') +
     '</div>';
   }
   if(lv.pending_count > 0){
@@ -4252,7 +4532,7 @@ function pointsCardHTML(c){
     nextLine = 'いまが いちばん 上のランク！';
   }
   var meta = '';
-  if(isAnnual){
+  if(isAnnual && cur.coef_on !== false && cur.factor != null){
     meta = '係数 ' + fmtFactor(cur.factor) + '（点数' + Number(cur.point_coef).toFixed(1) +
       ' ＋ 評定' + Number(cur.grade_coef).toFixed(1) + ' を 平均）';
   }
@@ -4456,7 +4736,7 @@ function childPointsLine(c){
   }
   return '<div class="kid-points">🏆 ' + one('first_half', '上半期') + ' ／ ' +
     one('second_half', '下半期') + ' ／ ' + one('annual', '年間') +
-    (p.annual ? '（係数' + fmtFactor(p.annual.factor) + '）' : '') + '</div>';
+    (p.annual && p.annual.coef_on !== false ? '（係数' + fmtFactor(p.annual.factor) + '）' : '') + '</div>';
 }
 
 /* 点数ルールの 段（120点以上 ×2.0 ／ 70〜119.9点 ×1.5 …） */
@@ -4519,22 +4799,75 @@ function bonusPointsTableHTML(){
       '<span class="pt-cell">上半期 <b>' + fmtPoints(pointsTenths(fh.points)) + '点</b> → ' + yen(fh.amount) + '</span>' +
       '<span class="pt-cell">下半期 <b>' + fmtPoints(pointsTenths(sh.points)) + '点</b> → ' + yen(sh.amount) + '</span>' +
       '<span class="pt-cell">年間 <b>' + fmtPoints(pointsTenths(an.points)) + '点</b> → 🎍' + yen(an.amount) +
-        '（係数' + fmtFactor(an.factor) + '）</span></div>';
+        (an.coef_on !== false ? '（係数' + fmtFactor(an.factor) + '）' : '') + '</span></div>';
   }).join('');
   return '<div class="pt-table"><div class="pt-head">いまの点数と 予想ボーナス（評定平均は ✏️ の 子ども設定で入力）</div>' + rows + '</div>';
 }
 
 function bonusMaster(){ return !!(S && S.bonus && S.bonus.master !== false); }
 function bonusOn(){ return !!(S && S.bonus && S.bonus.enabled); }
+function bonusCoefOn(){
+  if(BONUS_COEF_OVERRIDE !== null) return !!BONUS_COEF_OVERRIDE;
+  return !(S && S.bonus && S.bonus.coef_enabled === false);
+}
 
 function bonusRoundRow(kind){
   var r = BONUS_RULES[kind];
+  var rr = bonusRule(kind);
   var on = !!(S.bonus && S.bonus.rounds && S.bonus.rounds[kind]);
   return '<label class="round-row">' +
     '<input type="checkbox" data-field="round_' + kind + '"' + (on ? ' checked' : '') + '>' +
     '<span class="round-name">' + r.emoji + ' ' + r.label + '</span>' +
-    '<span class="round-when">' + r.period_label + ' → ' + r.pay_month + '月の支払日</span>' +
+    '<span class="round-when">' + bonusPeriodLabelText(rr) + ' → ' + rr.pay_month + '月の支払日</span>' +
   '</label>';
+}
+
+/* ボーナスごとの 集計期間（何月〜何月）と 支給月の ドロップダウン */
+function bonusMonthSelect(field, val){
+  var out = '<select data-field="' + field + '" aria-label="' + field + '">';
+  for(var m=1;m<=12;m++){
+    out += '<option value="' + m + '"' + (Number(val) === m ? ' selected' : '') + '>' + m + '月</option>';
+  }
+  return out + '</select>';
+}
+function bonusPeriodSettingsHTML(){
+  var rows = BONUS_KINDS.map(function(kind){
+    var r = BONUS_RULES[kind];
+    var rr = bonusRule(kind);
+    return '<div class="bperiod-row">' +
+      '<div class="bp-name">' + r.emoji + ' ' + r.short + '</div>' +
+      '<label class="bp-cell"><span>集計</span><div class="bp-months">' +
+        bonusMonthSelect('period_' + kind + '_start', rr.start_month) + '<em>〜</em>' +
+        bonusMonthSelect('period_' + kind + '_end', rr.end_month) + '</div></label>' +
+      '<label class="bp-cell"><span>支給</span>' + bonusMonthSelect('period_' + kind + '_pay', rr.pay_month) + '</label>' +
+    '</div>';
+  }).join('');
+  return '<div class="bperiod-box"><div class="round-head">集計期間と 支給月</div>' + rows +
+    '<p class="fineprint" style="margin:6px 0 0">集計期間（何月1日〜何月の末日）の お手伝い点数で ボーナスを計算し、支給月の 支払日に 入金します。開始月が終了月より あとのときは 年をまたいで集計します（例: 12月〜5月 → 6月支給）。</p>' +
+  '</div>';
+}
+
+/* 家族標準の ボーナス数値（子ども設定の「この子だけの…」と同じ見た目） */
+function familyBonusRulesHTML(){
+  var fam = normalizeBonusCfg((S.bonus && S.bonus.rules) || null);
+  var editors = BONUS_KINDS.map(function(kind){
+    var r = BONUS_RULES[kind];
+    var rr = bonusRule(kind);
+    return '<div class="be-sub">' + r.emoji + ' ' + r.label + '（' + bonusPeriodLabelText(rr) + 'の点数→' + rr.pay_month + '月の支払日）</div>' +
+      '<div class="be-grid">' + ruleRowsHTML(kind, cfgArray(fam[kind].tiers), 'mult', '点', 'rule') + '</div>';
+  }).join('');
+  var coefOn = bonusCoefOn();
+  return '<details class="bonus-rules" id="family-bonus-rules">' +
+    '<summary>🏫 家族標準のボーナス数値（しきい値・倍率・お年玉の係数）</summary>' +
+    editors +
+    '<div id="bonus-coef-section"' + (coefOn ? '' : ' style="display:none"') + '>' +
+      '<div class="be-sub">🎍 お年玉の係数（2つを 平均）</div>' +
+      '<div class="be-grid">' + ruleRowsHTML('point_coef', cfgArray(fam.point_coef), 'coef', '点', 'rule') + '</div>' +
+      '<div class="be-grid">' + ruleRowsHTML('grade_coef', cfgArray(fam.grade_coef), 'coef', '%', 'rule') + '</div>' +
+      '<div class="be-note">係数 =（① 年間お手伝い点数の係数 ＋ ② 評定平均の係数）÷ 2。お年玉 = 基本給 × 年間倍率 × 係数（1円未満切り捨て）。</div>' +
+    '</div>' +
+    '<button class="btn ghost block" type="button" data-act="rule-defaults" style="margin-top:10px">↩️ 数値を 初期値に戻す</button>' +
+  '</details>';
 }
 
 function bonusSettingsHTML(){
@@ -4560,6 +4893,12 @@ function bonusSettingsHTML(){
     ? 'つぎのボーナス: <b>' + esc(b.next.pay_label || b.next.month_label) + '</b>' +
       (b.next.kind_label ? '（' + esc(b.next.kind_label) + '）' : '') + ' に 自動で入金'
     : 'いまは 支給する回が ありません（下のチェックで 選んでください）';
+  var coefOn = bonusCoefOn();
+  var coefToggle = '<label class="switch-row" style="margin-top:10px">' +
+      '<input type="checkbox" id="bonus-coef" data-field="bonus_coef_enabled"' + (coefOn ? ' checked' : '') + '>' +
+      '<span class="switch-name">🏆 係数をつかう（お手伝い点数・評定平均）</span>' +
+      '<em class="switch-state' + (coefOn ? ' on' : '') + '">' + (coefOn ? 'ON' : 'OFF') + '</em></label>' +
+    '<p class="fineprint" style="margin:-2px 0 10px">OFF のあいだは、お年玉は「基本給 × 年間倍率」だけで計算し、かりるの年間枠も 基本枠そのまま（係数1.0）になります。評定平均・係数の入力は かくれます。</p>';
   return '<section class="section">' +
     '<div class="section-head"><h2>🎁 ボーナス</h2><span class="muted">' +
       (activeCount ? '年' + activeCount + '回' : '支給する回を えらんでください') + '</span></div>' +
@@ -4579,8 +4918,11 @@ function bonusSettingsHTML(){
           '</select></label>' +
       '</div>' +
       '<div class="sched-info" style="margin-top:10px">' + nextLine + '</div>' +
-      '<p class="fineprint" style="margin-bottom:0">回のチェックは 下の「💾 変更を一括保存」で 保存されます。' +
-        '<br>金額のルール（しきい値・倍率・お年玉の係数）は、こども一覧の <b>✏️ 子ども設定</b> で 子どもごとに 決められます。</p>' +
+      coefToggle +
+      bonusPeriodSettingsHTML() +
+      familyBonusRulesHTML() +
+      '<p class="fineprint" style="margin-bottom:0">回のチェック・集計期間・数値は 下の「💾 変更を一括保存」で 保存されます。' +
+        '<br>「この子だけのボーナス数値を使う」が ON の子は、✏️ 子ども設定 の値が優先されます。</p>' +
     '</div>' +
   '</section>';
 }
@@ -4835,15 +5177,23 @@ function papaSettingsHTML(){
 /* ---- Admin設定の 各カード ---- */
 function loanSettingsHTML(){
   var s = S.loan || {};
+  var famOn = (s.enabled !== false);
   var rows = (S.children || []).map(function(c){
     var lv = c.loan || {};
+    var st = (c.loan_enabled === 1 ? 'この子だけON' : (c.loan_enabled === 0 ? 'この子だけOFF' : '家族標準'));
     return '<div class="la-row"><span>' + esc(c.emoji) + ' ' + esc(c.name) +
-      '（係数 ' + Number(lv.factor || 1).toFixed(2) + '）</span>' +
+      '（' + st + '・係数 ' + Number(lv.factor || 1).toFixed(2) + '）</span>' +
       '<b>' + yen(lv.used || 0) + ' / ' + yen(lv.limit || 0) + '</b></div>';
   }).join('');
   return '<section class="section">' +
     '<div class="section-head"><h2>🏦 かりる（与信枠）</h2><span class="muted">子どもローンの設定</span></div>' +
     '<div class="card">' +
+      '<label class="switch-row" style="margin-bottom:6px">' +
+        '<input type="checkbox" id="loan-enabled"' + (famOn ? ' checked' : '') + '>' +
+        '<span class="switch-name">🏦 かりる機能をつかう（家族標準）</span>' +
+        '<em class="switch-state' + (famOn ? ' on' : '') + '">' + (famOn ? 'ON' : 'OFF') + '</em>' +
+      '</label>' +
+      '<p class="fineprint" style="margin:0 0 10px">OFF のあいだは、「家族標準」の子は 新しく かりられません（「🏦 かりる」ボタンが かくれます）。いま かりている分の「いま かりているお金」「💸 かえす」・毎月の返済は そのまま続きます。</p>' +
       '<div class="field-row">' +
         '<label class="field"><span>基本枠（年間）</span>' +
           '<input id="loan-base" type="number" inputmode="numeric" min="0" step="1000" value="' + Number(s.base_limit || 10000) + '"></label>' +
@@ -5199,6 +5549,7 @@ function renderSheet(){
   else if(s.type === 'kidself') body = kidSelfSheet(s);
   else if(s.type === 'money') body = moneySheet(s);
   else if(s.type === 'loan') body = loanSheet(s);
+  else if(s.type === 'repay') body = repaySheet(s);
   else if(s.type === 'history') body = historySheet(s);
   else if(s.type === 'confirm') body = confirmSheet(s);
   modalEl.innerHTML = '<div class="sheet-wrap"><div class="sheet-backdrop" data-act="close"></div>' +
@@ -5216,6 +5567,7 @@ function childSheet(s){
   var pwNote = !c.kid_pw_enabled ? 'いまは パスワードログインなし'
     : (c.kid_pw_is_default ? '初期パスワード（'+(String(c.id).repeat(4))+ '）のままです。変えておこう。' : 'パスワード設定済み');
   var master = bonusMaster();
+  var coefOnC = bonusCoefOn();
   var custom = !!(c.bonus_rules);
   var origCfg = childRulesCfg(c);
   function tierArr(kind){
@@ -5230,8 +5582,10 @@ function childSheet(s){
   }).join('');
   var bonusBlock = !master ? '' :
     '<div class="divider"></div>' +
-    '<label class="field"><span>年間の評定平均（%・0〜100）</span>' +
-      '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'"></label>' +
+    (coefOnC
+      ? '<label class="field"><span>年間の評定平均（%・0〜100）</span>' +
+          '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'"></label>'
+      : '<div class="be-note" style="margin-bottom:8px">係数は Admin設定 で OFF のため、評定平均は つかいません（お年玉・与信枠は 係数1.0）。</div>') +
     '<p class="fineprint" style="margin-top:-4px">ボーナスは いつも <b>基本給 '+yen(c.base_salary)+'</b> をもとに計算します（基本給を変えると ボーナスも かわります）。</p>' +
     '<label class="switch-row" style="margin-top:4px">' +
       '<input type="checkbox" id="cr-on" name="cr_on" value="1"' + (custom ? ' checked' : '') + '>' +
@@ -5241,10 +5595,12 @@ function childSheet(s){
     '<p class="fineprint" style="margin-top:4px">OFF（標準）のあいだは Admin設定 の <b>家族共通の点数ルール</b>で計算します。ON にすると、この子だけの しきい値・倍率・お年玉の係数になります。</p>' +
     '<div class="bonus-rules" id="cr-editor"' + (custom ? '' : ' style="display:none"') + '>' +
       ruleEditors +
-      '<div class="be-sub">🎍 お年玉の係数（2つを 平均）</div>' +
-      '<div class="be-grid">' + ruleRowsHTML('point_coef', cfgArray(origCfg.point_coef), 'coef', '点', 'cr') + '</div>' +
-      '<div class="be-grid">' + ruleRowsHTML('grade_coef', cfgArray(origCfg.grade_coef), 'coef', '%', 'cr') + '</div>' +
-      '<div class="be-note">係数 =（① 年間お手伝い点数の係数 ＋ ② 評定平均の係数）÷ 2。お年玉 = 基本給 × 年間倍率 × 係数（1円未満切り捨て）。</div>' +
+      (coefOnC
+        ? '<div class="be-sub">🎍 お年玉の係数（2つを 平均）</div>' +
+          '<div class="be-grid">' + ruleRowsHTML('point_coef', cfgArray(origCfg.point_coef), 'coef', '点', 'cr') + '</div>' +
+          '<div class="be-grid">' + ruleRowsHTML('grade_coef', cfgArray(origCfg.grade_coef), 'coef', '%', 'cr') + '</div>' +
+          '<div class="be-note">係数 =（① 年間お手伝い点数の係数 ＋ ② 評定平均の係数）÷ 2。お年玉 = 基本給 × 年間倍率 × 係数（1円未満切り捨て）。</div>'
+        : '<div class="be-note">係数は OFF中（1.0倍）のため、係数の設定は ありません。</div>') +
       '<button class="btn ghost block" type="button" data-act="cr-defaults" style="margin-top:10px">↩️ 数値を 初期値に戻す</button>' +
       '<button class="btn ghost block" type="button" data-act="cr-reset" style="margin-top:8px">標準ルールに戻す（この子の個別設定をやめる）</button>' +
     '</div>';
@@ -5259,6 +5615,12 @@ function childSheet(s){
         '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'"></label>' +
       '<label class="field"><span>パパバンクの月利（%・0〜100）</span>' +
         '<input name="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+rateOf(c)+'"></label>' +
+      '<label class="field"><span>🏦 この子の かりる機能</span>' +
+        '<select name="loan_enabled">' +
+          '<option value=""' + (c.loan_enabled == null ? ' selected' : '') + '>家族標準（' + (S.loan && S.loan.enabled !== false ? 'ON' : 'OFF') + '）</option>' +
+          '<option value="1"' + (c.loan_enabled === 1 ? ' selected' : '') + '>この子だけ ON</option>' +
+          '<option value="0"' + (c.loan_enabled === 0 ? ' selected' : '') + '>この子だけ OFF</option>' +
+        '</select></label>' +
       '<label class="field"><span>子ども用パスワード（ログイン用・4文字以上）</span>' +
         '<input name="kid_password" value="" maxlength="20" autocomplete="off" placeholder="変更するときだけ入力">' +
       '</label>' +
@@ -5529,7 +5891,7 @@ function loanSheet(s){
     '</div></div>' +
     '<div class="lh-amount">'+yen(lv.available)+'<small> / 上限 '+yen(lv.limit)+'</small></div>' +
     '<div class="lh-limit">上限 = 基本 '+yen(lv.base_limit)+' × 係数 '+Number(lv.factor||1).toFixed(2)+
-      (bonusMaster() ? '（お手伝い点数と評定平均の 係数の平均）' : '（ボーナス機能OFF中）') + '</div>' +
+      (bonusMaster() ? (bonusCoefOn() ? '（お手伝い点数と評定平均の 係数の平均）' : '（係数OFF中）') : '（ボーナス機能OFF中）') + '</div>' +
   '</div>';
 
   var activeHTML = '';
@@ -5607,6 +5969,87 @@ function loanSheet(s){
   return sheetHead('🏦 かりる（' + c.name + '）') + hero + activeHTML + pendingHTML + formHTML;
 }
 
+/* 💸 かえす：パパバンクの 残高から すきな金額を くりあげ返済する */
+function repaySheet(s){
+  var c = childById(s.id);
+  if(!c) return sheetHead('💸 かえす');
+  var lv = loanView(c);
+  var savings = Math.max(0, Number(c.savings || 0));
+  var remaining = Math.max(0, Number(lv.remaining || 0));
+  var cap = Math.min(savings, remaining);
+  var oneRound = Math.min(cap, Math.max(0, Number(lv.next_due || 0)));
+  var hero = '<div class="loan-hero">' +
+    '<div class="lh-top"><div class="lh-ico">💸</div><div>' +
+      '<div class="lh-title">パパバンクの 残高から かえす</div>' +
+      '<div class="lh-sub">すきな金額で くりあげ返済できるよ（パパの オッケーは いらないよ）</div>' +
+    '</div></div>' +
+    '<div class="lh-amount">'+yen(cap)+'<small> まで かえせる</small></div>' +
+    '<div class="lh-limit">パパバンク '+yen(savings)+' と ローンの のこり '+yen(remaining)+' の すくないほう</div>' +
+  '</div>';
+  var info = '<div class="loan-active">' +
+    '<div class="la-head">いま かりているお金</div>' +
+    '<div class="la-row"><span>ローンの のこり</span><b>'+yen(remaining)+'</b></div>' +
+    '<div class="la-row"><span>あと '+Number(lv.months_left || 0)+'回（つぎの返済 '+yen(lv.next_due)+'）</span>' +
+      '<b>パパバンク '+yen(savings)+'</b></div>' +
+    (Number(lv.arrears || 0) > 0
+      ? '<div class="la-warn">⚠️ かえせてないお金 '+yen(lv.arrears)+' から 先に 返すよ</div>' : '') +
+  '</div>';
+  var body;
+  if(remaining <= 0){
+    body = '<div class="loan-box"><b>いま かえす ローンは ないよ</b><br>かりている お金が ないよ。</div>';
+  } else if(savings <= 0){
+    body = '<div class="loan-box" style="background:#FFF2F0;border-color:#F6D5CE;color:#B23A2A">' +
+      '⚠️ パパバンクに かえせる お金が ないよ。あずけるか、おしごと代が 入ってから かえせるよ。</div>';
+  } else {
+    body = '<form data-form="repay" data-id="'+c.id+'">' +
+      '<div class="amount-box"><span class="yen">¥</span>' +
+        '<input class="amount-input" id="repay-amount" name="amount" type="number" inputmode="numeric" min="1" max="'+cap+'" step="1" value="" placeholder="0"></div>' +
+      '<div class="chips">' +
+        (oneRound > 0 ? '<button type="button" class="chip" data-act="repay-quick" data-val="'+oneRound+'">いまの1回分（'+yen(oneRound)+'）</button>' : '') +
+        '<button type="button" class="chip" data-act="repay-quick" data-val="'+cap+'">ぜんぶ返す（'+yen(cap)+'）</button>' +
+      '</div>' +
+      '<div class="repay-after" id="repay-after">かえす金額を 入れると、かえしたあとの のこりが 出るよ</div>' +
+      '<button class="btn primary block" type="submit">💸 かえす（すぐ 返す）</button>' +
+    '</form>' +
+    '<p class="loan-note">返すと すぐに パパバンクから 引かれて、ローンの のこりが 減るよ。' +
+      'のこりの 回数は そのままで、毎月の 返済額が 計算しなおされるよ（さいごの回で 調整）。' +
+      'ぜんぶ 返すと 完済で、また かりられるようになるよ。</p>';
+  }
+  return sheetHead('💸 かえす（' + c.name + '）') + hero + info + body;
+}
+
+/* かえす金額を 入れたときの「かえしたあと」表示 */
+function updateRepayPreview(){
+  var el = document.getElementById('repay-after');
+  if(!el) return;
+  var c = ui.sheet ? childById(ui.sheet.id) : null;
+  if(!c) return;
+  var inp = document.getElementById('repay-amount');
+  var v = Math.floor(Number(inp && inp.value) || 0);
+  var lv = loanView(c);
+  var cap = Math.min(Math.max(0, Number(c.savings || 0)), Math.max(0, Number(lv.remaining || 0)));
+  if(v <= 0){
+    el.className = 'repay-after';
+    el.textContent = 'かえす金額を 入れると、かえしたあとの のこりが 出るよ';
+    return;
+  }
+  if(v > cap){
+    el.className = 'repay-after warn';
+    el.textContent = '⚠️ かえせるのは ' + yen(cap) + ' までだよ';
+    return;
+  }
+  el.className = 'repay-after';
+  var afterLoan = Math.max(0, Number(lv.remaining || 0) - v);
+  var afterBank = Math.max(0, Number(c.savings || 0) - v);
+  if(afterLoan <= 0){
+    el.textContent = '🎉 ぜんぶ 返して 完済だよ！ パパバンク ' + yen(afterBank);
+    return;
+  }
+  var months = Math.max(1, Number(lv.months_left || 1));
+  var monthly = Math.max(1, Math.floor(afterLoan / months));
+  el.textContent = 'かえしたあと：のこり ' + yen(afterLoan) + '（あと ' + months + '回・毎月 約' + yen(monthly) + '）／ パパバンク ' + yen(afterBank);
+}
+
 function historySheet(s){
   var c = s.kid ? childById(s.kid) : null;
   var title = c ? c.emoji+' '+c.name+' の記録' : 'みんなの記録';
@@ -5661,6 +6104,15 @@ function onClick(e){
       try{ localStorage.setItem('papaBank.demo', '1'); }catch(e){}
       render();
       toast('👀 おためしモードで ひらきました（データは この端末だけ）', 'ok');
+      break;
+    }
+    case 'repay-quick': {
+      var ri = document.getElementById('repay-amount');
+      if(ri){
+        ri.value = el.getAttribute('data-val');
+        ui.form.amount = ri.value;
+        updateRepayPreview();
+      }
       break;
     }
     case 'loan-step': {
@@ -5761,6 +6213,31 @@ function onClick(e){
       toast('初期値に もどしました（「保存する」で 確定）', 'ok');
       break;
     }
+    /* Admin設定: 家族標準のボーナス数値を 初期値に戻す */
+    case 'rule-defaults': {
+      var dfltF = defaultBonusCfg();
+      var rootF = document.getElementById('family-bonus-rules');
+      if(!rootF) break;
+      BONUS_KINDS.forEach(function(kind){
+        for(var i=0;i<4;i++){
+          var tmF = rootF.querySelector('[data-field="rule_' + kind + '_' + i + '_min"]');
+          var tvF = rootF.querySelector('[data-field="rule_' + kind + '_' + i + '_val"]');
+          if(tmF){ tmF.value = Number(dfltF[kind].tiers[i][0]).toFixed(1); saveDraft(tmF); }
+          if(tvF){ tvF.value = Number(dfltF[kind].tiers[i][1]).toFixed(1); saveDraft(tvF); }
+        }
+      });
+      [['point_coef', dfltF.point_coef], ['grade_coef', dfltF.grade_coef]].forEach(function(pair){
+        for(var i=0;i<4;i++){
+          var c1F = rootF.querySelector('[data-field="rule_' + pair[0] + '_' + i + '_min"]');
+          var c2F = rootF.querySelector('[data-field="rule_' + pair[0] + '_' + i + '_val"]');
+          if(c1F){ c1F.value = Number(pair[1][i][0]).toFixed(1); saveDraft(c1F); }
+          if(c2F){ c2F.value = Number(pair[1][i][1]).toFixed(1); saveDraft(c2F); }
+        }
+      });
+      setBulkDirty(true);
+      toast('家族標準のボーナス数値を 初期値に もどしました（💾 一括保存で 確定）', 'ok');
+      break;
+    }
     /* 子ども設定モーダル: この子の個別設定を やめて 家族標準に戻す */
     case 'cr-reset': {
       var formEl2 = el.closest ? el.closest('form') : null;
@@ -5856,6 +6333,7 @@ function onClick(e){
       var kindSheet = el.getAttribute('data-sheet');
       if(kindSheet === 'child') openSheet({type:'child', id:Number(id)});
       else if(kindSheet === 'loan') openSheet({type:'loan', id:Number(id)});
+      else if(kindSheet === 'repay') openSheet({type:'repay', id:Number(id)});
       else openSheet({type:'money', mode:kindSheet, id:Number(id)});
       break;
     }
@@ -6102,6 +6580,22 @@ function onSubmit(e){
     return;
   }
 
+  if(kind === 'repay'){
+    var rcid = Number(f.getAttribute('data-id'));
+    var ramt = Math.floor(Number((fd.get('amount') || '').toString()));
+    if(!(ramt > 0)){ toast('かえす金額を 入れてください', 'err'); return; }
+    store.request('POST', '/api/kid/loan/repay',
+                  {child_id:rcid, amount:ramt, kid_token:ui.kidToken || null})
+      .then(function(res){
+        if(res && res.children) applyState(res);
+        closeSheet();
+        toast(res && res.message ? res.message : '💸 かえしたよ', 'ok');
+        confetti(); vibrate([12,30,12]);
+      })
+      .catch(function(err){ toast((err && err.message) || 'かえせませんでした', 'err'); });
+    return;
+  }
+
   if(kind === 'add-chore'){
     var clabel = (fd.get('label') || '').toString().trim();
     var cemoji = (fd.get('emoji') || '').toString().trim();
@@ -6184,6 +6678,8 @@ function onSubmit(e){
     if(isNaN(grade) || grade < 0 || grade > 100){ toast('評定平均は0〜100で入れてください', 'err'); return; }
     if(newPw && newPw.length < 4){ toast('パスワードは4文字以上にしてください', 'err'); return; }
     var bodyChild = {name:name, emoji:emoji, base_salary:base, interest_rate:irate, grade_avg:grade, nfc_uid:nfc};
+    var lnv = fd.get('loan_enabled');
+    bodyChild.loan_enabled = (lnv == null || lnv === '') ? null : Number(lnv);
     if(newPw) bodyChild.kid_password = newPw;
     /* この子だけの点数ルール（ボーナスONのときだけ 送る） */
     if(bonusMaster()){
@@ -6196,6 +6692,7 @@ function onSubmit(e){
           return inEl ? Number(inEl.value) : NaN;
         }
         var crBad = null;
+        var crBase = childRulesCfg(childById(cid2));
         var crCfg = {first_half:{tiers:[]}, second_half:{tiers:[]}, annual:{tiers:[]}, point_coef:[], grade_coef:[]};
         BONUS_KINDS.forEach(function(kind){
           for(var i=0;i<4;i++){
@@ -6210,6 +6707,9 @@ function onSubmit(e){
           for(var i=0;i<4;i++){
             var pmn = (i === 3) ? 0 : cnum('cr_' + pair[0] + '_' + i + '_min');
             var pml = cnum('cr_' + pair[0] + '_' + i + '_val');
+            /* 係数OFFのときは 入力欄が ないので、いまの値を そのまま残す */
+            if(isNaN(pmn)) pmn = Number((crBase[pair[0]][i] || [0,1])[0]);
+            if(isNaN(pml)) pml = Number((crBase[pair[0]][i] || [0,1])[1]);
             if(isNaN(pmn) || pmn < 0) crBad = crBad || pair[2] + 'のしきい値は 0以上で入れてください';
             if(isNaN(pml) || pml <= 0 || pml > pair[1]) crBad = crBad || pair[2] + 'は 0より大きく' + pair[1] + 'までで入れてください';
             crCfg[pair[0]].push({min:pmn, coef:pml});
@@ -6511,17 +7011,39 @@ function submitBulk(){
     bonusMonths = [];
     BONUS_KINDS.forEach(function(kind){
       var el = viewEl.querySelector('[data-field="round_' + kind + '"]');
-      if(el && el.checked) bonusMonths.push(BONUS_RULES[kind].pay_month);
+      if(el && el.checked) bonusMonths.push(bonusRule(kind).pay_month);
     });
     bonusMonths.sort(function(a,b){ return a-b; });
     if(bonusMonths.length > MAX_BONUS_MONTHS){ toast('ボーナスは年' + MAX_BONUS_MONTHS + '回までです', 'err'); return; }
   }
+
+  /* 集計期間（何月〜何月）と 支給月 */
+  var bonusPeriods = null;
+  if(viewEl && viewEl.querySelector('[data-field="period_first_half_start"]')){
+    bonusPeriods = {};
+    BONUS_KINDS.forEach(function(kind){
+      var sEl = viewEl.querySelector('[data-field="period_' + kind + '_start"]');
+      var eEl = viewEl.querySelector('[data-field="period_' + kind + '_end"]');
+      var pEl = viewEl.querySelector('[data-field="period_' + kind + '_pay"]');
+      if(!sEl || !eEl || !pEl) return;
+      bonusPeriods[kind] = {start_month:Number(sEl.value), end_month:Number(eEl.value), pay_month:Number(pEl.value)};
+    });
+    var pays = BONUS_KINDS.map(function(k){ return bonusPeriods[k].pay_month; });
+    if(pays[0] === pays[1] || pays[1] === pays[2] || pays[0] === pays[2]){
+      toast('ボーナスの 支給月は それぞれ ちがう月にしてください', 'err'); return;
+    }
+  }
+  var bonusCoef = null;
+  var bcEl = viewEl && viewEl.querySelector('[data-field="bonus_coef_enabled"]');
+  if(bcEl) bonusCoef = !!bcEl.checked;
 
   var btn = viewEl && viewEl.querySelector('[data-act="bulk-save"]');
   if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
   var payload = {children:kids, chores:chores};
   if(schedule) payload.schedule = schedule;
   if(bonusMonths) payload.bonus_months = bonusMonths;
+  if(bonusPeriods) payload.bonus_periods = bonusPeriods;
+  if(bonusCoef !== null) payload.bonus_coef_enabled = bonusCoef;
   if(bonusRules) payload.bonus_rules = bonusRules;
   call('POST', '/api/bulk', payload).then(function(res){
     if(btn){ btn.disabled = false; btn.textContent = '💾 変更を一括保存'; }
@@ -6538,6 +7060,7 @@ function onInput(e){
   var el = e.target;
   if(!el) return;
   if(el.name === 'amount' && el.classList.contains('amount-input')) ui.form.amount = el.value;
+  if(el.id === 'repay-amount') updateRepayPreview();
   if(el.name === 'note') ui.form.note = el.value;
   if(el.getAttribute && el.getAttribute('data-field') && viewEl && viewEl.contains(el)){
     saveDraft(el);
@@ -6576,6 +7099,14 @@ function onChange(e){
     }
     return;
   }
+  if(el.id === 'loan-enabled'){
+    var lOn = !!el.checked;
+    el.blur();
+    call('POST', '/api/loans/settings', {enabled:lOn}).then(function(res){
+      if(res) renderView();
+    });
+    return;
+  }
   if(el.id === 'bonus-enabled'){
     var bWant = !!el.checked;
     el.blur();
@@ -6584,13 +7115,23 @@ function onChange(e){
     });
     return;
   }
+  if(el.id === 'bonus-coef'){
+    var cs = document.getElementById('bonus-coef-section');
+    if(cs) cs.style.display = el.checked ? '' : 'none';
+    var rowEl = el.closest ? el.closest('.switch-row') : null;
+    var emEl = rowEl ? rowEl.querySelector('.switch-state') : null;
+    if(emEl){
+      emEl.textContent = el.checked ? 'ON' : 'OFF';
+      emEl.className = 'switch-state' + (el.checked ? ' on' : '');
+    }
+  }
   if(el.id === 'bonus-round-preset'){
     var pv = String(el.value || '');
     if(!pv) return;
     var pmonths = pv.split(',');
     BONUS_KINDS.forEach(function(kind){
       var cb = viewEl && viewEl.querySelector('[data-field="round_' + kind + '"]');
-      if(cb){ cb.checked = pmonths.indexOf(String(BONUS_RULES[kind].pay_month)) >= 0; saveDraft(cb); }
+      if(cb){ cb.checked = pmonths.indexOf(String(bonusRule(kind).pay_month)) >= 0; saveDraft(cb); }
     });
     setBulkDirty(true);
     toast('支給する回を えらびました（💾 一括保存で 保存）', 'ok');
