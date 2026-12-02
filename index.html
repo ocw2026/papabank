@@ -1229,7 +1229,8 @@ function loanSet(){
 }
 function loanCoefSum(c){
   /* 20倍の整数（1.30 → 26）。ボーナス機能がOFF・係数OFFなら 20（＝1.00） */
-  if(!bonusMaster() || !bonusCoefOn()) return 20;
+  var bOn = (c && c.bonus_enabled != null) ? !!c.bonus_enabled : bonusMaster();
+  if(!bOn || !bonusCoefOn()) return 20;
   var p = (c && c.points) ? c.points.annual : null;
   if(!p) return 20;
   return Math.round(Number(p.point_coef || 1) * 10) + Math.round(Number(p.grade_coef || 1) * 10);
@@ -1780,7 +1781,7 @@ LocalStore.prototype.monthly = function(force){
     }
     /* ボーナス（年3回の設定月の支払日）: お手伝いの点数から自動計算 */
     var bMonths = this.bonusMonths();
-    if(this.bonusMaster() && bMonths.indexOf(this.now().getMonth()+1) >= 0 && c.bonus_month !== month){
+    if(this.childBonusEnabled(c) && bMonths.indexOf(this.now().getMonth()+1) >= 0 && c.bonus_month !== month){
       var bkind = this.bonusKindForMonth(this.now().getMonth()+1);
       var bonus = 0, blabel = '';
       if(bkind){
@@ -1921,6 +1922,10 @@ LocalStore.prototype.bonusPaymentFor = function(c, kind, payYear){
 /* ---- ボーナス（年3回・お試し版） ---- */
 LocalStore.prototype.bonusMaster = function(){
   return this.db.meta.bonus_enabled !== false;
+};
+LocalStore.prototype.childBonusEnabled = function(c){
+  if(c && c.bonus_enabled != null) return !!c.bonus_enabled;
+  return this.bonusMaster();
 };
 LocalStore.prototype.bonusCoefOn = function(){
   return this.db.meta.bonus_coef_enabled !== false;
@@ -2100,6 +2105,8 @@ LocalStore.prototype.buildState = function(message){
       base_salary:c.base_salary, interest_rate: rateOf(c),
       grade_avg: gradeOf(c), points: bonusCalcFor(db.ledger, c, self.now()),
       loan_enabled: (c.loan_enabled == null ? null : !!c.loan_enabled),
+      bonus_enabled: (c.bonus_enabled == null ? null : !!c.bonus_enabled),
+      bonus_active: self.childBonusEnabled(c),
       bonus_rules: c.bonus_rules || null,
       bonus_rules_custom: !!c.bonus_rules,
       bonus_paid: c.bonus_month===month,
@@ -2340,7 +2347,7 @@ LocalStore.prototype.childLoanEnabled = function(c){
   return this.loanGlobalEnabled();
 };
 LocalStore.prototype.loanCoefSum = function(c){
-  if(!this.bonusMaster()) return 20;
+  if(!this.childBonusEnabled(c)) return 20;
   var p = bonusCalcFor(this.db.ledger, c, this.now());
   var a = (p && p.annual) || {};
   return Math.round(Number(a.point_coef || 1) * 10) + Math.round(Number(a.grade_coef || 1) * 10);
@@ -3095,6 +3102,12 @@ LocalStore.prototype.request = function(method, path, body){
         if(le === null || le === '' || String(le).toLowerCase() === 'default') c7.loan_enabled = null;
         else if(String(le).toLowerCase() === '0' || le === false || String(le).toLowerCase() === 'false') c7.loan_enabled = 0;
         else c7.loan_enabled = 1;
+      }
+      if(body.bonus_enabled !== undefined){
+        var be = body.bonus_enabled;
+        if(be === null || be === '' || String(be).toLowerCase() === 'default') c7.bonus_enabled = null;
+        else if(String(be).toLowerCase() === '0' || be === false || String(be).toLowerCase() === 'false') c7.bonus_enabled = 0;
+        else c7.bonus_enabled = 1;
       }
       if(body.bonus_amount !== undefined && body.bonus_amount !== ''){
         /* ボーナスの基準額は いつでも 基本給（受け取っても無視する） */
@@ -4608,9 +4621,9 @@ function kidPageHTML(c){
   var sched = S.schedule || {};
   var bonus = S.bonus || {};
   var bonusLine = '';
-  if(!bonusOn()){
+  if(!childBonusOn(c)){
     bonusLine = '';
-  } else if(bonus.enabled && bonus.next){
+  } else if(bonus.next){
     var nKind = bonus.next.kind;
     var nCalc = (nKind && c.points) ? c.points[nKind] : null;
     var nAmt = nCalc ? nCalc.amount : (Number(c.base_salary) || 0);
@@ -4753,7 +4766,7 @@ function loanKidBoxHTML(c, withRepay){
    つぎのボーナスが数える期間の点数、いまのランク、次のランクまでの点数、
    その点数での ボーナス・お年玉の よそう額 を出す。 */
 function pointsCardHTML(c){
-  if(!bonusOn()) return '';
+  if(!childBonusOn(c)) return '';
   var p = c.points || null;
   var cur = p ? p.current : null;
   if(!cur) return '';
@@ -5040,6 +5053,10 @@ function bonusPointsTableHTML(){
 }
 
 function bonusMaster(){ return !!(S && S.bonus && S.bonus.master !== false); }
+function childBonusOn(c){
+  if(c && c.bonus_enabled != null) return !!c.bonus_enabled;
+  return bonusMaster();
+}
 function bonusOn(){ return !!(S && S.bonus && S.bonus.enabled); }
 function bonusCoefOn(){
   if(BONUS_COEF_OVERRIDE !== null) return !!BONUS_COEF_OVERRIDE;
@@ -5336,7 +5353,7 @@ function kidsSummaryHTML(){
         '<button class="mini primary" data-act="papa-child" data-id="' + c.id + '" aria-label="' + esc(c.name) + 'の詳細">👀 詳細</button>' +
         '<button class="icon-btn" data-act="sheet" data-sheet="child" data-id="' + c.id + '" aria-label="' + esc(c.name) + 'の設定">✏️</button>' +
       '</div>' +
-    '</div>' + (bonusMaster() ? childPointsLine(c) : '');
+    '</div>' + (childBonusOn(c) ? childPointsLine(c) : '');
   }).join('');
   return '<section class="section">' +
     '<div class="section-head"><h2>こどもたち</h2>' +
@@ -5816,8 +5833,13 @@ function childSheet(s){
     return '<div class="be-sub">' + r.emoji + ' ' + r.label + '（' + r.period_label + 'の点数→' + r.pay_month + '月の支払日）</div>' +
       '<div class="be-grid">' + ruleRowsHTML(kind, tierArr(kind), 'mult', '点', 'cr') + '</div>';
   }).join('');
-  var bonusBlock = !master ? '' :
-    '<div class="divider"></div>' +
+  var bonusBlock = '<div class="divider"></div>' +
+    '<label class="field"><span>🏆 この子の ボーナス機能</span>' +
+      '<select name="bonus_enabled">' +
+        '<option value=""' + (c.bonus_enabled == null ? ' selected' : '') + '>家族標準（' + (master ? 'ON' : 'OFF') + '）</option>' +
+        '<option value="1"' + (c.bonus_enabled === 1 || c.bonus_enabled === true ? ' selected' : '') + '>この子だけ ON</option>' +
+        '<option value="0"' + (c.bonus_enabled === 0 || c.bonus_enabled === false ? ' selected' : '') + '>この子だけ OFF</option>' +
+      '</select></label>' +
     (coefOnC
       ? '<label class="field"><span>年間の評定平均（%・0〜100）</span>' +
           '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'"></label>'
@@ -6127,7 +6149,7 @@ function loanSheet(s){
     '</div></div>' +
     '<div class="lh-amount">'+yen(lv.available)+'<small> / 上限 '+yen(lv.limit)+'</small></div>' +
     '<div class="lh-limit">上限 = 基本 '+yen(lv.base_limit)+' × 係数 '+Number(lv.factor||1).toFixed(2)+
-      (bonusMaster() ? (bonusCoefOn() ? '（お手伝い点数と評定平均の 係数の平均）' : '（係数OFF中）') : '（ボーナス機能OFF中）') + '</div>' +
+      (childBonusOn(c) ? (bonusCoefOn() ? '（お手伝い点数と評定平均の 係数の平均）' : '（係数OFF中）') : '（ボーナス機能OFF中）') + '</div>' +
   '</div>';
 
   var activeHTML = '';
@@ -6941,10 +6963,13 @@ function onSubmit(e){
     var bodyChild = {name:name, emoji:emoji, base_salary:base, interest_rate:irate, grade_avg:grade, nfc_uid:nfc};
     var lnv = fd.get('loan_enabled');
     bodyChild.loan_enabled = (lnv == null || lnv === '') ? null : Number(lnv);
+    var bnv = fd.get('bonus_enabled');
+    bodyChild.bonus_enabled = (bnv == null || bnv === '') ? null : Number(bnv);
     if(newPw) bodyChild.kid_password = newPw;
-    /* この子だけの点数ルール（ボーナスONのときだけ 送る） */
-    if(bonusMaster()){
-      var crOn = !!f.querySelector('#cr-on') && f.querySelector('#cr-on').checked;
+    /* この子だけの点数ルール（ボーナス全体がOFFでも 常に編集・保存できる） */
+    var crEl = f.querySelector('#cr-on');
+    if(crEl){
+      var crOn = !!crEl.checked;
       if(!crOn){
         bodyChild.bonus_rules = null;
       } else {
