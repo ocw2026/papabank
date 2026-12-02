@@ -586,6 +586,13 @@ button.chore:active{transform:scale(.97)}
 .srv-desc{font-size:11.5px;color:var(--muted);line-height:1.65}
 .srv-note{display:block;margin-top:4px}
 .srv-check{font-weight:800;color:#FF8A5B;font-size:14px;min-width:12px;text-align:right}
+.srv-guide{margin:10px 0 6px;background:#FFFDF8;border:1px solid #F1E0C9;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.7;color:var(--muted)}
+.srv-guide summary{font-weight:800;color:var(--ink);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.srv-guide summary::-webkit-details-marker{display:none}
+.srv-guide summary::after{content:'▼';font-size:10px;color:#FF8A5B}
+.srv-guide[open] summary::after{content:'▲'}
+.srv-guide ol{margin:8px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px}
+.srv-guide code{background:#FFF2E6;color:#9A451A;padding:1px 5px;border-radius:5px;font-size:10.5px;word-break:break-all}
 .pick{padding-top:2px}
 .pick-head{display:flex;align-items:baseline;gap:8px;margin:6px 4px 12px}
 .pick-head h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
@@ -4518,8 +4525,17 @@ function serverPickHTML(){
         '<input name="url" inputmode="url" autocomplete="off" placeholder="http://papabank.local:8080" value="' + esc(base) + '"></label>' +
       '<button class="btn primary block" type="submit">この サーバーに つなぐ</button>' +
     '</form>' +
-    '<p class="fineprint">ラズパイで server.py を うごかして、この URL を 入れてください（同じ Wi-Fi なら http://papabank.local:8080、外から使うなら Tailscale の URL）。' +
-      (offline ? ' お試し版でも、URLを 入れると そのサーバーに つながります。' : '') + '</p>';
+    '<p class="fineprint">ラズパイで server.py を うごかして、この URL を 入れてください（同じ Wi-Fi なら http://papabank.local:8080、外から使うなら Tailscale などの URL）。' +
+      (offline ? ' お試し版でも、URLを 入れると そのサーバーに つながります。' : '') + '</p>' +
+    '<details class="srv-guide">' +
+      '<summary>📖 はじめての人向け：おうちサーバーの作り方（4ステップ）</summary>' +
+      '<ol>' +
+        '<li><b>用意するもの</b>：Raspberry Pi Zero 2 W、microSDカード（8GB以上）、USB充電器、パソコン（Windows/Mac）</li>' +
+        '<li><b>SDカードにOSを入れる</b>：PCに「Raspberry Pi Imager」を入れて開き、機種「Zero 2 W」・OS「Raspberry Pi OS Lite (32-bit)」を選択。設定画面でホスト名 <code>papabank</code>、ユーザー <code>pi</code>、自宅Wi-Fi（2.4GHz）、SSHを有効にして書き込みます。</li>' +
+        '<li><b>ラズパイを起動してコマンドを貼る</b>：SDカードを挿して電源を入れたら2分待ち、PCの黒い画面（PowerShell等）で <code>ssh pi@papabank.local</code> で接続して、パパバンクのサーバーを起動します（外からも使う場合は Tailscale Funnel をONにします）。</li>' +
+        '<li><b>上の欄にURLを入れる</b>：同じWi-Fi内なら <code>http://papabank.local:8080</code>、外から使うなら発行された <code>https://〜.ts.net</code> を入れて「この サーバーに つなぐ」を押せば完了です！</li>' +
+      '</ol>' +
+    '</details>';
   } else {
     body += (base
       ? '<button class="btn primary block" data-act="server-cloud">クラウド版に つなぎかえる</button>'
