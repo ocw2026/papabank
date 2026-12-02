@@ -5843,7 +5843,7 @@ function childSheet(s){
     return '<div class="be-sub">' + r.emoji + ' ' + r.label + '（' + r.period_label + 'の点数→' + r.pay_month + '月の支払日）</div>' +
       '<div class="be-grid">' + ruleRowsHTML(kind, tierArr(kind), 'mult', '点', 'cr') + '</div>';
   }).join('');
-  var bonusBlock = '<div class="divider"></div>' +
+  var bonusBlock =
     '<label class="field"><span>🏆 この子の ボーナス機能</span>' +
       '<select name="bonus_enabled">' +
         '<option value=""' + (isBonusStd ? ' selected' : '') + '>家族標準（' + (master ? 'ON' : 'OFF') + '）</option>' +
@@ -5889,6 +5889,8 @@ function childSheet(s){
           '<option value="1"' + (isLoanOn ? ' selected' : '') + '>この子だけ ON</option>' +
           '<option value="0"' + (isLoanOff ? ' selected' : '') + '>この子だけ OFF</option>' +
         '</select></label>' +
+      bonusBlock +
+      '<div class="divider"></div>' +
       '<label class="field"><span>子ども用パスワード（ログイン用・4文字以上）</span>' +
         '<input name="kid_password" value="" maxlength="20" autocomplete="off" placeholder="変更するときだけ入力">' +
       '</label>' +
@@ -5896,7 +5898,6 @@ function childSheet(s){
       '<label class="field"><span>NFCタグのUID</span>' +
         '<input name="nfc_uid" value="'+esc(c.nfc_uid)+'" placeholder="例: 04A1B2C3" autocomplete="off">' +
       '</label>' +
-      bonusBlock +
       '<button class="btn primary block" type="submit" style="margin-top:12px">保存する</button>' +
     '</form>' +
     '<div class="divider"></div>' +
