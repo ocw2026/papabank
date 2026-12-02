@@ -3275,7 +3275,7 @@ function noticePayments(prev, st){
   if(!before.salary_paid && c.salary_paid) events.push('おしごと代（基本給）');
   if(!before.interest_paid && c.interest_paid) events.push('パパバンクの利息');
   if(!before.bonus_paid && c.bonus_paid) events.push('ボーナス');
-  /* 今すぐボーナスなどの手動入金（新しい履歴）も ひろう */
+  /* 特別ボーナスなどの手動入金（新しい履歴）も ひろう */
   var topId = (before.recent && before.recent[0] ? Number(before.recent[0].id) : 0);
   (c.recent || []).forEach(function(r){
     if(Number(r.id) > topId && r.kind === 'bonus' && !r.reverted) events.push('ボーナス');
@@ -4661,7 +4661,7 @@ function notifyCardHTML(){
          'こどものページに「しょうにんしたよ」のおしらせが出ます。') +
       '<div class="divider"></div>' +
       sw('notify-kid-payment', '💰 入金のおしらせ（基本給・利息・ボーナス／子ども向け）', n.notify_kid_payment !== false,
-         '支払日の自動入金や「今すぐボーナス」のときに、その子のページへおしらせします。') +
+         '支払日の自動入金や「🎁 特別ボーナス」のときに、その子のページへおしらせします。') +
       '<div class="divider"></div>' +
       '<div class="card-head"><h2>🌙 おやすみ時間帯（ミュート）</h2></div>' +
       '<label class="switch-row">' +
@@ -4687,10 +4687,10 @@ function notifyCardHTML(){
 
 /* ------------------------------------------------------------------ */
 /* 管理画面（📋 日常管理 / ⚙️ Admin設定）                              */
-/*   ・日常管理 … 承認待ち・今月のサマリー・こども一覧・最近の履歴・今すぐボーナス
+/*   ・日常管理 … 承認待ち・今月のサマリー・こども一覧・最近の履歴・特別ボーナス
 /*   ・Admin設定 … 締め日/支払日・ボーナス設定・こども一覧（＋追加）
 /*                  お手伝いメニュー・管理者・ファミリー・通知・NFC・テスト・初期化
-/*   こども1人ぶんの設定（名前・基本給・月利・評定平均・ボーナス基準額・
+/*   こども1人ぶんの設定（名前・基本給・月利・評定平均・
 /*   パスワード・NFC・個別ボーナス数値）は ✏️ の「子ども設定」モーダルだけ。
 /* ------------------------------------------------------------------ */
 function papaSegHTML(seg){
