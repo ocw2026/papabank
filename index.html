@@ -2274,12 +2274,18 @@ LocalStore.prototype.loanLimitFor = function(c){
   return Math.floor(s.base_limit * this.loanCoefSum(c) / 20);
 };
 LocalStore.prototype.loanUsed = function(c, excludeId){
-  var year = String(this.now().getFullYear());
   return (this.db.loans || []).filter(function(l){
-    return l.child_id === c.id && String(l.year || '') === year &&
-      ['pending','active','done'].indexOf(l.status) >= 0 &&
+    return l.child_id === c.id &&
+      (l.status === 'pending' || l.status === 'active') &&
       (excludeId == null || Number(l.id) !== Number(excludeId));
-  }).reduce(function(s, l){ return s + Number(l.principal || 0); }, 0);
+  }).reduce(function(s, l){
+    if(l.status === 'pending') return s + Number(l.principal || 0);
+    var principal = Number(l.principal || 0);
+    var total = Number(l.total || principal);
+    var remaining = Math.max(0, Number(l.remaining || 0));
+    var repaid = Math.max(0, total - remaining);
+    return s + Math.max(0, principal - repaid);
+  }, 0);
 };
 LocalStore.prototype.loanNextDue = function(l){
   var remaining = Math.max(0, Number(l.remaining || 0));
@@ -5886,8 +5892,8 @@ function loanSheet(s){
 
   var hero = '<div class="loan-hero">' +
     '<div class="lh-top"><div class="lh-ico">🏦</div><div>' +
-      '<div class="lh-title">年間で かりられる のこり枠</div>' +
-      '<div class="lh-sub">今年 かりた分（'+yen(lv.used)+'）を 引いた のこり</div>' +
+      '<div class="lh-title">かりられる のこり枠（信用枠）</div>' +
+      '<div class="lh-sub">いま かりている分（'+yen(lv.used)+'）を 引いた のこり（返すと戻るよ）</div>' +
     '</div></div>' +
     '<div class="lh-amount">'+yen(lv.available)+'<small> / 上限 '+yen(lv.limit)+'</small></div>' +
     '<div class="lh-limit">上限 = 基本 '+yen(lv.base_limit)+' × 係数 '+Number(lv.factor||1).toFixed(2)+
