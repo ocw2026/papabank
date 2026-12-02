@@ -2430,11 +2430,11 @@ LocalStore.prototype.loanRepay = function(c, month){
       l.status = 'done'; l.remaining = 0; l.months_left = 0; l.arrears = 0;
       l.last_paid_at = month; changed = true; continue;
     }
-    var available = Number(c.wallet || 0) + Number(c.savings || 0);
+    var available = Math.max(0, Number(c.savings || 0));
     var pay = Math.min(available, due);
-    /* かりたお金は パパバンクに入っているので、まず パパバンクから返す */
-    var fromSavings = Math.min(Number(c.savings || 0), pay);
-    var fromWallet = pay - fromSavings;
+    /* 支払日の自動返済は パパバンク（savings）のみから引く（手元現金からは引かない） */
+    var fromSavings = pay;
+    var fromWallet = 0;
     var remaining = Math.max(0, Number(l.remaining || 0) - pay);
     var monthsLeft, arrears;
     if(pay >= due){ monthsLeft = Math.max(0, Number(l.months_left || 0) - 1); arrears = 0; }
@@ -2945,7 +2945,7 @@ LocalStore.prototype.request = function(method, path, body){
            そのぶんを 二重に 引かないように、じぶんを のぞいて のこり枠を 出す。 */
         var usedOthers = this.loanUsed(lc3, lrow.id);
         var remainLimit = Math.max(0, Number(lv1.limit || 0) - usedOthers);
-        if(Number(lrow.principal) > remainLimit) throw new Error('年間の のこり枠（' + yen(remainLimit) + '）を こえています');
+        if(Number(lrow.principal) > remainLimit) throw new Error('信用枠の のこり（' + yen(remainLimit) + '）を こえています');
         var lrow2 = this._addLedger(db, lrow.child_id, 'loan',
           '🏦 かりたお金（' + lrow.months + '回払い・利息' + yen(lrow.interest) + '）',
           {savings: lrow.principal, refId: lrow.id, month: this.monthKey(),
@@ -4827,7 +4827,7 @@ function histSub(r){
   if(r.kind === 'chore_denied') return r.note ? esc(r.note) : 'パパが 否認（お金はふえません）';
   if(r.kind === 'adjust' && r.note) return esc(r.note);
   if(r.kind === 'loan') return 'パパバンクへ（パパのオッケー）';
-  if(r.kind === 'loan_repay') return 'パパバンク／つかえるお金から';
+  if(r.kind === 'loan_repay') return 'パパバンクから';
   if(r.kind === 'revert') return '取り消し';
   return '';
 }
@@ -5150,7 +5150,7 @@ function bonusSettingsHTML(){
       '<input type="checkbox" id="bonus-coef" data-field="bonus_coef_enabled"' + (coefOn ? ' checked' : '') + '>' +
       '<span class="switch-name">🏆 係数をつかう（お手伝い点数・評定平均）</span>' +
       '<em class="switch-state' + (coefOn ? ' on' : '') + '">' + (coefOn ? 'ON' : 'OFF') + '</em></label>' +
-    '<p class="fineprint" style="margin:-2px 0 10px">OFF のあいだは、お年玉は「基本給 × 年間倍率」だけで計算し、かりるの年間枠も 基本枠そのまま（係数1.0）になります。評定平均・係数の入力は かくれます。</p>';
+    '<p class="fineprint" style="margin:-2px 0 10px">OFF のあいだは、お年玉は「基本給 × 年間倍率」だけで計算し、かりるの信用枠も 基本枠そのまま（係数1.0）になります。評定平均・係数の入力は かくれます。</p>';
   return '<section class="section">' +
     '<div class="section-head"><h2>🎁 ボーナス</h2><span class="muted">' +
       (activeCount ? '年' + activeCount + '回' : '支給する回を えらんでください') + '</span></div>' +
@@ -5450,17 +5450,17 @@ function loanSettingsHTML(){
       '</label>' +
       '<p class="fineprint" style="margin:0 0 10px">OFF のあいだは、「家族標準」の子は 新しく かりられません（「🏦 かりる」ボタンが かくれます）。いま かりている分の「いま かりているお金」「💸 かえす」・毎月の返済は そのまま続きます。</p>' +
       '<div class="field-row">' +
-        '<label class="field"><span>基本枠（年間）</span>' +
+        '<label class="field"><span>信用枠（基本）</span>' +
           '<input id="loan-base" type="number" inputmode="numeric" min="0" step="1000" value="' + Number(s.base_limit || 10000) + '"></label>' +
         '<label class="field small"><span>年利（%）</span>' +
           '<input id="loan-rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="' + Number(s.rate_pct || 10) + '"></label>' +
       '</div>' +
       '<button class="btn soft block" data-act="loan-save">💾 かりる の設定を保存</button>' +
       '<div class="loan-active" style="margin-top:12px">' +
-        '<div class="la-head">今年の かりた分 / 上限</div>' + rows +
+        '<div class="la-head">いま かりている分 / 信用枠</div>' + rows +
       '</div>' +
-      '<p class="fineprint">年間の上限 = 基本枠 × 係数（お年玉と同じ「点数係数と評定平均係数の平均」0.90〜1.30）。' +
-        'ボーナス機能がOFFのときは 係数1.00。今年 かりた元金（申請中・返済中・完済）の合計を 引いた額が のこり枠です。' +
+      '<p class="fineprint">信用枠の上限 = 基本枠 × 係数（お年玉と同じ「点数係数と評定平均係数の平均」0.90〜1.30）。' +
+        'ボーナス機能がOFFのときは 係数1.00。いま かりている元金（申請中・返済中）の合計を 引いた額が のこり枠です（返すとすぐ戻ります）。' +
         '利息は 元金×年利×回数÷12（1円未満切り捨て・延滞利息なし）。</p>' +
     '</div>' +
   '</section>';
@@ -5657,9 +5657,9 @@ function papaChildHTML(c){
   '<section class="pchild-hero" style="--c:' + esc(c.color) + ';--c2:' + mixWhite(c.color, .42) + '">' +
     '<div class="ph-top"><div class="ph-av">' + esc(c.emoji) + '</div>' +
       '<div><div class="ph-name">' + esc(c.name) + '</div>' +
-        '<div class="ph-sub">あわせて ' + yen(c.total) + ' ・ きょう ' + c.chores_today + '回</div></div></div>' +
+        '<div class="ph-sub">あわせて ' + yen(c.savings + (c.earned_this_month||0)) + ' ・ きょう ' + c.chores_today + '回</div></div></div>' +
     '<div class="ph-money">' +
-      '<div><div class="ph-label">つかえるお金</div><div class="ph-val">' + yen(c.wallet) + '</div></div>' +
+      '<div><div class="ph-label">今月のお手伝い稼ぎ</div><div class="ph-val">' + yen(c.earned_this_month) + '</div></div>' +
       '<div><div class="ph-label">パパバンク</div><div class="ph-val">' + yen(c.savings) + '</div></div>' +
       '<div><div class="ph-label">つぎの利息（月利' + rateOf(c) + '%）</div><div class="ph-val">+' + yen(c.next_interest) + '</div></div>' +
     '</div>' +
@@ -5676,6 +5676,7 @@ function papaChildHTML(c){
     '<button class="btn mint" data-act="sheet" data-sheet="deposit_admin" data-id="' + c.id + '">💵 現金をあずかる</button>' +
     '<button class="btn ghost" data-act="sheet" data-sheet="withdraw" data-id="' + c.id + '">📤 おろす</button>' +
     '<button class="btn ghost" data-act="sheet" data-sheet="loan" data-id="' + c.id + '">🏦 かりる</button>' +
+    '<button class="btn ghost" data-act="sheet" data-sheet="repay" data-id="' + c.id + '">💸 かえす</button>' +
     '<button class="btn ghost" data-act="sheet" data-sheet="cashout" data-id="' + c.id + '">👛 現金で出す</button>' +
     '<button class="btn ghost" data-act="sheet" data-sheet="adjust" data-id="' + c.id + '">⚙️ 残高調整</button>' +
   '</div>' +
@@ -6224,7 +6225,7 @@ function loanSheet(s){
         '<div class="lc-row"><span>毎月の 返済（目安）</span><b>'+yen(q.monthly)+'</b></div>' +
         '<div class="lc-row total"><span>かえす あわせて</span><b>'+yen(q.total)+'</b></div>' +
       '</div>' +
-      '<div class="loan-credit-line">毎月の 支払日（おしごと代が 入る日）に、パパバンク→つかえるお金の 順で 自動で 引かれるよ' +
+      '<div class="loan-credit-line">毎月の 支払日（おしごと代が 入る日）に、パパバンクから 自動で 引かれるよ' +
         (q.final !== q.monthly ? '（さいごの回は '+yen(q.final)+'）' : '') + '。</div>' +
       '<form data-form="loan" data-id="'+c.id+'">' +
         '<input type="hidden" name="amount" value="'+amount+'">' +
