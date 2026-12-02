@@ -31,7 +31,7 @@
   --r:22px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
 html{-webkit-text-size-adjust:100%}
 body{
   min-height:100vh;
@@ -177,12 +177,13 @@ button{cursor:pointer}
 .bank-avg .ba-amount{font-size:14px;font-weight:800;color:#12907A;font-variant-numeric:tabular-nums}
 .bank-note{font-size:10px;line-height:1.5;color:var(--muted);margin:-2px 0 12px}
 .chore-pool{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:#FFF8EF;border:1px solid #FFE2C2;border-radius:14px;padding:8px 11px;margin:0 0 10px;
+  display:flex;flex-direction:column;gap:4px;
+  background:#FFF8EF;border:1px solid #FFE2C2;border-radius:14px;padding:9px 11px;margin:0 0 10px;
 }
+.chore-pool .cp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .chore-pool .label{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.01em}
-.chore-pool .cp-amount{font-size:16px;font-weight:900;color:#C4700F;font-variant-numeric:tabular-nums}
-.chore-pool .cp-note{max-width:60%;font-size:9.5px;line-height:1.45;color:#9A6A2E;text-align:right}
+.chore-pool .cp-amount{font-size:15px;font-weight:900;color:#C4700F;font-variant-numeric:tabular-nums}
+.chore-pool .cp-note{font-size:10px;line-height:1.5;color:#9A6A2E;text-align:left}
 .bonus-line{
   margin-top:10px;padding:8px 11px;border-radius:14px;background:#FFF4F8;border:1px solid #FBDCE7;
   font-size:11px;font-weight:700;color:#B23A6A;
@@ -317,11 +318,11 @@ button{cursor:pointer}
 .switch-state.on{color:#12876F;background:var(--mint-soft)}
 .round-box{margin-top:10px}
 .round-head{font-size:10.5px;font-weight:800;color:var(--muted);margin-bottom:2px}
-.round-row{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line)}
+.round-row{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
 .round-row:last-of-type{border-bottom:0}
 .round-row input{width:20px;height:20px;accent-color:#FF7A45;flex:0 0 auto}
 .round-name{font-size:11.5px;font-weight:800;flex:0 0 auto}
-.round-when{font-size:9.5px;color:var(--muted);margin-left:auto;text-align:right}
+.round-when{font-size:9.5px;color:var(--muted);margin-left:auto;text-align:right;white-space:nowrap}
 .bperiod-box{margin-top:10px;padding:9px 10px;border-radius:12px;background:#FFF9F1;border:1px solid #F6E2CB}
 .bperiod-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #F0DFC9;flex-wrap:wrap}
 .bperiod-row:last-of-type{border-bottom:0}
@@ -4683,8 +4684,8 @@ function kidPageHTML(c){
         '<div class="next-amount">+'+yen(c.next_interest)+'</div></div>' +
     '</div>' +
     '<div class="chore-pool">' +
-      '<div><div class="label">今月のお手伝い稼ぎ</div><div class="cp-amount">'+yen(c.earned_this_month)+'</div></div>' +
-      '<div class="cp-note">つぎの 支払日（'+esc(sched.next_pay_label||'')+'）に 基本給と いっしょに パパバンクへ はいるよ。それまでは あずけられないよ。</div>' +
+      '<div class="cp-head"><span class="label">今月のお手伝い稼ぎ</span><span class="cp-amount">'+yen(c.earned_this_month)+'</span></div>' +
+      '<div class="cp-note">つぎの 支払日（'+esc(sched.next_pay_label||'')+'）に 基本給と いっしょに パパバンクへ はいるよ（それまでは あずけられません）。</div>' +
     '</div>' +
     '<div class="bank-avg">' +
       '<span class="ba-label">今月の へいきん残高（日わり）</span>' +
