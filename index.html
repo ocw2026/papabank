@@ -4409,14 +4409,14 @@ function kidPageHTML(c){
   '<section class="hero" style="--c:'+esc(c.color)+';--c2:'+mixWhite(c.color,.4)+'">' +
     '<div class="hero-top">' +
       '<div class="avatar">'+esc(c.emoji)+'</div>' +
-      '<div class="hero-id"><div class="hero-name">'+esc(c.name)+'</div><div class="hero-sub">つかえるお金</div></div>' +
+      '<div class="hero-id"><div class="hero-name">'+esc(c.name)+'</div><div class="hero-sub">今月のお手伝い稼ぎ</div></div>' +
       (live ? '<span class="hero-chip"><i></i>ボタン入力中</span>' : '') +
     '</div>' +
-    '<div class="hero-amount">'+yen(c.wallet)+'</div>' +
+    '<div class="hero-amount">'+yen(c.earned_this_month)+'</div>' +
     '<div class="hero-meta">' +
-      '<span>今月のお手伝い +'+yen(c.earned_this_month)+'</span>' +
+      '<span>パパバンク '+yen(c.savings)+'</span>' +
       '<span>きょう お手伝い '+c.chores_today+'回</span>' +
-      '<span>あわせて '+yen(c.total)+'</span>' +
+      '<span>あわせて '+yen(c.savings + (c.earned_this_month||0))+'</span>' +
       (c.pending_count > 0 ? '<span>⏳ しょうにんまち '+c.pending_count+'件</span>' : '') +
     '</div>' +
   '</section>' +
@@ -5780,7 +5780,7 @@ function kidAuthSheet(s){
     '<div class="kidauth-head" style="--c:' + esc(c.color) + '">' +
       '<div class="ka-av">' + esc(c.emoji) + '</div>' +
       '<div><div class="ka-who">' + esc(c.emoji) + ' ' + esc(c.name) + '</div>' +
-        '<div class="ka-sub">つかえるお金は ひらいてからの おたのしみ</div></div>' +
+        '<div class="ka-sub">今月のお手伝いや パパバンクを みるよ</div></div>' +
     '</div>' +
     '<button class="btn mint block" style="font-size:14px;padding:14px" data-act="kid-nfc" data-id="' + c.id + '">📱 スマホに NFC を タッチして ひらく</button>' +
     '<div class="nfc-status" id="nfc-status"></div>' +
