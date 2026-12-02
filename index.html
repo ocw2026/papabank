@@ -1,16 +1,18 @@
 <!doctype html>
-<!-- お試し版: このファイルは tools/build_preview.py が static/index.html から自動生成します。直接編集せず、index.html を直してから作り直してください。 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>パパバンク（お試し版）｜おてつだいとおこづかい</title>
+<title>パパバンク｜おてつだいとおこづかい</title>
 <meta name="theme-color" content="#FF7A45">
 <meta name="description" content="おてつだいをボタンで記録して、パパバンクに預けると月利10%でふえる、家族のおこづかい管理アプリ。">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="パパバンク">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
 <style>
 :root{
   --bg:#FFF6EE;
@@ -323,6 +325,32 @@ button.chore:active{transform:scale(.97)}
 .papa-head h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .papa-head p{font-size:11.5px;color:var(--muted);margin-top:3px}
 .papa-head-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
+.papa-head h2 .ph-badge{
+  display:inline-block;vertical-align:2px;margin-left:7px;padding:3px 8px;border-radius:99px;
+  background:var(--coral-soft);color:#C2542A;font-size:10px;font-weight:800;letter-spacing:.02em;
+}
+/* ---------- 管理画面の サブ切り替え（📋 日常管理 / ⚙️ Admin設定） ---------- */
+.papa-seg{
+  display:flex;gap:5px;padding:4px;margin:0 2px 14px;border-radius:99px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-soft);
+}
+.papa-seg button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  border:0;background:transparent;border-radius:99px;padding:10px 6px;
+  font-size:12.5px;font-weight:800;color:var(--ink-2);
+}
+.papa-seg button .ps-ico{font-size:13px}
+.papa-seg button.on{background:var(--coral);color:#fff;box-shadow:0 8px 16px -10px var(--coral)}
+/* こども一覧（1人1行の サマリー） */
+.kid-row.kid-slim{gap:8px;padding:9px 2px}
+.kid-slim .ks-name{font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kid-slim .ks-sub{font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kid-slim .kid-money{font-size:12.5px}
+.kid-slim .kid-money small{font-size:9.5px}
+.kid-slim .mini{padding:6px 9px}
+.ks-pend{background:#FFF1DE;color:#B0692F;border-radius:99px;padding:2px 6px;font-size:9px;font-weight:800}
+.kid-slim .kid-points{font-size:9.5px;margin:0 2px 4px;padding:5px 8px}
+.ph-note{font-size:10.5px;color:var(--muted);margin:8px 4px 0;line-height:1.7}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:11px 10px;box-shadow:var(--shadow-soft)}
 .stat-label{font-size:9.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
@@ -593,6 +621,16 @@ button.chore:active{transform:scale(.97)}
 .bulk-bar .bb-state.dirty{color:#C2542A}
 .bulk-bar .btn{padding:14px 16px;font-size:14.5px}
 .bulk-bar .bb-note{font-size:9.5px;color:var(--muted);text-align:center;margin-top:6px}
+.bulk-bar.bulk-bar-inline{position:static;margin-top:16px}
+/* Admin設定の その他のツール（たたんでおく） */
+.adv-tools{margin-top:18px}
+.adv-tools>summary{list-style:none;display:flex;align-items:baseline;gap:8px;cursor:pointer;margin:0 4px 10px}
+.adv-tools>summary::-webkit-details-marker{display:none}
+.adv-tools>summary h2{font-size:15px;font-weight:800;letter-spacing:.01em;display:inline}
+.adv-tools>summary .muted{font-size:11px;color:var(--muted)}
+.adv-tools>summary::after{content:'▾';margin-left:auto;color:var(--muted);font-weight:800}
+.adv-tools[open]>summary::after{content:'▴'}
+.adv-tools .adv-body{padding-top:2px}
 
 /* ---------- tabbar ---------- */
 .tabbar{
@@ -772,7 +810,7 @@ button.chore:active{transform:scale(.97)}
 <div id="fx"></div>
 <noscript><div style="padding:24px">このアプリはJavaScriptが必要です。</div></noscript>
 <script>
-window.APP_MODE = "offline";
+window.APP_MODE = "server";
 (function(){
 'use strict';
 
@@ -951,6 +989,11 @@ function normalizeBonusCfg(cfg){
 }
 function setBonusCfg(cfg){ BONUS_CFG = normalizeBonusCfg(cfg); }
 function bonusCfg(){ if(!BONUS_CFG) BONUS_CFG = defaultBonusCfg(); return BONUS_CFG; }
+/* その子の 点数ルール（個別設定があればそれを、なければ家族標準を使う） */
+function childBonusCfg(c){
+  if(c && c.bonus_rules) return normalizeBonusCfg(c.bonus_rules);
+  return bonusCfg();
+}
 /* 保存する形（{min, mult} / {min, coef}）にそろえる */
 function cfgToPublic(cfg){
   var out = {};
@@ -986,35 +1029,36 @@ function tierIndex(tiers, tenths){
   for(var i=0;i<tiers.length;i++){ if(tenths >= Math.round(tiers[i][0] * 10)) return i; }
   return tiers.length - 1;
 }
-function pointCoef(tenths){ var t = bonusCfg().point_coef; return t[tierIndex(t, tenths)][1]; }
+function pointCoef(tenths, cfg){ var t = (cfg || bonusCfg()).point_coef; return t[tierIndex(t, tenths)][1]; }
 function gradeOf(c){
   var g = (c && c.grade_avg != null) ? Number(c.grade_avg) : DEFAULT_GRADE_AVG;
   if(isNaN(g) || g < 0 || g > 100) g = DEFAULT_GRADE_AVG;
   return Math.round(g * 10) / 10;
 }
-function gradeCoef(grade){
-  var t = bonusCfg().grade_coef;
+function gradeCoef(grade, cfg){
+  var t = (cfg || bonusCfg()).grade_coef;
   var g10 = Math.round(Number(grade || 0) * 10);
   for(var i=0;i<t.length;i++){
     if(g10 >= Math.round(t[i][0] * 10)) return t[i][1];
   }
   return t[t.length-1][1];
 }
-function bonusMult(kind, tenths){
-  var r = bonusCfg()[kind] || bonusCfg().first_half;
+function bonusMult(kind, tenths, cfg){
+  var c = cfg || bonusCfg();
+  var r = c[kind] || c.first_half;
   return r.tiers[tierIndex(r.tiers, tenths)][1];
 }
-function bonusFactor(kind, tenths, grade){
+function bonusFactor(kind, tenths, grade, cfg){
   if(kind !== 'annual') return 1;
-  return Math.round(((pointCoef(tenths) + gradeCoef(grade)) / 2) * 100) / 100;
+  return Math.round(((pointCoef(tenths, cfg) + gradeCoef(grade, cfg)) / 2) * 100) / 100;
 }
-/* 金額（円・1円未満切り捨て）。お年玉だけ 計数（点数係数と評定平均係数の平均）をかける。
+/* 金額（円・1円未満切り捨て）。お年玉だけ 係数（点数係数と評定平均係数の平均）をかける。
    例: 基本給 500円 × 6.0 × 1.3 = 3,900円 */
-function bonusAmount(kind, tenths, grade, base){
+function bonusAmount(kind, tenths, grade, base, cfg){
   var b = Math.max(0, Math.floor(Number(base || 0)));
-  var mult = Math.round(bonusMult(kind, tenths) * 10);
+  var mult = Math.round(bonusMult(kind, tenths, cfg) * 10);
   if(kind === 'annual'){
-    var f20 = Math.round(pointCoef(tenths) * 10) + Math.round(gradeCoef(grade) * 10);
+    var f20 = Math.round(pointCoef(tenths, cfg) * 10) + Math.round(gradeCoef(grade, cfg) * 10);
     return Math.floor(b * mult * f20 / (POINTS_UNIT * 10 * 2));
   }
   return Math.floor(b * mult / POINTS_UNIT);
@@ -1029,9 +1073,10 @@ function currentPointsKind(now){
   if(m === 12) return 'annual';
   return m >= 6 ? 'second_half' : 'first_half';
 }
-function bonusCalcView(kind, tenths, base, grade, start, end){
+function bonusCalcView(kind, tenths, base, grade, start, end, cfg){
+  var c = cfg || bonusCfg();
   var rule = BONUS_RULES[kind];
-  var tiers = bonusCfg()[kind].tiers;
+  var tiers = c[kind].tiers;
   var idx = tierIndex(tiers, tenths);
   var next = null;
   if(idx > 0){
@@ -1041,22 +1086,22 @@ function bonusCalcView(kind, tenths, base, grade, start, end){
   var view = {
     kind:kind, label:rule.short, title:rule.label, emoji:rule.emoji, pay_month:rule.pay_month,
     points:Math.round(tenths)/10, base:Number(base||0),
-    mult:bonusMult(kind, tenths), amount:bonusAmount(kind, tenths, grade, base), next:next,
+    mult:bonusMult(kind, tenths, c), amount:bonusAmount(kind, tenths, grade, base, c), next:next,
     period_start:dateKey(start), period_end:dateKey(end),
     period_label:(start.getMonth()+1)+'/'+start.getDate()+'〜'+(end.getMonth()+1)+'/'+end.getDate(),
     period_year:start.getFullYear()
   };
   if(kind === 'annual'){
-    var coefTiers = bonusCfg().point_coef;
+    var coefTiers = c.point_coef;
     var pidx = tierIndex(coefTiers, tenths);
     var pnext = null;
     if(pidx > 0){
       var pt = coefTiers[pidx-1];
       pnext = {min:pt[0], coef:pt[1], to_next:Math.round(Math.round(pt[0]*10) - tenths) / 10};
     }
-    view.point_coef = pointCoef(tenths);
-    view.grade_coef = gradeCoef(grade);
-    view.factor = bonusFactor(kind, tenths, grade);
+    view.point_coef = pointCoef(tenths, c);
+    view.grade_coef = gradeCoef(grade, c);
+    view.factor = bonusFactor(kind, tenths, grade, c);
     view.point_next = pnext;
   }
   return view;
@@ -1065,6 +1110,7 @@ function bonusCalcFor(ledger, c, now){
   now = now || new Date();
   var year = now.getFullYear();
   var grade = gradeOf(c);
+  var cfg = childBonusCfg(c);
   var out = {year:year, grade_avg:grade};
   BONUS_KINDS.forEach(function(kind){
     var p = bonusPeriod(kind, year);
@@ -1075,7 +1121,7 @@ function bonusCalcFor(ledger, c, now){
       if(k < dateKey(p.start) || k > dateKey(p.end)) return;
       t += pointsTenths(l.points);
     });
-    out[kind] = bonusCalcView(kind, t, c.base_salary, grade, p.start, p.end);
+    out[kind] = bonusCalcView(kind, t, c.base_salary, grade, p.start, p.end, cfg);
   });
   var nowKind = currentPointsKind(now);
   var cur = {};
@@ -1096,12 +1142,12 @@ function fmtFactor(f){
   if(s.charAt(s.length-1) === '.') s += '0';
   return s;
 }
-function bonusLabelText(kind, tenths, grade){
+function bonusLabelText(kind, tenths, grade, cfg){
   var r = BONUS_RULES[kind];
-  var mult = bonusMult(kind, tenths).toFixed(1);
+  var mult = bonusMult(kind, tenths, cfg).toFixed(1);
   if(kind === 'annual'){
-    return r.emoji + ' ' + r.label + '（' + fmtPoints(tenths) + '点・' + mult + '倍 × 計数' +
-      fmtFactor(bonusFactor(kind, tenths, grade)) + '）';
+    return r.emoji + ' ' + r.label + '（' + fmtPoints(tenths) + '点・' + mult + '倍 × 係数' +
+      fmtFactor(bonusFactor(kind, tenths, grade, cfg)) + '）';
   }
   return r.emoji + ' ' + r.label + '（' + fmtPoints(tenths) + '点・' + mult + '倍）';
 }
@@ -1563,8 +1609,8 @@ LocalStore.prototype.bonusPaymentFor = function(c, kind, payYear){
     if(k < s || k > e) return;
     t += pointsTenths(l.points);
   });
-  return {points:Math.round(t)/10, amount:bonusAmount(kind, t, grade, c.base_salary),
-          label:bonusLabelText(kind, t, grade)};
+  return {points:Math.round(t)/10, amount:bonusAmount(kind, t, grade, c.base_salary, childBonusCfg(c)),
+          label:bonusLabelText(kind, t, grade, childBonusCfg(c))};
 };
 
 /* ---- ボーナス（年3回・お試し版） ---- */
@@ -1699,6 +1745,8 @@ LocalStore.prototype.buildState = function(message){
       base_salary:c.base_salary, interest_rate: rateOf(c),
       grade_avg: gradeOf(c), points: bonusCalcFor(db.ledger, c, self.now()),
       bonus_amount: Number(c.bonus_amount || 0),
+      bonus_rules: c.bonus_rules || null,
+      bonus_rules_custom: !!c.bonus_rules,
       bonus_paid: c.bonus_month===month,
       wallet:c.wallet, savings:c.savings, total:c.wallet+c.savings,
       next_interest: interestOn(avg.average, c),
@@ -1774,6 +1822,7 @@ LocalStore.prototype.buildState = function(message){
     pending: pendingList, pending_count: pendingList.length,
     totals: totals, version: db.version,
     push: {enabled:false},
+    notify: this.notifyCfg(),
     family: {registered: !!db.family, email_masked: db.family ? maskEmail(db.family.email) : ''},
     admin: {
       required: true,
@@ -1789,6 +1838,19 @@ LocalStore.prototype.buildState = function(message){
   };
   if(message) st.message = message;
   return st;
+};
+
+/* 通知設定（お試し版もサーバー版と同じキーで保存） */
+LocalStore.prototype.notifyCfg = function(){
+  var m = this.db.meta;
+  return {
+    notify_admin_pending: m.notify_admin_pending !== false && m.notify_admin_pending !== '0',
+    notify_kid_result: m.notify_kid_result !== false && m.notify_kid_result !== '0',
+    notify_kid_payment: m.notify_kid_payment !== false && m.notify_kid_payment !== '0',
+    quiet_enabled: m.quiet_enabled === true || m.quiet_enabled === '1',
+    quiet_start: m.quiet_start || '21:00',
+    quiet_end: m.quiet_end || '07:00'
+  };
 };
 
 LocalStore.prototype.history = function(childId, limit){
@@ -2298,6 +2360,21 @@ LocalStore.prototype.request = function(method, path, body){
         if(isNaN(ga) || ga<0 || ga>100) throw new Error('評定平均は0〜100で入力してください');
         c7.grade_avg = Math.round(ga*10)/10;
       }
+      if(body.bonus_amount !== undefined && body.bonus_amount !== ''){
+        var bam = Number(body.bonus_amount);
+        if(isNaN(bam) || bam<0 || bam>1000000 || bam !== Math.floor(bam)) throw new Error('ボーナス基準額は0〜1,000,000円の整数で入力してください');
+        c7.bonus_amount = bam;
+      }
+      if(body.bonus_rules !== undefined){
+        var brIn = body.bonus_rules;
+        if(brIn === null || (typeof brIn === 'string' && ['', 'default', 'reset', 'none', 'null'].indexOf(brIn.trim().toLowerCase()) >= 0)){
+          c7.bonus_rules = null;
+        } else {
+          var bcfg = normalizeBonusCfg(brIn);
+          checkBonusCfg(bcfg, 'この子のポイントルール');
+          c7.bonus_rules = cfgToPublic(bcfg);
+        }
+      }
       if(body.nfc_uid !== undefined){
         var nu = String(body.nfc_uid||'').toUpperCase().replace(/[:\-\s]/g,'');
         if(nu){
@@ -2535,6 +2612,24 @@ LocalStore.prototype.request = function(method, path, body){
       db.version++; this.persist();
       msg = ben ? 'ボーナス機能を ON にしました' : 'ボーナス機能を OFF にしました（点数・ボーナスは 支給されません）';
     }
+    else if(p === '/api/notify'){
+      this._requireAdmin();
+      var mN = this.db.meta;
+      ['notify_admin_pending','notify_kid_result','notify_kid_payment','quiet_enabled'].forEach(function(key){
+        if(body[key] === undefined) return;
+        var vN = body[key];
+        if(typeof vN === 'string') vN = !(vN.trim().toLowerCase() === '0' || vN.trim().toLowerCase() === 'false' || vN.trim().toLowerCase() === 'off');
+        mN[key] = !!vN;
+      });
+      ['quiet_start','quiet_end'].forEach(function(key){
+        if(body[key] === undefined) return;
+        var vN = String(body[key] || '').trim();
+        if(vN && !/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(vN)) throw new Error('時刻は「21:00」のように 入れてください');
+        mN[key] = vN || (key === 'quiet_start' ? '21:00' : '07:00');
+      });
+      db.version++; this.persist();
+      msg = '通知設定を保存しました';
+    }
     else if(p === '/api/bonus/run'){
       var bTarget = body.child_id;
       var bAll = (bTarget == null || bTarget === '' || Number(bTarget) === 0);
@@ -2572,8 +2667,8 @@ LocalStore.prototype.request = function(method, path, body){
             if(k < dateKey(bp.start) || k > dateKey(bp.end)) return;
             bt += pointsTenths(l.points);
           });
-          amt = bonusAmount(bKind, bt, gradeOf(c), c.base_salary);
-          rowLabel = bonusLabelText(bKind, bt, gradeOf(c)) + (bNote ? '（' + bNote + '）' : '');
+          amt = bonusAmount(bKind, bt, gradeOf(c), c.base_salary, childBonusCfg(c));
+          rowLabel = bonusLabelText(bKind, bt, gradeOf(c), childBonusCfg(c)) + (bNote ? '（' + bNote + '）' : '');
         } else {
           amt = bAmount == null ? Number(c.bonus_amount || 0) : bAmount;
           rowLabel = bLabel;
@@ -2718,7 +2813,7 @@ var ui = {
   kidUnlocked:null, kidLastTouch:0,
   pendingView:false, bulkDirty:false, draft:{},
   family:null, familyVerified:false, keepLogin:false, pendingUid:null,
-  papaView:'top', papaChildId:null,
+  papaView:'top', papaChildId:null, papaSeg:'daily',
   adminName:'', adminIcon:'', seenResolved:{}, seenResolvedReady:false,
   bannerDismissed:null, kidNotifyOn:false
 };
@@ -2779,6 +2874,7 @@ function applyState(st){
   if(ui.kidUnlocked && !S.children.some(function(c){ return c.id === ui.kidUnlocked; })) ui.kidUnlocked = null;
   noticeNewPending(prev, st);
   noticeResolved(prev, st);
+  noticePayments(prev, st);
   var sc = S.scan;
   if(sc && sc.active && sc.child_id && Date.now() > ui.noAutoSwitchUntil &&
      (!prev || !prev.scan || prev.scan.ts !== sc.ts)){
@@ -2797,9 +2893,69 @@ function applyState(st){
   render();
 }
 
+/* 入金のおしらせ（基本給・利息・ボーナス）。その子のページを開いているときに届く。 */
+function noticePayments(prev, st){
+  if(!prev || !ui.kidUnlocked) return;
+  var c = childById(ui.kidUnlocked);
+  if(!c) return;
+  var before = null;
+  (prev.children || []).forEach(function(x){ if(x.id === c.id) before = x; });
+  if(!before) return;
+  var events = [];
+  if(!before.salary_paid && c.salary_paid) events.push('おしごと代（基本給）');
+  if(!before.interest_paid && c.interest_paid) events.push('パパバンクの利息');
+  if(!before.bonus_paid && c.bonus_paid) events.push('ボーナス');
+  /* 今すぐボーナスなどの手動入金（新しい履歴）も ひろう */
+  var topId = (before.recent && before.recent[0] ? Number(before.recent[0].id) : 0);
+  (c.recent || []).forEach(function(r){
+    if(Number(r.id) > topId && r.kind === 'bonus' && !r.reverted) events.push('ボーナス');
+  });
+  if(!events.length) return;
+  var uniq = [];
+  events.forEach(function(x){ if(uniq.indexOf(x) < 0) uniq.push(x); });
+  var text = '💰 ' + uniq.join('と') + 'が パパバンクに入金されたよ！';
+  if(!notifyGated('kid_payment')) return;
+  toast(text, 'ok');
+  if(ok_web_notify_allowed()) browserNotify('💰 入金のおしらせ', text, {tag:'papabank-payment'});
+  vibrate([14,40,14]);
+}
+
+function ok_web_notify_allowed(){
+  try{ return ('Notification' in window) && Notification.permission === 'granted'; }catch(e){ return false; }
+}
+
 /* ------------------------------------------------------------------ */
 /* 承認待ちのおしらせ（SSE + ブラウザ通知）                            */
 /* ------------------------------------------------------------------ */
+/* ---- 通知設定のゲート（Admin設定の「🔔 通知設定」） ---- */
+function notifyCfg(){
+  return (S && S.notify) || {notify_admin_pending:true, notify_kid_result:true,
+                             notify_kid_payment:true, quiet_enabled:false,
+                             quiet_start:'21:00', quiet_end:'07:00'};
+}
+function parseHHMM(v){
+  var m = String(v || '').match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+function isQuietNow(){
+  var n = notifyCfg();
+  if(!n.quiet_enabled) return false;
+  var a = parseHHMM(n.quiet_start), b = parseHHMM(n.quiet_end);
+  if(a == null || b == null) return false;
+  var now = new Date();
+  var cur = now.getHours() * 60 + now.getMinutes();
+  if(a === b) return true;            /* 同じ時刻 = じゅう日ミュート */
+  if(a < b) return cur >= a && cur < b;
+  return cur >= a || cur < b;         /* 日をまたぐ（21:00→07:00 など） */
+}
+function notifyGated(kind){
+  var n = notifyCfg();
+  if(kind === 'admin_pending' && !n.notify_admin_pending) return false;
+  if(kind === 'kid_result' && !n.notify_kid_result) return false;
+  if(kind === 'kid_payment' && !n.notify_kid_payment) return false;
+  return !isQuietNow();
+}
+
 function noticeNewPending(prev, st){
   var nowN = st.pending_count || 0;
   var prevN = prev ? (prev.pending_count || 0) : nowN;
@@ -2809,6 +2965,7 @@ function noticeNewPending(prev, st){
   var fresh = (st.pending || []).filter(function(p){ return !prevIds[p.id]; });
   var p = fresh[0];
   if(!p) return;
+  if(!notifyGated('admin_pending')) return;   /* 申請の通知OFF・おやすみ時間中は 音もポップアップも出さない */
   var text = (p.child_name || '') + ' が「' + (p.label || '') + '」' + yen(p.amount) + ' を押したよ';
   toast('🔔 ' + text, 'ok');
   if(ui.adminAuthed){
@@ -3088,7 +3245,8 @@ function renderBanner(){
   if(!el) return;
   var list = (S && S.pending) || [];
   /* こどものページをひらいているときは、こどもに 承認ボタンを見せない */
-  if(!ui.adminAuthed || ui.kidUnlocked || !list.length || ui.bannerDismissed === list[0].id){
+  if(!ui.adminAuthed || ui.kidUnlocked || !list.length || ui.bannerDismissed === list[0].id
+     || !notifyGated('admin_pending')){
     el.className = 'pending-banner';
     el.innerHTML = '';
     return;
@@ -3132,11 +3290,17 @@ function noticeResolved(prev, st){
   if(!mine.length) return;
   var r = mine[0];
   var ok = r.status === 'approved';
+  var quietResult = !notifyGated('kid_result');   /* 結果通知OFF・おやすみ時間中 */
+
   var text = ok
     ? '🎉 パパが「' + r.label + '」(+' + yen(r.amount) + ') を しょうにんしたよ！'
     : (r.status === 'rejected'
         ? '❌ 「' + r.label + '」は みとめられなかったよ'
         : '「' + r.label + '」の しんせいを とりけしたよ');
+  if(quietResult){
+    render();
+    return;
+  }
   toast(text, ok ? 'ok' : 'err');
   if(ok){ confetti(); vibrate([12,30,12,30,12]); }
   if(ui.kidNotifyOn) browserNotify(ok ? '🎉 しょうにん されたよ！' : '❌ ざんねん…', text, {tag:'papabank-result'});
@@ -3586,7 +3750,7 @@ function pointsCardHTML(c){
   }
   var meta = '';
   if(isAnnual){
-    meta = '計数 ' + fmtFactor(cur.factor) + '（点数' + Number(cur.point_coef).toFixed(1) +
+    meta = '係数 ' + fmtFactor(cur.factor) + '（点数' + Number(cur.point_coef).toFixed(1) +
       ' ＋ 評定' + Number(cur.grade_coef).toFixed(1) + ' を 平均）';
   }
   return '<section class="card points-card">' +
@@ -3751,7 +3915,7 @@ function childPointsLine(c){
   }
   return '<div class="kid-points">🏆 ' + one('first_half', '上半期') + ' ／ ' +
     one('second_half', '下半期') + ' ／ ' + one('annual', '年間') +
-    (p.annual ? '（計数' + fmtFactor(p.annual.factor) + '）' : '') + '</div>';
+    (p.annual ? '（係数' + fmtFactor(p.annual.factor) + '）' : '') + '</div>';
 }
 
 /* 点数ルールの 段（120点以上 ×2.0 ／ 70〜119.9点 ×1.5 …） */
@@ -3770,7 +3934,8 @@ function tierText(tiers, suffix){
 }
 
 /* 点数の段（しきい値と 倍率・係数）の入力行。数字は ぜんぶ あとから 変えられる。 */
-function ruleRowsHTML(key, tiers, valueKey, minUnit){
+function ruleRowsHTML(key, tiers, valueKey, minUnit, prefix){
+  var pfx = prefix || 'rule';
   var out = '';
   for(var i=0;i<4;i++){
     var t = tiers[i] || [0, 1];
@@ -3779,14 +3944,27 @@ function ruleRowsHTML(key, tiers, valueKey, minUnit){
     out += '<span class="be-rank">' + (i+1) + '</span>' +
       '<input type="number" inputmode="decimal" min="0" step="0.1" value="' + Number(t[0]).toFixed(1) + '"' +
         (last ? ' disabled aria-disabled="true"' : '') +
-        ' data-field="rule_' + key + '_' + i + '_min" aria-label="' + (i+1) + '段目のしきい値">' +
+        ' name="' + pfx + '_' + key + '_' + i + '_min" data-field="' + pfx + '_' + key + '_' + i + '_min"' +
+        ' aria-label="' + (i+1) + '段目のしきい値">' +
       '<span class="be-unit">' + (last ? minUnit + '未満' : minUnit + '以上') + '</span>' +
       '<input type="number" inputmode="decimal" min="0" step="0.1" value="' + Number(t[1]).toFixed(1) + '"' +
-        ' data-field="rule_' + key + '_' + i + '_val" aria-label="' + (i+1) + '段目の' +
+        ' name="' + pfx + '_' + key + '_' + i + '_val" data-field="' + pfx + '_' + key + '_' + i + '_val"' +
+        ' aria-label="' + (i+1) + '段目の' +
         (valueKey === 'mult' ? '倍率' : '係数') + '">' +
       '<span class="be-unit">' + unit + '</span>';
   }
   return out;
+}
+
+function cfgArray(list){
+  var out = ((list || []).slice(0, 4)).map(function(t){ return [t[0], t[1]]; });
+  while(out.length < 4) out.push([0, 1]);
+  return out;
+}
+
+/* その子の ボーナス数値を 画面用の配列に（個別設定がなければ標準ルール） */
+function childRulesCfg(c){
+  return c && c.bonus_rules ? normalizeBonusCfg(c.bonus_rules) : bonusCfg();
 }
 
 /* 子ごとの いまの点数と 予想ボーナス（管理画面のボーナスカード） */
@@ -3800,9 +3978,9 @@ function bonusPointsTableHTML(){
       '<span class="pt-cell">上半期 <b>' + fmtPoints(pointsTenths(fh.points)) + '点</b> → ' + yen(fh.amount) + '</span>' +
       '<span class="pt-cell">下半期 <b>' + fmtPoints(pointsTenths(sh.points)) + '点</b> → ' + yen(sh.amount) + '</span>' +
       '<span class="pt-cell">年間 <b>' + fmtPoints(pointsTenths(an.points)) + '点</b> → 🎍' + yen(an.amount) +
-        '（計数' + fmtFactor(an.factor) + '）</span></div>';
+        '（係数' + fmtFactor(an.factor) + '）</span></div>';
   }).join('');
-  return '<div class="pt-table"><div class="pt-head">いまの点数と 予想ボーナス（評定平均は「こどもたち」で入力）</div>' + rows + '</div>';
+  return '<div class="pt-table"><div class="pt-head">いまの点数と 予想ボーナス（評定平均は ✏️ の 子ども設定で入力）</div>' + rows + '</div>';
 }
 
 function bonusMaster(){ return !!(S && S.bonus && S.bonus.master !== false); }
@@ -3818,7 +3996,7 @@ function bonusRoundRow(kind){
   '</label>';
 }
 
-function bonusCardHTML(){
+function bonusSettingsHTML(){
   var b = S.bonus || {master:false, enabled:false, months:[], label:'なし', next:null,
                       amount_default:BONUS_AMOUNT_DEFAULT, rounds:{}, rules:{}};
   var master = (b.master !== false);
@@ -3832,57 +4010,18 @@ function bonusCardHTML(){
     return '<section class="section">' +
       '<div class="section-head"><h2>🎁 ボーナス</h2><span class="muted">つかう／つかわない</span></div>' +
       '<div class="card">' + toggle +
-        '<p class="fineprint" style="margin-bottom:0">OFF のあいだは、お手伝いの点数・ボーナス・お年玉の 計算や 支給は しません。こども画面の「いまの おてつだい点数」や「つぎの ボーナス」も 出ません。ON にすると 下の設定項目が 出てきます。</p>' +
+        '<p class="fineprint" style="margin-bottom:0">OFF のあいだは、お手伝いの点数・ボーナス・お年玉の 計算や 支給は しません。こども画面の「いまの おてつだい点数」や「つぎの ボーナス」も 出ません。ON にすると 支給する回が 選べます。</p>' +
       '</div>' +
     '</section>';
   }
   var roundRows = BONUS_KINDS.map(bonusRoundRow).join('');
-  var firstEditor = true;
-  var editors = BONUS_KINDS.map(function(kind){
-    var rule = BONUS_RULES[kind];
-    var on = !!(b.rounds && b.rounds[kind]);
-    if(!on) return '';
-    var tiers = ((b.rules && b.rules[kind] && b.rules[kind].tiers) || []).map(function(t){
-      return [Number(t.min), Number(t.mult)];
-    });
-    while(tiers.length < 4) tiers.push([0, 1]);
-    var op = firstEditor ? ' open' : '';
-    firstEditor = false;
-    return '<details class="be-block"' + op + '>' +
-      '<summary>' + rule.emoji + ' ' + rule.label +
-        '<span class="be-when">' + rule.period_label + ' の点数 → ' + rule.pay_month + '月の支払日</span></summary>' +
-      '<div class="be-grid">' + ruleRowsHTML(kind, tiers, 'mult', '点') + '</div>' +
-    '</details>';
-  }).join('');
-  var coefOn = activeCount > 0;
-  var coefBlock = '';
-  if(coefOn){
-    var pT = ((b.rules && b.rules.point_coef) || []).map(function(t){ return [Number(t.min), Number(t.coef)]; });
-    var gT = ((b.rules && b.rules.grade_coef) || []).map(function(t){ return [Number(t.min), Number(t.coef)]; });
-    while(pT.length < 4) pT.push([0, 1]);
-    while(gT.length < 4) gT.push([0, 1]);
-    coefBlock = '<details class="be-block">' +
-      '<summary>🎍 お年玉の計数（2つを 平均）<span class="be-when">お年玉の金額に かけます</span></summary>' +
-      '<div class="be-sub">① 年間お手伝い点数の係数</div>' +
-      '<div class="be-grid">' + ruleRowsHTML('point_coef', pT, 'coef', '点') + '</div>' +
-      '<div class="be-sub">② 年間の評定平均（%）の係数</div>' +
-      '<div class="be-grid">' + ruleRowsHTML('grade_coef', gT, 'coef', '%') + '</div>' +
-      '<div class="be-note">計数 =（① ＋ ②）÷ 2。お年玉 = 基本給 × 年間倍率 × 計数（1円未満切り捨て）。</div>' +
-    '</details>';
-  }
   var nextLine = b.next
     ? 'つぎのボーナス: <b>' + esc(b.next.pay_label || b.next.month_label) + '</b>' +
-      (b.next.kind_label ? '（' + esc(b.next.kind_label) + '）' : '') + ' に 自動で入金' +
-      (b.next.rule ? '<br><span class="muted">数える期間: ' + esc(b.next.rule) + '</span>' : '')
+      (b.next.kind_label ? '（' + esc(b.next.kind_label) + '）' : '') + ' に 自動で入金'
     : 'いまは 支給する回が ありません（下のチェックで 選んでください）';
-  var kidOpts = '<option value="0">全員</option>' + S.children.map(function(c){
-    var p = c.points || {};
-    return '<option value="' + c.id + '">' + esc(c.emoji) + ' ' + esc(c.name) +
-      (p.current ? '（いま ' + fmtPoints(pointsTenths(p.current.points)) + '点）' : '') + '</option>';
-  }).join('');
   return '<section class="section">' +
     '<div class="section-head"><h2>🎁 ボーナス</h2><span class="muted">' +
-      (activeCount ? '年' + activeCount + '回・点数で自動計算' : '支給する回を えらんでください') + '</span></div>' +
+      (activeCount ? '年' + activeCount + '回' : '支給する回を えらんでください') + '</span></div>' +
     '<div class="card">' +
       toggle +
       '<div class="round-box"><div class="round-head">支給する回（' + activeCount + '回）</div>' + roundRows +
@@ -3898,18 +4037,31 @@ function bonusCardHTML(){
             '<option value="12">年1回（下半期のみ）</option>' +
           '</select></label>' +
       '</div>' +
-      '<div class="sched-info" style="margin-top:10px">' + nextLine +
-        '<br>金額は <b>基本給 × 倍率</b>（お年玉は さらに 計数）で 自動計算されます。手で金額を決めたいときは 下のフォームで。</div>' +
-      (editors ? '<div class="bonus-rules">' + editors + coefBlock +
-        '<div class="br-note">ボーナスは <b>基本給 × 倍率</b>。数字は ここで 自由に変えられます（こどもごとの 基本給・評定平均は「こどもたち」で）。</div>' +
-        '<button class="btn ghost block" type="button" data-act="rules-reset" style="margin-top:10px">↩️ 点数ルールを 初期値に戻す</button>' +
-        '<p class="fineprint" style="margin-top:6px">押すと すぐに 初期値に もどります（保存も 自動）。</p>' +
-      '</div>' : '') +
-      '<p class="fineprint" style="margin-bottom:0">回のチェックは 下の「💾 変更を一括保存」で 保存されます。</p>' +
+      '<div class="sched-info" style="margin-top:10px">' + nextLine + '</div>' +
+      '<p class="fineprint" style="margin-bottom:0">回のチェックは 下の「💾 変更を一括保存」で 保存されます。' +
+        '<br>金額のルール（しきい値・倍率・お年玉の係数）は、こども一覧の <b>✏️ 子ども設定</b> で 子どもごとに 決められます。</p>' +
     '</div>' +
-    (activeCount ? '<div class="card" style="margin-top:12px">' + bonusPointsTableHTML() + '</div>' : '') +
-    '<div class="card" style="margin-top:12px">' +
-      '<div class="card-head"><h2>🎁 今すぐボーナスを支給</h2></div>' +
+  '</section>';
+}
+
+/* 日常管理の「今すぐボーナス」（ふだん使う 支給だけを ここに） */
+function bonusGiveHTML(){
+  if(!bonusMaster()) return '';
+  var b = S.bonus || {};
+  var kidOpts = '<option value="0">全員</option>' + S.children.map(function(c){
+    var p = c.points || {};
+    return '<option value="' + c.id + '">' + esc(c.emoji) + ' ' + esc(c.name) +
+      (p.current ? '（いま ' + fmtPoints(pointsTenths(p.current.points)) + '点）' : '') + '</option>';
+  }).join('');
+  var nextLine = b.next
+    ? 'つぎのボーナス: <b>' + esc(b.next.pay_label || b.next.month_label) + '</b>' +
+      (b.next.kind_label ? '（' + esc(b.next.kind_label) + '）' : '') + ' に 自動で入金'
+    : '';
+  return '<section class="section">' +
+    '<div class="section-head"><h2>🎁 今すぐボーナスを支給</h2>' +
+      (b.enabled ? '<span class="muted">年' + Number(b.count || 0) + '回・自動</span>' : '') + '</div>' +
+    '<div class="card">' +
+      (nextLine ? '<div class="sched-info" style="margin:0 0 10px">' + nextLine + '</div>' : '') +
       '<form data-form="bonus">' +
         '<div class="field-row">' +
           '<label class="field"><span>だれに</span><select name="child_id">' + kidOpts + '</select></label>' +
@@ -3925,39 +4077,113 @@ function bonusCardHTML(){
         '<label class="field"><span>入金先</span><select name="target">' +
           '<option value="savings">パパバンク</option><option value="wallet">つかえるお金</option></select></label>' +
         '<button class="btn mint block" type="submit">🎁 ボーナスを支給する</button>' +
-        '<p class="fineprint">「点数で計算」を選ぶと、その年の 集計期間の 承認済みお手伝いの点数から 支給額を計算します（テスト用・設定月の自動支給とは別に、何度でも試せます）。金額を入れると その金額で支給します。</p>' +
+        '<p class="fineprint">「点数で計算」を選ぶと、その年の 集計期間の 承認済みお手伝いの点数から 支給額を計算します（設定月の自動支給とは別に、何度でも試せます）。金額を入れると その金額で支給します。</p>' +
       '</form>' +
     '</div>' +
+    (b.enabled
+      ? '<div class="card" style="margin-top:12px">' + bonusPointsTableHTML() + '</div>'
+      : '') +
   '</section>';
 }
 
 function notifyCardHTML(){
+  var n = notifyCfg();
   var perm = 'default';
   try{ perm = ('Notification' in window) ? Notification.permission : 'unsupported'; }catch(e){ perm = 'unsupported'; }
-  var label = perm === 'granted' ? '🔔 スマホ通知は ON です'
+  var label = perm === 'granted' ? '🔔 この端末の通知は 許可済み'
     : (perm === 'denied' ? '🔕 通知がブロックされています（ブラウザの設定から許可してね）'
-       : (perm === 'unsupported' ? 'この端末は通知に未対応です' : '🔔 スマホ通知をONにする'));
-  var btn = (perm === 'granted' || perm === 'denied' || perm === 'unsupported')
-    ? '<button class="btn soft block" disabled>'+esc(label)+'</button>'
-    : '<button class="btn soft block" data-act="notify-on">'+esc(label)+'</button>';
+       : (perm === 'unsupported' ? 'この端末はブラウザ通知に未対応です' : '🔔 この端末の通知を許可する'));
+  var permBtn = (perm === 'granted' || perm === 'denied' || perm === 'unsupported')
+    ? '<button class="btn soft block" disabled>' + esc(label) + '</button>'
+    : '<button class="btn soft block" data-act="notify-on">' + esc(label) + '</button>';
+  function sw(id, name, on, note){
+    return '<label class="switch-row">' +
+      '<input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '>' +
+      '<span class="switch-name">' + name + '</span>' +
+      '<em class="switch-state' + (on ? ' on' : '') + '">' + (on ? 'ON' : 'OFF') + '</em>' +
+    '</label>' + (note ? '<p class="fineprint" style="margin:4px 2px 0">' + note + '</p>' : '');
+  }
   var pushBlock = (MODE === 'offline')
     ? '<p class="fineprint">外部への通知（ntfy / Discord など）は サーバー版（Zero 2 W）だけで使えます。</p>'
     : '<label class="field"><span>外部プッシュ通知URL（ntfy / Discord Webhook など）</span>' +
-        '<input id="push-url" name="push_url" value="'+esc(ui.pushUrl||'')+'" placeholder="https://ntfy.sh/your-topic" autocomplete="off">' +
+        '<input id="push-url" name="push_url" value="' + esc(ui.pushUrl || '') + '" placeholder="https://ntfy.sh/your-topic" autocomplete="off">' +
       '</label>' +
       '<div class="data-row">' +
         '<button class="btn ghost flex" data-act="push-save">URLを保存</button>' +
         '<button class="btn ghost flex" data-act="push-test">テスト送信</button>' +
       '</div>' +
-      '<p class="fineprint">ボタンが押された瞬間に、サーバーからこのURLへ通知します（送れなくても記録は残ります）。' +
-        (S.push && S.push.enabled ? ' いまは ON です。' : ' いまは未設定（OFF）です。') + '</p>';
-  return '<section class="section">' +
-    '<div class="section-head"><h2>おしらせ（通知）</h2><span class="muted">ボタンが押されたら</span></div>' +
-    '<div class="card">' + btn +
+      '<p class="fineprint">お手伝いの申請がきた瞬間に、サーバーからこのURLへ通知します（送れなくても記録は残ります）。' +
+        (S.push && S.push.enabled ? ' いまは ON です。' : ' いまは未設定（OFF）です。') +
+        ' 将来アプリ化（APK）したときは Firebase通知に切りかえる予定です。</p>';
+  return '<section class="section" id="notify-settings">' +
+    '<div class="section-head"><h2>🔔 通知設定</h2><span class="muted">家族みんなの設定</span></div>' +
+    '<div class="card">' +
+      '<div class="card-head"><h2>おしらせの ON / OFF</h2></div>' +
+      sw('notify-admin-pending', '🙋 お手伝い申請の通知（管理者向け）', n.notify_admin_pending !== false,
+         'こどもが申請した瞬間に、この画面のポップアップと通知でおしらせします。') +
+      '<div class="divider"></div>' +
+      sw('notify-kid-result', '✅ 承認・否認の結果通知（子ども向け）', n.notify_kid_result !== false,
+         'こどものページに「しょうにんしたよ」のおしらせが出ます。') +
+      '<div class="divider"></div>' +
+      sw('notify-kid-payment', '💰 入金のおしらせ（基本給・利息・ボーナス／子ども向け）', n.notify_kid_payment !== false,
+         '支払日の自動入金や「今すぐボーナス」のときに、その子のページへおしらせします。') +
+      '<div class="divider"></div>' +
+      '<div class="card-head"><h2>🌙 おやすみ時間帯（ミュート）</h2></div>' +
+      '<label class="switch-row">' +
+        '<input type="checkbox" id="notify-quiet"' + (n.quiet_enabled ? ' checked' : '') + '>' +
+        '<span class="switch-name">この時間帯は 通知を止める</span>' +
+        '<em class="switch-state' + (n.quiet_enabled ? ' on' : '') + '">' + (n.quiet_enabled ? 'ON' : 'OFF') + '</em>' +
+      '</label>' +
+      '<div class="field-row" style="margin-top:8px">' +
+        '<label class="field"><span>はじめ</span><input type="time" id="notify-quiet-start" value="' + esc(n.quiet_start || '21:00') + '"></label>' +
+        '<label class="field"><span>おわり</span><input type="time" id="notify-quiet-end" value="' + esc(n.quiet_end || '07:00') + '"></label>' +
+      '</div>' +
+      '<p class="fineprint">夜中（例 21:00→07:00）は ポップアップ・ブラウザ通知・外部通知を止めます（日をまたいでOK）。履歴や画面のバッジは そのまま残ります。</p>' +
+    '</div>' +
+    '<div class="card" style="margin-top:12px">' +
+      '<div class="card-head"><h2>この端末と 外部への通知</h2></div>' +
+      permBtn +
+      '<button class="btn soft block" data-act="notify-test" style="margin-top:8px">🔊 テスト通知を送る</button>' +
       '<p class="fineprint">この画面をひらいたままなら、承認待ちが届いた瞬間にトーストとバッジで知らせます。</p>' +
       '<div class="divider"></div>' + pushBlock +
     '</div>' +
   '</section>';
+}
+
+/* ------------------------------------------------------------------ */
+/* 管理画面（📋 日常管理 / ⚙️ Admin設定）                              */
+/*   ・日常管理 … 承認待ち・今月のサマリー・こども一覧・最近の履歴・今すぐボーナス
+/*   ・Admin設定 … 締め日/支払日・ボーナス設定・こども一覧（＋追加）
+/*                  お手伝いメニュー・管理者・ファミリー・通知・NFC・テスト・初期化
+/*   こども1人ぶんの設定（名前・基本給・月利・評定平均・ボーナス基準額・
+/*   パスワード・NFC・個別ボーナス数値）は ✏️ の「子ども設定」モーダルだけ。
+/* ------------------------------------------------------------------ */
+function papaSegHTML(seg){
+  function btn(key, ico, label){
+    return '<button type="button" role="tab" aria-selected="' + (seg === key ? 'true' : 'false') + '"' +
+      ' class="' + (seg === key ? 'on' : '') + '" data-act="papa-seg" data-seg="' + key + '">' +
+      '<span class="ps-ico">' + ico + '</span>' + label + '</button>';
+  }
+  return '<div class="papa-seg" role="tablist" aria-label="管理画面の切りかえ">' +
+    btn('daily', '📋', '日常管理') + btn('settings', '⚙️', 'Admin設定') +
+  '</div>';
+}
+
+function papaHeadHTML(seg){
+  var sub = (seg === 'settings')
+    ? '締め日・ボーナス・メニュー・メンバーの設定'
+    : monthLabel(S.month) + ' ・ こども ' + S.children.length + '人';
+  return '<div class="papa-head">' +
+    '<div style="display:flex;align-items:flex-start;gap:10px">' +
+      '<div style="flex:1"><h2>管理画面' +
+        (seg === 'settings' ? '<span class="ph-badge">Admin設定</span>' : '') + '</h2>' +
+        '<p>' + esc(sub) + '</p></div>' +
+      '<div class="papa-head-btns">' +
+        '<button class="btn soft" data-act="tab" data-tab="kid" style="padding:8px 11px;font-size:11.5px">← だれが つかう？</button>' +
+        '<button class="btn soft" data-act="admin-lock" style="padding:8px 11px;font-size:11.5px">🔒 ロックする</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
 }
 
 function papaHTML(){
@@ -3968,146 +4194,169 @@ function papaHTML(){
     if(pc) return papaChildHTML(pc);
     ui.papaView = 'top';
   }
-  var t = S.totals;
+  var seg = (ui.papaSeg === 'settings') ? 'settings' : 'daily';
+  return '' + offlineBanner() + papaHeadHTML(seg) + papaSegHTML(seg) +
+    (seg === 'settings' ? papaSettingsHTML() : papaDailyHTML());
+}
 
-  var kids = S.children.map(function(c){
-    var pwTag = !c.kid_pw_enabled ? '<span class="pwtag off">🔑 なし</span>'
-      : (c.kid_pw_is_default ? '<span class="pwtag">🔑 初期</span>' : '<span class="pwtag">🔑 設定済</span>');
-    return '<div class="kid-row" data-bulk-kid="'+c.id+'">' +
-      '<div class="avatar sm" style="background:'+mixWhite(c.color,.8)+'">'+esc(c.emoji)+'</div>' +
+/* こども一覧（1人1行のサマリー）。設定は ✏️ の 子ども設定モーダルへ。 */
+function kidsSummaryHTML(){
+  var rows = S.children.map(function(c){
+    var pend = Number(c.pending_count || 0);
+    return '<div class="kid-row kid-slim" data-daily-kid="' + c.id + '">' +
+      '<div class="avatar sm" style="background:' + mixWhite(c.color, .8) + '">' + esc(c.emoji) + '</div>' +
       '<div class="kid-info">' +
-        '<input class="ki-name" data-field="name" value="'+esc(c.name)+'" maxlength="20" aria-label="名前">' +
-        '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:5px">基本給' +
-          '<input class="ki-salary" data-field="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'" aria-label="基本給">円/月</div>' +
-        '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">月利' +
-          '<input class="ki-salary" data-field="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+rateOf(c)+'" aria-label="月利（%）">％</div>' +
-        (bonusMaster()
-          ? '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">評定平均' +
-              '<input class="ki-salary" data-field="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'" aria-label="評定平均（%）">％</div>'
-          : '') +
-        '<div class="kid-sub" style="display:flex;align-items:center;gap:4px;margin-top:4px">ボーナス基準' +
-          '<input class="ki-salary" data-field="bonus_amount" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="'+Number(c.bonus_amount||0)+'" aria-label="ボーナス金額（円）">円/回</div>' +
-        '<div class="kid-sub" style="display:flex;align-items:center;gap:5px;margin-top:4px">' +
-          '<input class="ki-pw" data-field="kid_password" maxlength="20" autocomplete="off" placeholder="新しいパスワード（変更するとき）" aria-label="子どもパスワード">' +
-          pwTag + '</div>' +
+        '<div class="ks-name">' + esc(c.name) +
+          (pend ? '<span class="ks-pend">⏳ ' + pend + '</span>' : '') + '</div>' +
+        '<div class="ks-sub">月利' + rateOf(c) + '% ・ 基本給 ' + yen(c.base_salary) + '/月' +
+          (bonusMaster() ? ' ・ ボーナス ' + yen(c.bonus_amount || 0) + '/回' : '') + '</div>' +
       '</div>' +
-      '<div class="kid-money">'+yen(c.wallet)+'<small>バンク '+yen(c.savings)+'</small></div>' +
+      '<div class="kid-money">' + yen(c.wallet) + '<small>バンク ' + yen(c.savings) + '</small></div>' +
       '<div class="row-btns">' +
-        '<button class="mini primary" data-act="papa-child" data-id="'+c.id+'">👀 詳細</button>' +
-        '<button class="icon-btn" data-act="sheet" data-sheet="child" data-id="'+c.id+'" aria-label="設定">✏️</button>' +
+        '<button class="mini primary" data-act="papa-child" data-id="' + c.id + '" aria-label="' + esc(c.name) + 'の詳細">👀 詳細</button>' +
+        '<button class="icon-btn" data-act="sheet" data-sheet="child" data-id="' + c.id + '" aria-label="' + esc(c.name) + 'の設定">✏️</button>' +
       '</div>' +
     '</div>' + (bonusMaster() ? childPointsLine(c) : '');
   }).join('');
+  return '<section class="section">' +
+    '<div class="section-head"><h2>こどもたち</h2>' +
+      '<span class="muted">' + S.children.length + '人</span>' +
+    '</div>' +
+    '<div class="card">' + rows + '</div>' +
+    '<p class="ph-note">「👀 詳細」で お金・履歴・承認待ち、「✏️」で 名前・基本給・月利・パスワードを 変えられます。</p>' +
+  '</section>';
+}
 
-  var unreg = (S.unregistered||[]).map(function(u){
-    var btns = S.children.map(function(c){
-      return '<button data-act="bind" data-uid="'+esc(u.uid)+'" data-cid="'+c.id+'">'+esc(c.emoji)+' '+esc(c.name)+'</button>';
-    }).join('');
-    return '<div class="unreg-row"><span class="uid">'+esc(u.uid)+'</span>' +
-      '<span class="muted" style="font-size:10.5px">'+Math.round(u.age/60)+'分前</span>' +
-      '<span class="bind-btns">'+btns+'</span></div>';
-  }).join('');
-  var unregBox = (S.unregistered && S.unregistered.length)
-    ? '<div class="unreg"><div class="unreg-title">はじめてのタグがきました。だれのタグか選んでね</div>'+unreg+'</div>'
-    : '<p class="fineprint">まだ登録されていないタグはありません。登録したいタグをZero 2 Wにかざすと、ここに出てきます。</p>';
+function paydayLineHTML(){
+  var s = S.schedule || {};
+  if(!s.next_pay_label) return '';
+  return '<p class="ph-note">つぎの支払い: <b>' + esc(s.next_pay_label) + '</b>' +
+    (s.next_close_label ? '（締め ' + esc(s.next_close_label) + '）' : '') +
+    (s.due ? ' <span style="color:#C2542A">● まだ入金されていません</span>' : '') + '</p>';
+}
 
-  var tags = S.children.map(function(c){
-    return '<div class="tag-row"><span class="who">'+esc(c.emoji)+' '+esc(c.name)+'</span>' +
-      (c.nfc_uid
-        ? '<span class="tag-uid">'+esc(c.nfc_uid)+'</span><span class="spacer"></span>' +
-          '<button class="mini danger" data-act="cleartag" data-id="'+c.id+'">解除</button>'
-        : '<span class="muted" style="font-size:11px">未登録</span><span class="spacer"></span>' +
-          '<button class="mini primary" data-act="sheet" data-sheet="child" data-id="'+c.id+'">登録</button>') +
-    '</div>';
-  }).join('');
+function recentActivityHTML(){
+  var list = (S.activity || []).slice(0, 8);
+  var rows = list.length
+    ? list.map(function(r){ return histRow(r, true); }).join('')
+    : '<div class="empty"><span class="big">🌱</span>まだ記録がありません</div>';
+  return '<section class="section">' +
+    '<div class="section-head"><h2>最近の履歴</h2>' +
+      '<button class="link" data-act="history">すべて見る</button></div>' +
+    '<div class="card list">' + rows + '</div>' +
+  '</section>';
+}
 
-  var vtags = S.children.map(function(c){
-    return '<button class="vtag" data-act="vscan" data-uid="'+esc(c.nfc_uid||('DEMO'+c.id))+'">'+esc(c.emoji)+' '+esc(c.name)+'のタグ</button>';
-  }).join('') + '<button class="vtag ghost" data-act="vscan" data-uid="'+esc(ui.randomUid)+'">❓ 未登録タグ</button>';
+function papaDailyHTML(){
+  var t = S.totals;
+  return pendingCardHTML() +
+    '<div class="stat-grid" style="margin-top:12px">' +
+      '<div class="stat"><div class="stat-label">手元合計</div><div class="stat-val">' + yen(t.wallet) + '</div></div>' +
+      '<div class="stat"><div class="stat-label">パパバンク</div><div class="stat-val mint">' + yen(t.savings) + '</div></div>' +
+      '<div class="stat"><div class="stat-label">つぎの利息</div><div class="stat-val">+' + yen(t.interest_projected) + '</div></div>' +
+    '</div>' +
+    paydayLineHTML() +
+    kidsSummaryHTML() +
+    recentActivityHTML() +
+    bonusGiveHTML() +
+    '<div style="height:8px"></div>';
+}
 
+function papaSettingsHTML(){
+  return usersCardHTML() +
+    scheduleCardHTML() +
+    bonusSettingsHTML() +
+    choreMenuHTML() +
+    '<div class="bulk-bar bulk-bar-inline">' +
+      '<div class="bb-state' + (ui.bulkDirty ? ' dirty' : '') + '" id="bb-state">' +
+        (ui.bulkDirty ? '● 未保存の変更があります（下のボタンでまとめて保存）' : '未保存の変更はありません') + '</div>' +
+      '<button class="btn mint block" data-act="bulk-save">💾 変更を一括保存</button>' +
+      '<p class="bb-note">締め日/支払日・ボーナスの回・お手伝いの変更を まとめて保存します</p>' +
+    '</div>' +
+    familyCardHTML() +
+    notifyCardHTML() +
+    '<details class="section adv-tools">' +
+      '<summary><h2>🔧 その他のツール</h2><span class="muted">NFCタグ・テスト・お金のルール</span></summary>' +
+      '<div class="adv-body">' +
+        nfcTagsHTML() +
+        virtualDeviceHTML() +
+        moneyRulesHTML() +
+      '</div>' +
+    '</details>' +
+    dataCardHTML() +
+    '<div style="height:8px"></div>';
+}
+
+/* ---- Admin設定の 各カード ---- */
+function choreMenuHTML(){
   var editRows = S.chores.map(function(ch){
     var fixed = isFixedChore(ch);
-    return '<div class="chore-edit" data-bulk-chore="'+esc(ch.code)+'">' +
-      '<span class="ce-code">'+esc(ch.code)+'</span>' +
-      '<input class="ce-emoji" data-field="emoji" value="'+esc(ch.emoji)+'" maxlength="4" aria-label="アイコン">' +
-      '<input class="ce-label" data-field="label" value="'+esc(ch.label)+'" maxlength="20" aria-label="ラベル">' +
-      '<input class="ce-amt" data-field="amount" type="number" inputmode="numeric" min="0" step="1" value="'+Number(ch.amount)+'" aria-label="金額">' +
+    return '<div class="chore-edit" data-bulk-chore="' + esc(ch.code) + '">' +
+      '<span class="ce-code">' + esc(ch.code) + '</span>' +
+      '<input class="ce-emoji" data-field="emoji" value="' + esc(ch.emoji) + '" maxlength="4" aria-label="アイコン">' +
+      '<input class="ce-label" data-field="label" value="' + esc(ch.label) + '" maxlength="20" aria-label="ラベル">' +
+      '<input class="ce-amt" data-field="amount" type="number" inputmode="numeric" min="0" step="1" value="' + Number(ch.amount) + '" aria-label="金額">' +
       (bonusMaster()
-        ? '<span class="ce-pts-wrap"><input class="ce-pts" data-field="points" type="number" inputmode="decimal" min="0" max="1000" step="0.1" value="'+Number(ch.points||0)+'" aria-label="点数"><span class="ce-pts-unit">点</span></span>'
+        ? '<span class="ce-pts-wrap"><input class="ce-pts" data-field="points" type="number" inputmode="decimal" min="0" max="1000" step="0.1" value="' + Number(ch.points || 0) + '" aria-label="点数"><span class="ce-pts-unit">点</span></span>'
         : '') +
       (fixed
         ? '<span class="ce-fixed" title="リビングのボタンに つながっています">📌</span>'
-        : '<button type="button" class="ce-del" data-act="ask-delete-chore" data-code="'+esc(ch.code)+'" aria-label="このお手伝いを削除">🗑</button>') +
+        : '<button type="button" class="ce-del" data-act="ask-delete-chore" data-code="' + esc(ch.code) + '" aria-label="このお手伝いを削除">🗑</button>') +
     '</div>';
   }).join('');
-
-  return '' + offlineBanner() +
-  '<div class="papa-head">' +
-    '<div style="display:flex;align-items:flex-start;gap:10px">' +
-      '<div style="flex:1"><h2>管理画面</h2><p>'+monthLabel(S.month)+' ・ こども '+S.children.length+'人</p></div>' +
-      '<div class="papa-head-btns">' +
-        '<button class="btn soft" data-act="tab" data-tab="kid" style="padding:8px 11px;font-size:11.5px">← だれが つかう？</button>' +
-        '<button class="btn soft" data-act="admin-lock" style="padding:8px 11px;font-size:11.5px">🔒 ロックする</button>' +
-      '</div>' +
-    '</div>' +
-  '</div>' +
-  pendingCardHTML() +
-  '<div class="stat-grid" style="margin-top:12px">' +
-    '<div class="stat"><div class="stat-label">手元合計</div><div class="stat-val">'+yen(t.wallet)+'</div></div>' +
-    '<div class="stat"><div class="stat-label">パパバンク</div><div class="stat-val mint">'+yen(t.savings)+'</div></div>' +
-    '<div class="stat"><div class="stat-label">つぎの利息</div><div class="stat-val">+'+yen(t.interest_projected)+'</div></div>' +
-  '</div>' +
-
-  '<div class="bulk-scope">' +
-  '<section class="section">' +
-    '<div class="section-head"><h2>こどもたち</h2>' +
-      '<button class="mini primary" data-act="add-child">＋ こどもを追加</button></div>' +
-    '<div class="card">'+kids+'</div>' +
-    '<p class="fineprint" style="margin:8px 4px 0">「👀 詳細」で、その子1人の お金・履歴・承認待ちを パスワードなしで 見られます。</p>' +
-  '</section>' +
-
-  scheduleCardHTML() +
-
-  bonusCardHTML() +
-
-  '<section class="section">' +
+  return '<section class="section">' +
     '<div class="section-head"><h2>お手伝いメニュー</h2>' +
       '<button class="mini primary" data-act="add-chore" style="margin-left:auto">＋ お手伝いを追加</button></div>' +
-    '<div class="card">'+editRows+'</div>' +
+    '<div class="card">' + editRows + '</div>' +
     '<p class="fineprint" style="margin:8px 4px 0">A〜D は リビングのボタン（📌）に つながっているので けせません。入力は アイコン・名前・<b>金額</b>・<b>点数</b> の順です。E いこうは 🗑 で けせます。「＋ お手伝いを追加」と 🗑 は 押した すぐに 保存されます（名前・金額・点数の変更は「変更を一括保存」）。</p>' +
-  '</section>' +
+  '</section>';
+}
 
-  '<div class="bulk-bar">' +
-    '<div class="bb-state' + (ui.bulkDirty ? ' dirty' : '') + '" id="bb-state">' +
-      (ui.bulkDirty ? '● 未保存の変更があります（下のボタンでまとめて保存）' : '未保存の変更はありません') + '</div>' +
-    '<button class="btn mint block" data-act="bulk-save">💾 変更を一括保存</button>' +
-    '<p class="bb-note">こども・パスワード・締め日/支払日・お手伝いの変更を まとめて保存します</p>' +
-  '</div>' +
-  '</div>' +
-
-  notifyCardHTML() +
-
-  familyCardHTML() +
-
-  '<section class="section">' +
+function nfcTagsHTML(){
+  var unreg = (S.unregistered || []).map(function(u){
+    var btns = S.children.map(function(c){
+      return '<button data-act="bind" data-uid="' + esc(u.uid) + '" data-cid="' + c.id + '">' + esc(c.emoji) + ' ' + esc(c.name) + '</button>';
+    }).join('');
+    return '<div class="unreg-row"><span class="uid">' + esc(u.uid) + '</span>' +
+      '<span class="muted" style="font-size:10.5px">' + Math.round(u.age / 60) + '分前</span>' +
+      '<span class="bind-btns">' + btns + '</span></div>';
+  }).join('');
+  var unregBox = (S.unregistered && S.unregistered.length)
+    ? '<div class="unreg"><div class="unreg-title">はじめてのタグがきました。だれのタグか選んでね</div>' + unreg + '</div>'
+    : '<p class="fineprint">まだ登録されていないタグはありません。登録したいタグをZero 2 Wにかざすと、ここに出てきます。</p>';
+  var tags = S.children.map(function(c){
+    return '<div class="tag-row"><span class="who">' + esc(c.emoji) + ' ' + esc(c.name) + '</span>' +
+      (c.nfc_uid
+        ? '<span class="tag-uid">' + esc(c.nfc_uid) + '</span><span class="spacer"></span>' +
+          '<button class="mini danger" data-act="cleartag" data-id="' + c.id + '">解除</button>'
+        : '<span class="muted" style="font-size:11px">未登録</span><span class="spacer"></span>' +
+          '<button class="mini primary" data-act="sheet" data-sheet="child" data-id="' + c.id + '">登録</button>') +
+    '</div>';
+  }).join('');
+  return '<section class="section">' +
     '<div class="section-head"><h2>NFCタグ</h2><span class="muted">キーホルダーの登録</span></div>' +
     '<div class="card">' +
-      '<div class="tag-list">'+tags+'</div>' + unregBox +
+      '<div class="tag-list">' + tags + '</div>' + unregBox +
     '</div>' +
-  '</section>' +
+  '</section>';
+}
 
-  '<section class="section">' +
+function virtualDeviceHTML(){
+  var vtags = S.children.map(function(c){
+    return '<button class="vtag" data-act="vscan" data-uid="' + esc(c.nfc_uid || ('DEMO' + c.id)) + '">' + esc(c.emoji) + ' ' + esc(c.name) + 'のタグ</button>';
+  }).join('') + '<button class="vtag ghost" data-act="vscan" data-uid="' + esc(ui.randomUid) + '">❓ 未登録タグ</button>';
+  return '<section class="section">' +
     '<div class="section-head"><h2>仮想デバイス（テスト）</h2><span class="muted">本物のボタンなしで</span></div>' +
     '<div class="card">' +
       '<p class="fineprint" style="margin-top:0">下のボタンが「タグをかざす」の代わりです。10秒以内に A〜D を押すと、本物と同じように「承認待ち」になります。</p>' +
-      '<div class="vscan-row">'+vtags+'</div>' +
+      '<div class="vscan-row">' + vtags + '</div>' +
       virtualPadHTML() +
     '</div>' +
-  '</section>' +
+  '</section>';
+}
 
-  adminSettingsHTML() +
-
-  '<section class="section">' +
+function moneyRulesHTML(){
+  return '<section class="section">' +
     '<div class="section-head"><h2>お金のルール</h2></div>' +
     '<div class="card rules">' +
       '<ul style="margin:0;padding-left:16px">' +
@@ -4115,17 +4364,20 @@ function papaHTML(){
         '<li><b>パパバンク</b>：支払日に、<b>日割り平均残高</b>（締め期間の毎日の残高の平均）に <b>その子の月利</b>の利息がつきます（子どもごとに 0〜100% で設定）。</li>' +
         '<li><b>月末だけ たくさん預けても増えないよ！</b> 毎日コツコツ預けた<b>平均の金額</b>に利息がつきます。</li>' +
         '<li><b>利息の端数</b>は1円未満を<b>切り捨て</b>（例：¥2,150 → +¥215）。</li>' +
-        '<li><b>ボーナス（年3回）</b>：6月（上半期）・12月（下半期）・1月（お年玉）の支払日に、<b>お手伝いの点数</b>から計算した金額がパパバンクに入金されます（基本給 × 倍率。お年玉は さらに 計数）。</li>' +
+        '<li><b>ボーナス（年3回）</b>：6月（上半期）・12月（下半期）・1月（お年玉）の支払日に、<b>お手伝いの点数</b>から計算した金額がパパバンクに入金されます（基本給 × 倍率。お年玉は さらに 係数）。</li>' +
         '<li><b>お手伝いの点数</b>：メニューごとに 0.1点単位で決められます（初期 A=3.0 / B=1.5 / C=0.9 / D=0.1点）。<b>パパが承認した分だけ</b> 数えます（承認待ち・否認・取り消しは 入りません）。</li>' +
-        '<li><b>評定平均</b>：こどもごとの 0〜100% 。お年玉の「計数」にだけ使います（点数係数と 平均して かけます）。</li>' +
-        '<li><b>締め日・支払日</b>は上のカードで設定（初期は末日締め・1日払い）。</li>' +
+        '<li><b>評定平均</b>：こどもごとの 0〜100% 。お年玉の「係数」にだけ使います（点数係数と 平均して かけます）。</li>' +
+        '<li><b>ボーナスの点数ルール</b>は Admin設定で 家族共通に、子どもごとに ちがう数値にしたいときは ✏️ の 子ども設定で。</li>' +
+        '<li><b>締め日・支払日</b>は Admin設定の「締め日・支払日」で設定（初期は末日締め・1日払い）。</li>' +
         '<li><b>お手伝い</b>：ボタンを押すと「承認待ち」。パパが承認すると手元のお金に加算。</li>' +
         '<li>同じ月に2回は支給されません（月ごとに記録しています）。</li>' +
       '</ul>' +
     '</div>' +
-  '</section>' +
+  '</section>';
+}
 
-  '<section class="section">' +
+function dataCardHTML(){
+  return '<section class="section">' +
     '<div class="section-head"><h2>データ</h2></div>' +
     '<div class="card">' +
       '<div class="data-row">' +
@@ -4139,11 +4391,10 @@ function papaHTML(){
           '<p class="fineprint">「1ヶ月すすめる」を押すと、翌月の基本給とパパバンク利息（日割り平均残高 × 月利）が実際に計算されて付与されます。何度でも試せます。</p>'
         : '<p class="fineprint">データはZero 2 Wの <code>data/pocket_money.db</code> に保存されます。初期化すると元に戻せません。</p>') +
     '</div>' +
-  '</section>' +
-  '<div style="height:8px"></div>';
+  '</section>';
 }
 
-function adminSettingsHTML(){
+function usersCardHTML(){
   var admins = (S.admin && S.admin.admins) || [];
   var rows = admins.map(function(a){
     var isMe = !!ui.adminName && a.name === ui.adminName;
@@ -4157,10 +4408,19 @@ function adminSettingsHTML(){
     '</div>';
   }).join('');
   return '<section class="section">' +
-    '<div class="section-head"><h2>管理者設定</h2>' +
-      '<button class="mini primary" data-act="add-admin" style="margin-left:auto">＋ 管理者を追加</button></div>' +
-    '<div class="card">' + rows +
-      '<p class="fineprint">承認・否認の記録には、おこなった管理者の名前が のこります（例：「ママ が承認」）。</p>' +
+    '<div class="section-head"><h2>ユーザー</h2><span class="muted">こども・管理者</span></div>' +
+    '<div class="card">' +
+      '<label class="field"><span>追加する種類</span>' +
+        '<select id="user-kind">' +
+          '<option value="child">🐥 こども（お手伝い・おこづかい）</option>' +
+          '<option value="admin">👨‍💼 管理者（パパ・ママ）</option>' +
+        '</select></label>' +
+      '<button class="btn primary block" data-act="add-user" style="margin-top:8px">＋ ユーザーを追加</button>' +
+      '<p class="fineprint" style="margin-bottom:0">「こども」は お手伝い・おこづかいのページ、「管理者」は 管理画面に入れる アカウントです。</p>' +
+    '</div>' +
+    '<div class="card" style="margin-top:12px">' +
+      '<div class="card-head"><h2>👨‍💼 管理者のアカウント</h2></div>' + rows +
+      '<p class="fineprint">承認・否認の記録には、おこなった管理者の名前が のこります（例：「ママ が承認」）。🔑 で その管理者の パスワードを 変えられます。</p>' +
     '</div>' +
     '<div class="card" style="margin-top:12px">' +
       '<button class="btn ghost block" data-act="admin-lock">🔒 管理をロックする</button>' +
@@ -4250,9 +4510,9 @@ function papaChildHTML(c){
   '</section>' +
 
   '<section class="section">' +
-    '<div class="section-head"><h2>せってい</h2><span class="muted">名前・基本給・パスワード</span></div>' +
+    '<div class="section-head"><h2>せってい</h2><span class="muted">名前・基本給・ボーナス・パスワード</span></div>' +
     '<div class="card">' +
-      '<button class="btn soft block" data-act="sheet" data-sheet="child" data-id="' + c.id + '">✏️ ' + esc(c.name) + ' の設定をひらく</button>' +
+      '<button class="btn soft block" data-act="sheet" data-sheet="child" data-id="' + c.id + '">✏️ ' + esc(c.name) + ' の設定（基本給・ボーナス・パスワード）</button>' +
       '<p class="fineprint">支払日は みんな いっしょ（' + esc(sched.pay_label || '') + '）。つぎの支払いは ' + esc(sched.next_pay_label || '') + ' です。</p>' +
     '</div>' +
   '</section>' +
@@ -4372,6 +4632,42 @@ function childSheet(s){
   var emojis = ['🐣','🐼','🦊','🐰','🐻','🐨','🦁','🐯','🐸','🐧'];
   var pwNote = !c.kid_pw_enabled ? 'いまは パスワードログインなし'
     : (c.kid_pw_is_default ? '初期パスワード（'+(String(c.id).repeat(4))+ '）のままです。変えておこう。' : 'パスワード設定済み');
+  var master = bonusMaster();
+  var custom = !!(c.bonus_rules);
+  var origCfg = childRulesCfg(c);
+  function tierArr(kind){
+    var t = ((origCfg[kind] && origCfg[kind].tiers) || []).slice(0, 4).map(function(x){ return [x[0], x[1]]; });
+    while(t.length < 4) t.push([0, 1]);
+    return t;
+  }
+  var ruleEditors = BONUS_KINDS.map(function(kind){
+    var r = BONUS_RULES[kind];
+    return '<div class="be-sub">' + r.emoji + ' ' + r.label + '（' + r.period_label + 'の点数→' + r.pay_month + '月の支払日）</div>' +
+      '<div class="be-grid">' + ruleRowsHTML(kind, tierArr(kind), 'mult', '点', 'cr') + '</div>';
+  }).join('');
+  var bonusBlock = !master ? '' :
+    '<div class="divider"></div>' +
+    '<div class="field-row">' +
+      '<label class="field"><span>年間の評定平均（%・0〜100）</span>' +
+        '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'"></label>' +
+      '<label class="field"><span>ボーナス基準額（円/回）</span>' +
+        '<input name="bonus_amount" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="'+Number(c.bonus_amount||0)+'"></label>' +
+    '</div>' +
+    '<label class="switch-row" style="margin-top:4px">' +
+      '<input type="checkbox" id="cr-on" name="cr_on" value="1"' + (custom ? ' checked' : '') + '>' +
+      '<span class="switch-name">🏆 この子だけのボーナス数値を使う</span>' +
+      '<em class="switch-state' + (custom ? ' on' : '') + '" id="cr-state">' + (custom ? '個別' : '標準') + '</em>' +
+    '</label>' +
+    '<p class="fineprint" style="margin-top:4px">OFF（標準）のあいだは Admin設定 の <b>家族共通の点数ルール</b>で計算します。ON にすると、この子だけの しきい値・倍率・お年玉の係数になります。</p>' +
+    '<div class="bonus-rules" id="cr-editor"' + (custom ? '' : ' style="display:none"') + '>' +
+      ruleEditors +
+      '<div class="be-sub">🎍 お年玉の係数（2つを 平均）</div>' +
+      '<div class="be-grid">' + ruleRowsHTML('point_coef', cfgArray(origCfg.point_coef), 'coef', '点', 'cr') + '</div>' +
+      '<div class="be-grid">' + ruleRowsHTML('grade_coef', cfgArray(origCfg.grade_coef), 'coef', '%', 'cr') + '</div>' +
+      '<div class="be-note">係数 =（① 年間お手伝い点数の係数 ＋ ② 評定平均の係数）÷ 2。お年玉 = 基本給 × 年間倍率 × 係数（1円未満切り捨て）。</div>' +
+      '<button class="btn ghost block" type="button" data-act="cr-defaults" style="margin-top:10px">↩️ 数値を 初期値に戻す</button>' +
+      '<button class="btn ghost block" type="button" data-act="cr-reset" style="margin-top:8px">標準ルールに戻す（この子の個別設定をやめる）</button>' +
+    '</div>';
   return sheetHead(c.emoji+' '+c.name+' の設定') +
     '<form data-form="child" data-id="'+c.id+'">' +
       '<div class="field-row">' +
@@ -4383,8 +4679,6 @@ function childSheet(s){
         '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="'+Number(c.base_salary)+'"></label>' +
       '<label class="field"><span>パパバンクの月利（%・0〜100）</span>' +
         '<input name="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+rateOf(c)+'"></label>' +
-      '<label class="field"><span>年間の評定平均（%・0〜100）</span>' +
-        '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="'+gradeOf(c)+'"></label>' +
       '<label class="field"><span>子ども用パスワード（ログイン用・4文字以上）</span>' +
         '<input name="kid_password" value="" maxlength="20" autocomplete="off" placeholder="変更するときだけ入力">' +
       '</label>' +
@@ -4392,7 +4686,8 @@ function childSheet(s){
       '<label class="field"><span>NFCタグのUID</span>' +
         '<input name="nfc_uid" value="'+esc(c.nfc_uid)+'" placeholder="例: 04A1B2C3" autocomplete="off">' +
       '</label>' +
-      '<button class="btn primary block" type="submit">保存する</button>' +
+      bonusBlock +
+      '<button class="btn primary block" type="submit" style="margin-top:12px">保存する</button>' +
     '</form>' +
     '<div class="divider"></div>' +
     '<div class="quick-grid">' +
@@ -4426,7 +4721,7 @@ function addChildSheet(){
         '<input name="base_salary" type="number" inputmode="numeric" min="0" step="1" value="500"></label>' +
       '<label class="field"><span>パパバンクの月利（%）</span>' +
         '<input name="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="10"></label>' +
-      '<label class="field"><span>年間の評定平均（%・お年玉の計数に使います）</span>' +
+      '<label class="field"><span>年間の評定平均（%・お年玉の係数に使います）</span>' +
         '<input name="grade_avg" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="60"></label>' +
       '<label class="field"><span>子ども用パスワード（4文字以上）</span>' +
         '<input name="kid_password" value="'+esc(suggest)+'" maxlength="20" autocomplete="off"></label>' +
@@ -4689,6 +4984,44 @@ function onClick(e){
       });
       break;
     }
+    /* 子ども設定モーダル: この子だけの ボーナス数値を 初期値に戻す（画面の入力を書きかえる） */
+    case 'cr-defaults': {
+      var dflt = defaultBonusCfg();
+      var formEl = el.closest ? el.closest('form') : null;
+      if(!formEl) break;
+      BONUS_KINDS.forEach(function(kind){
+        for(var i=0;i<4;i++){
+          var tm = formEl.querySelector('[name="cr_' + kind + '_' + i + '_min"]');
+          var tv = formEl.querySelector('[name="cr_' + kind + '_' + i + '_val"]');
+          if(tm) tm.value = Number(dflt[kind].tiers[i][0]).toFixed(1);
+          if(tv) tv.value = Number(dflt[kind].tiers[i][1]).toFixed(1);
+        }
+      });
+      [['point_coef', dflt.point_coef], ['grade_coef', dflt.grade_coef]].forEach(function(pair){
+        for(var i=0;i<4;i++){
+          var c1 = formEl.querySelector('[name="cr_' + pair[0] + '_' + i + '_min"]');
+          var c2 = formEl.querySelector('[name="cr_' + pair[0] + '_' + i + '_val"]');
+          if(c1) c1.value = Number(pair[1][i][0]).toFixed(1);
+          if(c2) c2.value = Number(pair[1][i][1]).toFixed(1);
+        }
+      });
+      toast('初期値に もどしました（「保存する」で 確定）', 'ok');
+      break;
+    }
+    /* 子ども設定モーダル: この子の個別設定を やめて 家族標準に戻す */
+    case 'cr-reset': {
+      var formEl2 = el.closest ? el.closest('form') : null;
+      if(formEl2){
+        var onEl = formEl2.querySelector('#cr-on');
+        if(onEl) onEl.checked = false;
+        var edEl = document.getElementById('cr-editor');
+        if(edEl) edEl.style.display = 'none';
+        var stEl = document.getElementById('cr-state');
+        if(stEl){ stEl.textContent = '標準'; stEl.className = 'switch-state'; }
+      }
+      toast('この子は 家族標準のルールで 計算します（「保存する」で 確定）', 'ok');
+      break;
+    }
     case 'chore-emoji': {
       var cinp = document.querySelector('form[data-form="add-chore"] input[name="emoji"]');
       if(cinp) cinp.value = el.getAttribute('data-val');
@@ -4713,6 +5046,19 @@ function onClick(e){
       ui.sheet = null;
       render();
       break;
+    case 'papa-seg': {
+      var nextSeg = el.getAttribute('data-seg') === 'settings' ? 'settings' : 'daily';
+      if(nextSeg === (ui.papaSeg || 'daily')) break;
+      if(ui.bulkDirty){
+        toast('保存していない変更があります。先に「💾 変更を一括保存」を 押してね', 'err');
+        break;
+      }
+      ui.papaSeg = nextSeg;
+      ui.papaView = 'top';
+      renderView();
+      try{ window.scrollTo(0, 0); }catch(e){}
+      break;
+    }
     case 'family-logout': familyLogout(); break;
     case 'admin-pick': openSheet({type:'adminauth', id:Number(id)}); break;
     case 'dismiss-banner': ui.bannerDismissed = Number(id); renderBanner(); break;
@@ -4784,11 +5130,22 @@ function onClick(e){
     }
     case 'kid-settings': openSheet({type:'kidself', id:Number(id) || (ui.kidUnlocked||null)}); break;
     case 'add-child': openSheet({type:'addchild'}); break;
+    case 'add-user': {
+      var ukEl = document.getElementById('user-kind');
+      var uk = ukEl ? ukEl.value : 'child';
+      openSheet({type: uk === 'admin' ? 'addadmin' : 'addchild'});
+      break;
+    }
     case 'approve': call('POST','/api/pending/'+Number(id)+'/approve',{}); break;
     case 'reject': call('POST','/api/pending/'+Number(id)+'/reject',{}); break;
     case 'approve-all': call('POST','/api/pending/approve_all',{}); break;
     case 'payday-run': call('POST','/api/payday/run',{}); break;
     case 'notify-on': askNotify(); break;
+    case 'notify-test':
+      toast('🔊 テスト通知を送りました', 'ok');
+      vibrate([14,40,14]);
+      browserNotify('🔔 パパバンク（テスト）', 'ここに 通知が届きます。この端末の許可がOFFのときは届きません。');
+      break;
     case 'push-save': savePushUrl(); break;
     case 'push-test': testPush(); break;
     case 'kid-pw-off': {
@@ -5049,6 +5406,59 @@ function onSubmit(e){
     if(newPw && newPw.length < 4){ toast('パスワードは4文字以上にしてください', 'err'); return; }
     var bodyChild = {name:name, emoji:emoji, base_salary:base, interest_rate:irate, grade_avg:grade, nfc_uid:nfc};
     if(newPw) bodyChild.kid_password = newPw;
+    /* ボーナスの基準額と この子だけの点数ルール（ボーナスONのときだけ 送る） */
+    if(bonusMaster()){
+      var baRaw = fd.get('bonus_amount');
+      if(baRaw != null && String(baRaw).trim() !== ''){
+        var ba = Number(baRaw);
+        if(isNaN(ba) || ba < 0 || ba > 1000000 || ba !== Math.floor(ba)){
+          toast('ボーナス基準額は0〜1,000,000円の整数で入れてください', 'err'); return;
+        }
+        bodyChild.bonus_amount = ba;
+      }
+      var crOn = !!f.querySelector('#cr-on') && f.querySelector('#cr-on').checked;
+      if(!crOn){
+        bodyChild.bonus_rules = null;
+      } else {
+        function cnum(nameEl){
+          var inEl = f.querySelector('[name="' + nameEl + '"]');
+          return inEl ? Number(inEl.value) : NaN;
+        }
+        var crBad = null;
+        var crCfg = {first_half:{tiers:[]}, second_half:{tiers:[]}, annual:{tiers:[]}, point_coef:[], grade_coef:[]};
+        BONUS_KINDS.forEach(function(kind){
+          for(var i=0;i<4;i++){
+            var cmn = (i === 3) ? 0 : cnum('cr_' + kind + '_' + i + '_min');
+            var cml = cnum('cr_' + kind + '_' + i + '_val');
+            if(isNaN(cmn) || cmn < 0) crBad = crBad || 'しきい値は 0以上で入れてください';
+            if(isNaN(cml) || cml <= 0 || cml > 100) crBad = crBad || '倍率は 0より大きく100までで入れてください';
+            crCfg[kind].tiers.push({min:cmn, mult:cml});
+          }
+        });
+        [['point_coef', 10, '点数係数'], ['grade_coef', 10, '評定平均係数']].forEach(function(pair){
+          for(var i=0;i<4;i++){
+            var pmn = (i === 3) ? 0 : cnum('cr_' + pair[0] + '_' + i + '_min');
+            var pml = cnum('cr_' + pair[0] + '_' + i + '_val');
+            if(isNaN(pmn) || pmn < 0) crBad = crBad || pair[2] + 'のしきい値は 0以上で入れてください';
+            if(isNaN(pml) || pml <= 0 || pml > pair[1]) crBad = crBad || pair[2] + 'は 0より大きく' + pair[1] + 'までで入れてください';
+            crCfg[pair[0]].push({min:pmn, coef:pml});
+          }
+        });
+        [crCfg.first_half.tiers, crCfg.second_half.tiers, crCfg.annual.tiers,
+         crCfg.point_coef, crCfg.grade_coef].forEach(function(arr){
+          for(var i=1;i<arr.length;i++){
+            if(arr[i].min >= arr[i-1].min) crBad = crBad || 'しきい値は 上の段から 大きい順に 入れてください';
+          }
+        });
+        if(crBad){ toast(crBad, 'err'); return; }
+        try{
+          checkBonusCfg(normalizeBonusCfg(crCfg), 'この子の点数ルール');
+        }catch(err){
+          toast(err.message, 'err'); return;
+        }
+        bodyChild.bonus_rules = crCfg;
+      }
+    }
     call('POST','/api/children/'+cid2, bodyChild)
       .then(function(res){ if(res){ closeSheet(); }});
     return;
@@ -5370,6 +5780,34 @@ function onInput(e){
 function onChange(e){
   var el = e.target;
   if(!el || !el.getAttribute) return;
+  if(el.id && el.id.indexOf('notify-') === 0){
+    var nId = el.id;
+    if(nId === 'notify-admin-pending' || nId === 'notify-kid-result' || nId === 'notify-kid-payment' || nId === 'notify-quiet'){
+      var nBody = {};
+      nBody[nId === 'notify-admin-pending' ? 'notify_admin_pending'
+        : nId === 'notify-kid-result' ? 'notify_kid_result'
+        : nId === 'notify-kid-payment' ? 'notify_kid_payment' : 'quiet_enabled'] = !!el.checked;
+      el.blur();
+      call('POST', '/api/notify', nBody).then(function(res){ if(res) render(); });
+      return;
+    }
+    if(nId === 'notify-quiet-start' || nId === 'notify-quiet-end'){
+      var qBody = {};
+      qBody[nId === 'notify-quiet-start' ? 'quiet_start' : 'quiet_end'] = el.value;
+      call('POST', '/api/notify', qBody).then(function(res){ if(res) render(); });
+      return;
+    }
+  }
+  if(el.id === 'cr-on'){
+    var edEl = document.getElementById('cr-editor');
+    if(edEl) edEl.style.display = el.checked ? '' : 'none';
+    var stEl = document.getElementById('cr-state');
+    if(stEl){
+      stEl.textContent = el.checked ? '個別' : '標準';
+      stEl.className = 'switch-state' + (el.checked ? ' on' : '');
+    }
+    return;
+  }
   if(el.id === 'bonus-enabled'){
     var bWant = !!el.checked;
     el.blur();
