@@ -2104,8 +2104,8 @@ LocalStore.prototype.buildState = function(message){
       id:c.id, name:c.name, emoji:c.emoji, color:c.color, nfc_uid:c.nfc_uid||'',
       base_salary:c.base_salary, interest_rate: rateOf(c),
       grade_avg: gradeOf(c), points: bonusCalcFor(db.ledger, c, self.now()),
-      loan_enabled: (c.loan_enabled == null ? null : !!c.loan_enabled),
-      bonus_enabled: (c.bonus_enabled == null ? null : !!c.bonus_enabled),
+      loan_enabled: (c.loan_enabled == null || c.loan_enabled === '' ? null : (c.loan_enabled === true || Number(c.loan_enabled) === 1 ? 1 : 0)),
+      bonus_enabled: (c.bonus_enabled == null || c.bonus_enabled === '' ? null : (c.bonus_enabled === true || Number(c.bonus_enabled) === 1 ? 1 : 0)),
       bonus_active: self.childBonusEnabled(c),
       bonus_rules: c.bonus_rules || null,
       bonus_rules_custom: !!c.bonus_rules,
@@ -5432,7 +5432,10 @@ function loanSettingsHTML(){
   var famOn = (s.enabled !== false);
   var rows = (S.children || []).map(function(c){
     var lv = c.loan || {};
-    var st = (c.loan_enabled === 1 ? 'この子だけON' : (c.loan_enabled === 0 ? 'この子だけOFF' : '家族標準'));
+    var st = (c.loan_enabled === 1 || c.loan_enabled === true || c.loan_enabled === '1'
+              ? 'この子だけON'
+              : (c.loan_enabled === 0 || c.loan_enabled === false || c.loan_enabled === '0'
+                 ? 'この子だけOFF' : '家族標準'));
     return '<div class="la-row"><span>' + esc(c.emoji) + ' ' + esc(c.name) +
       '（' + st + '・係数 ' + Number(lv.factor || 1).toFixed(2) + '）</span>' +
       '<b>' + yen(lv.used || 0) + ' / ' + yen(lv.limit || 0) + '</b></div>';
@@ -5823,6 +5826,13 @@ function childSheet(s){
   var coefOnC = bonusCoefOn();
   var custom = !!(c.bonus_rules);
   var origCfg = childRulesCfg(c);
+  var isLoanOn = (c.loan_enabled === 1 || c.loan_enabled === true || c.loan_enabled === '1');
+  var isLoanOff = (c.loan_enabled === 0 || c.loan_enabled === false || c.loan_enabled === '0');
+  var isLoanStd = (c.loan_enabled == null || c.loan_enabled === '' || (!isLoanOn && !isLoanOff));
+
+  var isBonusOn = (c.bonus_enabled === 1 || c.bonus_enabled === true || c.bonus_enabled === '1');
+  var isBonusOff = (c.bonus_enabled === 0 || c.bonus_enabled === false || c.bonus_enabled === '0');
+  var isBonusStd = (c.bonus_enabled == null || c.bonus_enabled === '' || (!isBonusOn && !isBonusOff));
   function tierArr(kind){
     var t = ((origCfg[kind] && origCfg[kind].tiers) || []).slice(0, 4).map(function(x){ return [x[0], x[1]]; });
     while(t.length < 4) t.push([0, 1]);
@@ -5836,9 +5846,9 @@ function childSheet(s){
   var bonusBlock = '<div class="divider"></div>' +
     '<label class="field"><span>🏆 この子の ボーナス機能</span>' +
       '<select name="bonus_enabled">' +
-        '<option value=""' + (c.bonus_enabled == null ? ' selected' : '') + '>家族標準（' + (master ? 'ON' : 'OFF') + '）</option>' +
-        '<option value="1"' + (c.bonus_enabled === 1 || c.bonus_enabled === true ? ' selected' : '') + '>この子だけ ON</option>' +
-        '<option value="0"' + (c.bonus_enabled === 0 || c.bonus_enabled === false ? ' selected' : '') + '>この子だけ OFF</option>' +
+        '<option value=""' + (isBonusStd ? ' selected' : '') + '>家族標準（' + (master ? 'ON' : 'OFF') + '）</option>' +
+        '<option value="1"' + (isBonusOn ? ' selected' : '') + '>この子だけ ON</option>' +
+        '<option value="0"' + (isBonusOff ? ' selected' : '') + '>この子だけ OFF</option>' +
       '</select></label>' +
     (coefOnC
       ? '<label class="field"><span>年間の評定平均（%・0〜100）</span>' +
@@ -5875,9 +5885,9 @@ function childSheet(s){
         '<input name="interest_rate" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+rateOf(c)+'"></label>' +
       '<label class="field"><span>🏦 この子の かりる機能</span>' +
         '<select name="loan_enabled">' +
-          '<option value=""' + (c.loan_enabled == null ? ' selected' : '') + '>家族標準（' + (S.loan && S.loan.enabled !== false ? 'ON' : 'OFF') + '）</option>' +
-          '<option value="1"' + (c.loan_enabled === 1 ? ' selected' : '') + '>この子だけ ON</option>' +
-          '<option value="0"' + (c.loan_enabled === 0 ? ' selected' : '') + '>この子だけ OFF</option>' +
+          '<option value=""' + (isLoanStd ? ' selected' : '') + '>家族標準（' + (S.loan && S.loan.enabled !== false ? 'ON' : 'OFF') + '）</option>' +
+          '<option value="1"' + (isLoanOn ? ' selected' : '') + '>この子だけ ON</option>' +
+          '<option value="0"' + (isLoanOff ? ' selected' : '') + '>この子だけ OFF</option>' +
         '</select></label>' +
       '<label class="field"><span>子ども用パスワード（ログイン用・4文字以上）</span>' +
         '<input name="kid_password" value="" maxlength="20" autocomplete="off" placeholder="変更するときだけ入力">' +
