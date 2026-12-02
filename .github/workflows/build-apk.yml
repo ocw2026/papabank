@@ -1,0 +1,61 @@
+name: Build PapaBank APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare web assets & Capacitor
+        run: |
+          mkdir -p app-build/www
+          cp index.html app-build/www/index.html
+          cd app-build
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "パパバンク" jp.papabank.app --web-dir www
+          npx cap add android
+          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd app-build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publish preview release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app-build/android/app/build/outputs/apk/debug/app-debug.apk papabank-debug.apk
+          gh release delete v0.1.0-preview --yes || true
+          gh release create v0.1.0-preview papabank-debug.apk \
+            --title "パパバンク Preview APK" \
+            --notes "パパバンク Android用プレビューAPK"
