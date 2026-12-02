@@ -575,6 +575,16 @@ button.chore:active{transform:scale(.97)}
 .family-card h3{font-size:14.5px;font-weight:800}
 .family-card .fam-lead{font-size:11.5px;color:var(--ink-2);line-height:1.9;margin:7px 0 13px}
 .family-card .fam-lead b{color:var(--ink)}
+/* ---------- つなぎ先（クラウド版 / プライベート版） ---------- */
+.server-modes{display:flex;flex-direction:column;gap:9px;margin:4px 0 12px}
+.srv-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:#FFFDF8;border:1.5px solid #F1E0C9;border-radius:14px;padding:12px;cursor:pointer;font-family:inherit;color:var(--ink);transition:border-color .15s, background .15s}
+.srv-opt.on{border-color:#FF8A5B;background:#FFF6EE;box-shadow:0 2px 10px rgba(255,138,91,.12)}
+.srv-ico{font-size:20px;line-height:1.2}
+.srv-main{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.srv-title{font-weight:800;font-size:14px}
+.srv-desc{font-size:11.5px;color:var(--muted);line-height:1.65}
+.srv-note{display:block;margin-top:4px}
+.srv-check{font-weight:800;color:#FF8A5B;font-size:14px;min-width:12px;text-align:right}
 .pick{padding-top:2px}
 .pick-head{display:flex;align-items:baseline;gap:8px;margin:6px 4px 12px}
 .pick-head h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
@@ -933,6 +943,54 @@ var DEFAULT_GRADE_AVG = 60;              // 評定平均（%）の初期値
 var LS_KEY = 'papaBank.v1';
 var FAMILY_KEY = 'papaBank.family';   // この端末を ファミリーに つないだ記録
 var KEEP_KEY = 'papaBank.keep';       // こども画面を 60秒で とじない設定
+/* つなぎ先サーバー（からっぽ = このページのサーバー／みんな用サーバー）
+   おうちの ラズパイや Tailscale の URL を 入れると、そちらに つなぐ */
+var API_BASE_KEY = 'papaBank.apiBase';
+var LOCAL_FAMS_KEY = 'papaBank.families';   // お試し版: とうろく済みの家族（メール→保存キー）
+function normalizeServerBase(v){
+  v = String(v || '').trim();
+  if(!v) return '';
+  if(!/^https?:\/\//i.test(v)) v = 'http://' + v;
+  v = v.replace(/\/+$/, '');
+  return v;
+}
+function readServerBase(){
+  try{ return normalizeServerBase(localStorage.getItem(API_BASE_KEY) || ''); }catch(e){ return ''; }
+}
+function saveServerBase(v){
+  v = normalizeServerBase(v);
+  try{ if(v) localStorage.setItem(API_BASE_KEY, v); else localStorage.removeItem(API_BASE_KEY); }catch(e){}
+  return v;
+}
+function apiUrl(path){
+  var base = (store && store.base) ? store.base : readServerBase();
+  return base ? (base + path) : path;
+}
+function usingRemoteServer(){
+  return MODE !== 'offline' || !!readServerBase();
+}
+/* お試し版（localStorage）の 家族 */
+function localFamilies(){
+  try{
+    var o = JSON.parse(localStorage.getItem(LOCAL_FAMS_KEY) || '{}');
+    return (o && typeof o === 'object') ? o : {};
+  }catch(e){ return {}; }
+}
+function saveLocalFamilies(o){
+  try{ localStorage.setItem(LOCAL_FAMS_KEY, JSON.stringify(o || {})); }catch(e){}
+}
+function readLocalFamily(){
+  try{ return localStorage.getItem('papaBank.currentFamily') || ''; }catch(e){ return ''; }
+}
+function saveLocalFamily(email){
+  try{
+    if(email) localStorage.setItem('papaBank.currentFamily', email);
+    else localStorage.removeItem('papaBank.currentFamily');
+  }catch(e){}
+}
+function lsKeyForFamily(email){
+  return email ? (LS_KEY + '.' + encodeURIComponent(email)) : LS_KEY;
+}
 var KINDS = {
   chore:    {icon:'🙌', color:'#FF7A45', name:'お手伝い'},
   chore_denied: {icon:'🚫', color:'#C0603A', name:'否認'},
@@ -1407,12 +1465,16 @@ function LocalStore(){
   this.listeners = [];
   this.status = 'local';
   this.session = null;   // 管理画面をひらいている間だけ（この画面を閉じるとロック）
+  this.base = '';
+  /* お試し版でも 家族ごとにデータを分ける（別のメールで とうろくすると 別の家族） */
+  this.familyEmail = readLocalFamily();
+  this.key = lsKeyForFamily(this.familyEmail);
   this.db = this.load();
 }
-LocalStore.prototype.load = function(){
+LocalStore.prototype.loadFromKey = function(key){
   try{
-    var raw = localStorage.getItem(LS_KEY);
-    if(raw) {
+    var raw = localStorage.getItem(key);
+    if(raw){
       var db = JSON.parse(raw);
       if(db && db.v === 1 && db.children && db.children.length){
         this.ensureAdmin(db);
@@ -1423,8 +1485,20 @@ LocalStore.prototype.load = function(){
   }catch(e){}
   var fresh = this.seed();
   this.ensureDb(fresh);
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(fresh)); }catch(e){}
+  try{ localStorage.setItem(key, JSON.stringify(fresh)); }catch(e){}
   return fresh;
+};
+LocalStore.prototype.load = function(){
+  return this.loadFromKey(this.key);
+};
+LocalStore.prototype.activate = function(email, key){
+  /* べつの家族に きりかえる */
+  email = String(email || '').trim().toLowerCase();
+  this.familyEmail = email;
+  this.key = key || lsKeyForFamily(email);
+  saveLocalFamily(email);
+  this.db = this.loadFromKey(this.key);
+  if(this.emit) this.emit(this.buildState());
 };
 
 /* 古い保存データにも、あとから追加した項目（承認待ち・締め日・子どもパスワード）を足す */
@@ -1581,7 +1655,7 @@ function isAdminAction(p){
   return false;
 }
 LocalStore.prototype.persist = function(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(this.db)); }catch(e){}
+  try{ localStorage.setItem(this.key || LS_KEY, JSON.stringify(this.db)); }catch(e){}
 };
 LocalStore.prototype.subscribe = function(fn){ this.listeners.push(fn); };
 LocalStore.prototype.emit = function(){
@@ -2121,7 +2195,9 @@ LocalStore.prototype.buildState = function(message){
     totals: totals, version: db.version,
     push: {enabled:false},
     notify: this.notifyCfg(),
-    family: {registered: !!db.family, email_masked: db.family ? maskEmail(db.family.email) : ''},
+    family: {id: (function(f){ var e = localFamilies()[(f && f.email) || ''] || {}; return e.id || null; })(db.family),
+             registered: !!db.family, email_masked: db.family ? maskEmail(db.family.email) : '',
+             families: Object.keys(localFamilies()).length},
     admin: {
       required: true,
       password_is_default: !!(db.admin && db.admin.is_default),
@@ -2449,7 +2525,11 @@ LocalStore.prototype.request = function(method, path, body){
       var ftok = params.get('token') || '';
       var freg = !!fdb;
       var fauth = !!(freg && ftok && this.db.meta.family_token && ftok === this.db.meta.family_token);
-      return Promise.resolve({ok:true, registered:freg, authed:fauth,
+      var lfams0 = localFamilies();
+      var ltotal = Object.keys(lfams0).length;
+      return Promise.resolve({ok:true, registered:ltotal > 0, server_registered:ltotal > 0,
+        current_registered:freg, families:ltotal, authed:fauth,
+        family_id: fauth ? (lfams0[(fdb && fdb.email) || ''] || {}).id : null,
         email: fauth ? fdb.email : '', email_masked: freg ? maskEmail(fdb.email) : ''});
     }
     if(p === '/api/history'){
@@ -2565,34 +2645,69 @@ LocalStore.prototype.request = function(method, path, body){
 
     /* --- ファミリー（親アカウント・お試し版） --------------------------- */
     if(p === '/api/family/register'){
-      if(this.db.family) throw new Error('この パパバンクは もう ファミリー登録ずみです。ログインしてください');
       var fe = String((body && body.email) || '').trim().toLowerCase();
       var fp = String((body && body.password) || '');
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fe)) throw new Error('メールアドレスの形が 正しくありません');
       if(fp.length < 6) throw new Error('パスワードは6文字以上にしてください');
       if(fp.length > 64) throw new Error('パスワードは64文字までにしてください');
+      var lfams = localFamilies();
+      if(lfams[fe]) throw new Error('この メールアドレスは もう とうろくされています。ログインしてください');
       var fsalt = 'family-' + Math.random().toString(36).slice(2, 10);
       var fiter = 300;
-      this.db.family = {email: fe, salt: fsalt, iterations: fiter, hash: pwDigest(fp, fsalt, fiter)};
+      var target = this.db;
+      var moveKey = false;
+      if(target.family){
+        /* もう家族が 入っている DB は その家族のもの。あたらしい家族は 別のデータで はじめる */
+        target = this.seed();
+        this.ensureDb(target);
+        moveKey = false;
+      } else {
+        moveKey = true;   /* いま（まだ 家族のいない）データを この家族のものにする */
+      }
+      target.family = {email: fe, salt: fsalt, iterations: fiter, hash: pwDigest(fp, fsalt, fiter)};
       var ftoken = 'local-family-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
-      this.db.meta.family_token = ftoken;
-      db.version++; this.persist();
+      target.meta.family_token = ftoken;
+      target.version++;
+      var oldKey = this.key;
+      var newKey = lsKeyForFamily(fe);
+      lfams[fe] = {key: newKey, id: Object.keys(lfams).length + 1, created_at: new Date().toISOString()};
+      saveLocalFamilies(lfams);
+      this.familyEmail = fe;
+      this.key = newKey;
+      this.db = target;
+      saveLocalFamily(fe);
+      if(moveKey && oldKey && oldKey !== newKey){ try{ localStorage.removeItem(oldKey); }catch(e){} }
+      this.persist();
+      if(this.emit) this.emit(this.buildState());
       return Promise.resolve({ok:true, message:'ファミリーを とうろくしました。' + maskEmail(fe),
-        token: ftoken, email: fe, email_masked: maskEmail(fe)});
+        token: ftoken, email: fe, email_masked: maskEmail(fe), family_id: lfams[fe].id});
     }
     if(p === '/api/family/login'){
       var lem = String((body && body.email) || '').trim().toLowerCase();
       var lpw = String((body && body.password) || '');
-      var fd0 = this.db.family;
-      if(!fd0) throw new Error('まだ ファミリー登録が ありません。さいしょに とうろくしてください');
-      if(!lpw || lem !== fd0.email || pwDigest(lpw, fd0.salt, fd0.iterations || 300) !== fd0.hash){
+      var lfams2 = localFamilies();
+      var ent = lfams2[lem];
+      if(!ent){
+        if(!Object.keys(lfams2).length && !this.db.family){
+          throw new Error('まだ ファミリー登録が ありません。さいしょに とうろくしてください');
+        }
+        throw new Error('メールアドレスか パスワードが ちがいます');
+      }
+      var db2 = this.loadFromKey(ent.key || lsKeyForFamily(lem));
+      var f2 = db2.family;
+      if(!f2 || f2.email !== lem || pwDigest(lpw, f2.salt, f2.iterations || 300) !== f2.hash){
         throw new Error('メールアドレスか パスワードが ちがいます');
       }
       var ltoken = 'local-family-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+      this.familyEmail = lem;
+      this.key = ent.key || lsKeyForFamily(lem);
+      saveLocalFamily(lem);
+      this.db = db2;
       this.db.meta.family_token = ltoken;
       this.persist();
+      if(this.emit) this.emit(this.buildState());   // この家族のデータに きりかわる
       return Promise.resolve({ok:true, message:'ファミリーに つながりました',
-        token: ltoken, email: fd0.email, email_masked: maskEmail(fd0.email)});
+        token: ltoken, email: lem, email_masked: maskEmail(lem), family_id: ent.id});
     }
     if(p === '/api/family/logout'){
       this.db.meta.family_token = '';
@@ -3367,14 +3482,19 @@ LocalStore.prototype.advanceMonth = function(){ return this.request('POST','/api
 /* ------------------------------------------------------------------ */
 /* サーバー版                                                          */
 /* ------------------------------------------------------------------ */
-function ServerStore(){
+function ServerStore(base){
   this.listeners = [];
   this.status = 'connecting';
   this.es = null;
   this.timer = null;
   this.onStatus = null;
   this.adminToken = null;
+  this.base = normalizeServerBase(base || readServerBase());
+  this.familyToken = '';
 }
+ServerStore.prototype.url = function(path){
+  return this.base ? (this.base + path) : path;
+};
 ServerStore.prototype.subscribe = function(fn){ this.listeners.push(fn); };
 ServerStore.prototype.emit = function(st){
   this.listeners.forEach(function(fn){ try{ fn(st); }catch(e){ console.error(e); } });
@@ -3395,7 +3515,9 @@ ServerStore.prototype.connect = function(){
   var self = this;
   if(!('EventSource' in window)){ this.startPoll(); this.setStatus('polling'); return; }
   try{
-    this.es = new EventSource('/api/events');
+    var esUrl = '/api/events';
+    if(this.familyToken) esUrl += '?family_token=' + encodeURIComponent(this.familyToken);
+    this.es = new EventSource(this.url(esUrl));
     this.es.onopen = function(){ self.setStatus('online'); self.stopPoll(); };
     this.es.onerror = function(){ self.setStatus('reconnecting'); self.startPoll(); };
     this.es.onmessage = function(ev){
@@ -3416,12 +3538,13 @@ ServerStore.prototype.stopPoll = function(){
 ServerStore.prototype.request = function(method, path, body){
   var headers = {'Accept':'application/json'};
   if(this.adminToken) headers['X-Admin-Token'] = this.adminToken;
+  if(this.familyToken) headers['X-Family-Token'] = this.familyToken;
   var init = {method:method, headers:headers, cache:'no-store'};
   if(body !== undefined && method !== 'GET'){
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
-  return fetch(path, init).then(function(res){
+  return fetch(this.url(path), init).then(function(res){
     return res.json().catch(function(){ return {ok:false, error:'サーバーの応答が読めませんでした'}; })
       .then(function(data){
         if(!res.ok || data.ok === false){
@@ -3461,30 +3584,7 @@ function boot(){
   topbarEl = $('#topbar'); viewEl = $('#view'); tabbarEl = $('#tabbar');
   modalEl = $('#modal-root'); toastEl = $('#toast-root'); fxEl = $('#fx');
 
-  if(MODE === 'offline'){
-    store = new LocalStore();
-    store.subscribe(applyState);
-    store.init = function(){ store.monthly(); store.emit(); };
-    Promise.resolve().then(function(){ store.init(); initFamily(); });
-  } else {
-    store = new ServerStore();
-    store.subscribe(applyState);
-    store.onStatus = function(){ renderTop(); render(); };
-    store.init().then(function(){ initFamily(); }).catch(function(err){
-      toast(err.message || 'サーバーにつながりません', 'err');
-      initFamily();
-    });
-    if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('/sw.js').catch(function(){});
-      navigator.serviceWorker.addEventListener('message', function(ev){
-        var d = ev.data || {};
-        if(d.type === 'pending-decided'){
-          toast(d.message || (d.ok ? '承認しました' : 'できませんでした'), d.ok ? 'ok' : 'err');
-          refreshState().then(function(){ render(); });
-        }
-      });
-    }
-  }
+  startStore();
 
   document.addEventListener('click', onClick);
   document.addEventListener('submit', onSubmit);
@@ -3497,6 +3597,65 @@ function boot(){
   setInterval(kidTick, 500);
   renderTop();
   renderTabbar();
+}
+
+/* つなぎ先（お試し版 / みんな用サーバー / おうちのサーバー）で store を作りなおす */
+function startStore(){
+  if(store){
+    try{ if(store.es) store.es.close(); }catch(e){}
+    try{ if(store.stopPoll) store.stopPoll(); }catch(e){}
+    store.listeners = [];
+  }
+  S = null;
+  ui.familyVerified = false;
+
+  if(!usingRemoteServer()){
+    store = new LocalStore();
+    store.subscribe(applyState);
+    store.init = function(){ store.monthly(); store.emit(); };
+    Promise.resolve().then(function(){ store.init(); initFamily(); });
+    return;
+  }
+
+  store = new ServerStore(readServerBase());
+  store.subscribe(applyState);
+  store.onStatus = function(){ renderTop(); render(); };
+  var fam = readFamily();
+  store.familyToken = (fam && fam.token) || '';
+  if(ui.adminToken) store.adminToken = ui.adminToken;
+  store.init().then(function(){ initFamily(); }).catch(function(err){
+    if(!err || err.status !== 401) toast(err.message || 'サーバーにつながりません', 'err');
+    initFamily();
+  });
+  if(MODE === 'server' && !store.base && 'serviceWorker' in navigator){ startServiceWorker(); }
+}
+
+function startServiceWorker(){
+  if(ui.swReady) return;
+  ui.swReady = true;
+  navigator.serviceWorker.register('/sw.js').catch(function(){});
+  navigator.serviceWorker.addEventListener('message', function(ev){
+    var d = ev.data || {};
+    if(d.type === 'pending-decided'){
+      toast(d.message || (d.ok ? '承認しました' : 'できませんでした'), d.ok ? 'ok' : 'err');
+      refreshState().then(function(){ render(); });
+    }
+  });
+}
+
+/* つなぎ先を かえた（サーバーURL / みんな用に もどす） */
+function changeServerTarget(url){
+  url = normalizeServerBase(url);
+  var before = readServerBase();
+  saveServerBase(url);
+  if(url === before){ toast(url ? 'もう そのサーバーに つながっています' : 'もう みんな用サーバーに つながっています', 'ok'); return; }
+  ui.family = null; ui.familyVerified = false; ui.familyStep = null; ui.adminAuthed = false; ui.adminToken = null;
+  saveFamily(null);
+  try{ localStorage.removeItem('papaBank.demo'); }catch(e){}
+  ui.demo = false;
+  startStore();
+  toast(url ? ('つなぎ先を プライベート版（' + url + '）に かえました。ファミリーに ログインしてください') : 'クラウド版に もどしました。ファミリーに ログインしてください', 'ok');
+  setTimeout(function(){ afterFamilyChange(); }, 200);
 }
 
 function applyState(st){
@@ -3914,7 +4073,8 @@ function familyLogout(){
   ui.sheet = null;
   ui.tab = 'kid';
   if(MODE === 'server' && store) store.adminToken = null;
-  store.request('POST', '/api/family/logout', {token:token}).catch(function(){});
+  syncStoreAuth();
+  store.request('POST', '/api/family/logout', {token:token, family_token:token}).catch(function(){});
   render();
   toast('この端末を ファミリーから はずしました', 'ok');
 }
@@ -4013,7 +4173,13 @@ function childById(id){
 }
 
 function render(){
-  if(!S) return;
+  if(!S){
+    renderTop(); renderTabbar();
+    if(viewEl) viewEl.innerHTML = familyHTML();
+    renderBanner();
+    document.body.classList.toggle('sheet-open', !!ui.sheet);
+    return;
+  }
   renderTop(); renderTabbar();
   var focused = document.activeElement;
   var editing = !!(focused && viewEl && viewEl.contains(focused) &&
@@ -4035,7 +4201,7 @@ function render(){
 /* ヘッダー / タブ                                                     */
 /* ------------------------------------------------------------------ */
 function statusInfo(){
-  if(MODE === 'offline') return {cls:'off', label:'オフライン試用版'};
+  if(!usingRemoteServer()) return {cls:'off', label:'オフライン試用版'};
   var s = store ? store.status : 'connecting';
   if(s === 'online') return {cls:'on', label:'つながってる'};
   return {cls:'wait', label:'せつぞく中…'};
@@ -4045,7 +4211,8 @@ function renderTop(){
   if(!topbarEl) return;
   var st = statusInfo();
   var sub = S ? (S.month ? monthLabel(S.month) : '') : '';
-  if(MODE === 'offline') sub = 'お試し版・データはこの端末に保存';
+  if(!usingRemoteServer()) sub = 'お試し版・データはこの端末に保存';
+  else if(store && store.base) sub = 'プライベート版 ' + store.base.replace(/^https?:\/\//, '');
   topbarEl.innerHTML =
     '<div class="brand">' +
       '<div class="brand-icon">🐷</div>' +
@@ -4076,7 +4243,8 @@ function renderTabbar(){
 }
 
 function renderView(){
-  if(!viewEl || !S) return;
+  if(!viewEl) return;
+  if(!S){ viewEl.innerHTML = familyHTML(); return; }
   viewEl.innerHTML = ui.tab === 'kid' ? kidHTML() : papaHTML();
   applyDraft();
   if(ui.tab === 'papa' && ui.adminAuthed) loadSettings(false);
@@ -4113,7 +4281,7 @@ function applyDraft(){
 }
 
 function offlineBanner(){
-  if(MODE !== 'offline') return '';
+  if(usingRemoteServer()) return '';
   return '<div class="hint" style="margin:2px 0 12px"><span>🧪</span>サーバーなしで動くお試し版です。データはこの端末の localStorage に保存されます。</div>';
 }
 
@@ -4128,26 +4296,39 @@ function readFamily(){
     var raw = localStorage.getItem(FAMILY_KEY);
     if(!raw) return null;
     var o = JSON.parse(raw);
-    if(o && o.token) return o;
+    /* つなぎ先（サーバー）が かわったら、そのサーバーのトークンではないので 使わない */
+    if(o && o.token && (o.base || '') === readServerBase()) return o;
   }catch(e){}
   return null;
 }
 function saveFamily(o){
   try{
-    if(o) localStorage.setItem(FAMILY_KEY, JSON.stringify(o));
+    if(o){ o.base = readServerBase(); localStorage.setItem(FAMILY_KEY, JSON.stringify(o)); }
     else localStorage.removeItem(FAMILY_KEY);
   }catch(e){}
 }
+function syncStoreAuth(){
+  if(!store || typeof store.familyToken === 'undefined') return;   // お試し版（LocalStore）
+  store.familyToken = (ui.family && ui.family.token) || '';
+}
+/* SSE（またはポーリング）が まだ つながっていなければ つなぐ */
+function ensureStoreLive(){
+  if(!store || !store.familyToken || !store.connect) return;
+  if(store.es || store.timer) return;
+  try{ store.connect(); }catch(e){}
+}
 function familyAuthed(){
-  if(MODE === 'offline' && ui.demo) return !!(S && S.children && S.children.length);
+  if(!usingRemoteServer() && ui.demo) return !!(S && S.children && S.children.length);
   return !!(ui.family && ui.family.token) && !!(S && S.family && S.family.registered);
 }
 function initFamily(){
   ui.family = readFamily();
+  syncStoreAuth();
   try{ ui.demo = (localStorage.getItem('papaBank.demo') === '1'); }catch(e){ ui.demo = false; }
   try{ ui.keepLogin = localStorage.getItem(KEEP_KEY) === '1'; }catch(e){ ui.keepLogin = false; }
   try{ ui.kidNotifyOn = localStorage.getItem('papaBank.kidnotify') === '1'; }catch(e){ ui.kidNotifyOn = false; }
   ui.familyVerified = false;
+  ui.serverMode = readServerBase() ? 'private' : 'cloud';
   handleUidParam();
   if(ui.family && ui.family.token){
     store.request('GET', '/api/family/status?token=' + encodeURIComponent(ui.family.token))
@@ -4191,8 +4372,11 @@ function refreshState(){
 function familyHTML(){
   if(!ui.familyVerified) return '<div class="loading">つないでいます<span class="dot">…</span></div>';
   var registered = !!(S && S.family && S.family.registered);
+  var families = (S && S.family && S.family.families) || 0;
+  var serverRegistered = registered || families > 0;
+  var offline = !usingRemoteServer();
   var email = (ui.family && ui.family.email) || '';
-  var demoHint = (MODE === 'offline')
+  var demoHint = offline
     ? '<p class="fineprint">お試し版なので、メールは papa@example.com、パスワードは 123456 など すきなものでOKです（6文字以上）。</p>'
     : '';
   var hero = '<div class="family-hero"><div class="fam-icon">🐷</div><h2>パパバンク</h2>' +
@@ -4221,12 +4405,13 @@ function familyHTML(){
             '<span class="wc-go">›</span>' +
           '</button>' +
         '</div>' +
-        (MODE === 'offline'
+        (offline
           ? '<div class="wc-demo"><button data-act="demo-start">👀 おためし（デモデータで 体験する）</button></div>'
           : '') +
         '<p class="fineprint">とうろくした 端末は「つながったまま」になり、つぎからは 子どもを えらぶだけです。' +
-          (MODE === 'offline' ? '' : 'こどもだけが つかう ときは、ママ・パパが 一度 とうろくしてね。') + '</p>' +
+          (offline ? '' : 'こどもだけが つかう ときは、ママ・パパが 一度 とうろくしてね。') + '</p>' +
       '</div>' +
+      serverPickHTML() +
     '</div>';
   }
 
@@ -4234,20 +4419,13 @@ function familyHTML(){
 
   /* ② とうろく の 画面 */
   if(step === 'register'){
-    if(registered){
-      return '' + offlineBanner() + '<div class="family">' + hero +
-        '<div class="card family-card">' + back +
-          '<h3>📝 とうろく済みです</h3>' +
-          '<p class="fam-lead">この パパバンクは もう ファミリーが とうろくされています（' + esc((S.family && S.family.email_masked) || 'パパのアカウント') + '）。<br>' +
-            'つぎは <b>ろぐいん</b> から メールアドレスと パスワードで つないでね。</p>' +
-          '<button class="btn primary block" data-act="family-step" data-step="login">🔑 ろぐいん へ</button>' +
-          '<p class="fineprint">べつの かぞくとして あたらしく はじめるには、この端末を いったん ファミリーから はずしてください。</p>' +
-        '</div>' +
-      '</div>';
-    }
+    var regNote = serverRegistered
+      ? '<div class="hint" style="margin:0 0 12px"><span>👨‍👩‍👧</span>このサーバーには <b>すでに とうろく済みの家族</b>が います。あたらしく とうろくすると <b>別の家族</b>（データは まったく別）が できます。いまの家族を つかうなら「ろぐいん」から 入ってね。</div>'
+      : '';
     return '' + offlineBanner() + '<div class="family">' + hero +
       '<div class="card family-card">' + back +
         '<h3>📝 あたらしく とうろく（ファミリーをつくる）</h3>' +
+        regNote +
         '<p class="fam-lead">パパの <b>メールアドレス</b> と <b>パスワード</b> で かぞくを とうろくします。<br>' +
           'とうろくすると、この端末は「つながったまま」になり、つぎからは 子どもを えらぶだけ。<br>' +
           '<b>いまの データ（こども・残高・記録）は そのまま つかえます。</b></p>' +
@@ -4263,6 +4441,7 @@ function familyHTML(){
         '<p class="fineprint">パスワードは サーバーに PBKDF2（ソルト付き）で保存します。平文では 保存しません。</p>' +
         demoHint +
       '</div>' +
+      serverPickHTML() +
     '</div>';
   }
 
@@ -4271,10 +4450,9 @@ function familyHTML(){
     '<div class="card family-card">' + back +
       '<h3>🔑 ファミリーに つなぐ（ろぐいん）</h3>' +
       '<p class="fam-lead">' +
-        (registered
-          ? esc((S.family && S.family.email_masked) || 'パパの パパバンク') + ' です。<br>'
-          : 'まだ ファミリーが とうろくされていません。先に「📝 あたらしく とうろく」から はじめてね。<br>') +
-        'パパの メールアドレスとパスワードを入れてください。</p>' +
+        (serverRegistered
+          ? 'パパの メールアドレスとパスワードを入れてください。<br><span class="fineprint">べつの家族の メールでも かまいません（その家族のデータが ひらきます）。</span>'
+          : 'まだ ファミリーが とうろくされていません。先に「📝 あたらしく とうろく」から はじめてね。') + '</p>' +
       '<form data-form="family-login">' +
         '<label class="field"><span>メールアドレス</span>' +
           '<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="' + esc(email) + '" placeholder="papa@example.com"></label>' +
@@ -4284,7 +4462,59 @@ function familyHTML(){
       '</form>' +
       '<p class="fineprint">この端末を かぞくの端末として つなぎます（180日ほど）。こどものページは そのあと アイコンを えらんで ひらきます。</p>' +
     '</div>' +
+    serverPickHTML() +
   '</div>';
+}
+
+/* つなぎ先サーバーの 選択（最初の画面と Admin設定の「ファミリー」に出す） */
+function serverPickHTML(){
+  var base = readServerBase();
+  var offline = MODE === 'offline';
+  var mode = ui.serverMode || (base ? 'private' : 'cloud');
+  var offlineNote = (offline && !base)
+    ? '<span class="srv-note">（いまは サーバーに つながっていないので、この端末だけの お試し版で 動いています）</span>'
+    : '';
+  var nowLabel = base
+    ? ('プライベート版（' + esc(base) + '）')
+    : (offline ? 'お試し版（この端末だけ）' : 'クラウド版');
+  var cloudOpt = '<button type="button" class="srv-opt' + (mode === 'cloud' ? ' on' : '') + '"' +
+      ' data-act="server-mode" data-mode="cloud">' +
+      '<span class="srv-ico">☁️</span>' +
+      '<span class="srv-main">' +
+        '<span class="srv-title">クラウド版</span>' +
+        '<span class="srv-desc">用意されたサーバーで、登録だけですぐ始められます。家族のデータはクラウド上のサーバーに保存されます。' + offlineNote + '</span>' +
+      '</span>' +
+      '<span class="srv-check">' + (mode === 'cloud' ? '✓' : '') + '</span>' +
+    '</button>';
+  var privateOpt = '<button type="button" class="srv-opt' + (mode === 'private' ? ' on' : '') + '"' +
+      ' data-act="server-mode" data-mode="private">' +
+      '<span class="srv-ico">🔒</span>' +
+      '<span class="srv-main">' +
+        '<span class="srv-title">プライベート版</span>' +
+        '<span class="srv-desc">ご自身のラズパイ等（独自サーバー）にデータを保存します。外部サーバーに個人情報を預けずおうちだけで管理できて安心です。（※別途、サーバー本体の用意と接続URLの設定が必要です）</span>' +
+      '</span>' +
+      '<span class="srv-check">' + (mode === 'private' ? '✓' : '') + '</span>' +
+    '</button>';
+  var body = '<div class="card family-card server-pick">' +
+    '<h3>🌐 つなぎ先（サーバー）</h3>' +
+    '<p class="fam-lead">いまは <b>' + nowLabel + '</b> に つないでいます。つかう サーバーを えらんでください。</p>' +
+    '<div class="server-modes">' + cloudOpt + privateOpt + '</div>';
+  if(mode === 'private'){
+    body += '<form data-form="server-target">' +
+      '<label class="field"><span>接続先 URL（例: http://papabank.local:8080 / Tailscale）</span>' +
+        '<input name="url" inputmode="url" autocomplete="off" placeholder="http://papabank.local:8080" value="' + esc(base) + '"></label>' +
+      '<button class="btn primary block" type="submit">この サーバーに つなぐ</button>' +
+    '</form>' +
+    '<p class="fineprint">ラズパイで server.py を うごかして、この URL を 入れてください（同じ Wi-Fi なら http://papabank.local:8080、外から使うなら Tailscale の URL）。' +
+      (offline ? ' お試し版でも、URLを 入れると そのサーバーに つながります。' : '') + '</p>';
+  } else {
+    body += (base
+      ? '<button class="btn primary block" data-act="server-cloud">クラウド版に つなぎかえる</button>'
+      : '<p class="fineprint">このまま「あたらしく とうろく」または「ろぐいん する」へ すすんでください。</p>');
+  }
+  body += '<p class="fineprint">パパバンクの データは サーバーごとに べつです。あとからでも ここで いつでも かえられます。</p>' +
+    '</div>';
+  return body;
 }
 
 /* ------------------------------------------------------------------ */
@@ -4299,7 +4529,7 @@ function pickHTML(){
     '</button>';
   }).join('');
   var tags = '';
-  if(MODE === 'offline'){
+  if(!usingRemoteServer()){
     tags = '<div class="testtags">' +
       '<div class="tt-title">🧪 テスト用：キーホルダーをかざす</div>' +
       '<div class="tt-row">' + S.children.map(function(k){
@@ -5360,7 +5590,7 @@ function usersCardHTML(){
 
 function familyCardHTML(){
   var masked = (S.family && S.family.email_masked) || ((ui.family && ui.family.email) || '');
-  var note = (MODE === 'offline')
+  var note = (!usingRemoteServer())
     ? 'お試し版の ファミリーです（この端末の localStorage）。'
     : 'この端末は パパのアカウント（' + masked + '）で つながっています。';
   return '<section class="section">' +
@@ -5370,6 +5600,7 @@ function familyCardHTML(){
       '<button class="btn ghost block" data-act="family-logout">この端末を ファミリーから はずす</button>' +
       '<p class="fineprint">はずすと、つぎは メールアドレスと パスワードで ログインします（こども・残高の データは そのまま）。</p>' +
     '</div>' +
+    serverPickHTML() +
   '</section>';
 }
 
@@ -6296,6 +6527,17 @@ function onClick(e){
       break;
     }
     case 'family-logout': familyLogout(); break;
+    case 'server-cloud': changeServerTarget(''); break;
+    case 'server-mode': {
+      var sm = el.getAttribute('data-mode') === 'private' ? 'private' : 'cloud';
+      ui.serverMode = sm;
+      render();
+      if(sm === 'private'){
+        var inp = viewEl && viewEl.querySelector('input[name="url"]');
+        if(inp && !inp.value) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
+      }
+      break;
+    }
     case 'admin-pick': openSheet({type:'adminauth', id:Number(id)}); break;
     case 'dismiss-banner': ui.bannerDismissed = Number(id); renderBanner(); break;
     case 'kid-notify': askKidNotify(); break;
@@ -6486,6 +6728,8 @@ function onSubmit(e){
       if(!res || !res.token){ toast('とうろくできませんでした', 'err'); return; }
       ui.family = {token:res.token, email:res.email || fem};
       saveFamily(ui.family);
+      syncStoreAuth();
+      ensureStoreLive();
       ui.familyVerified = true;
       refreshState().then(function(){
         render();
@@ -6505,6 +6749,8 @@ function onSubmit(e){
       if(!res || !res.token){ toast('つなげませんでした', 'err'); return; }
       ui.family = {token:res.token, email:res.email || lem};
       saveFamily(ui.family);
+      syncStoreAuth();
+      ensureStoreLive();
       ui.familyVerified = true;
       refreshState().then(function(){
         render();
@@ -6517,6 +6763,16 @@ function onSubmit(e){
       var inp2 = f.querySelector('input[name="password"]');
       if(inp2){ inp2.value = ''; inp2.focus(); }
     });
+    return;
+  }
+
+  if(kind === 'server-target'){
+    var surl = normalizeServerBase((fd.get('url') || '').toString());
+    if(surl && !/^https?:\/\/[^\s\/]+/i.test(surl)){
+      toast('URLの形が 正しくありません（例: http://papabank.local:8080）', 'err');
+      return;
+    }
+    changeServerTarget(surl);
     return;
   }
 
@@ -6868,10 +7124,14 @@ function submitPasswordChange(form, fd){
 /* 通知の「承認」「否認」ボタンから その場で処理できるように、SW にトークンを渡す */
 function pushSwToken(token){
   if(MODE !== 'server' || !navigator.serviceWorker || !navigator.serviceWorker.ready) return;
+  var ftoken = (ui.family && ui.family.token) || '';
   navigator.serviceWorker.ready.then(function(reg){
     try{
       var target = reg.active || navigator.serviceWorker.controller;
-      if(target) target.postMessage({type:'admin-token', token: token || ''});
+      if(target){
+        target.postMessage({type:'admin-token', token: token || ''});
+        target.postMessage({type:'family-token', token: ftoken});
+      }
     }catch(e){}
   }).catch(function(){});
 }
