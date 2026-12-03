@@ -4313,7 +4313,7 @@ function familyLogout(){
   syncStoreAuth();
   store.request('POST', '/api/family/logout', {token:token, family_token:token}).catch(function(){});
   render();
-  toast('この端末を ファミリーから はずしました', 'ok');
+  toast('ログアウトしました', 'ok');
 }
 
 /* 🗑️ アカウント（ファミリー）を 削除したあと: 保存している つながりを すべて 消して 最初の画面へ */
@@ -4696,12 +4696,12 @@ function familyHTML(){
             '<input name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="6文字以上"></label>' +
           '<label class="field"><span>パスワード（もう一度）</span>' +
             '<input name="confirm" type="password" autocomplete="new-password" maxlength="64"></label>' +
-          '<button class="btn primary block" type="submit">とうろくする</button>' +
+          '<button class="btn primary block" type="submit">とうろくして つなぐ</button>' +
         '</form>' +
         '<p class="fineprint">パスワードは サーバーに PBKDF2（ソルト付き）で保存します。平文では 保存しません。</p>' +
         demoHint +
       '</div>' +
-      serverPickHTML() +
+      serverPickHTML(true) +
     '</div>';
   }
 
@@ -4722,12 +4722,12 @@ function familyHTML(){
       '</form>' +
       '<p class="fineprint">この端末を かぞくの端末として つなぎます（180日ほど）。こどものページは そのあと アイコンを えらんで ひらきます。</p>' +
     '</div>' +
-    serverPickHTML() +
+    serverPickHTML(true) +
   '</div>';
 }
 
 /* つなぎ先サーバーの 選択（最初の画面と Admin設定の「ファミリー」に出す） */
-function serverPickHTML(){
+function serverPickHTML(inAuth){
   var base = readServerBase();
   var offline = MODE === 'offline';
   var mode = ui.serverMode || (base ? 'private' : 'cloud');
@@ -4763,7 +4763,9 @@ function serverPickHTML(){
     body += '<form data-form="server-target">' +
       '<label class="field"><span>接続先 URL（例: http://papabank.local:8080 / Tailscale）</span>' +
         '<input name="url" inputmode="url" autocomplete="off" placeholder="http://papabank.local:8080" value="' + esc(base) + '"></label>' +
-      '<button class="btn primary block" type="submit">この サーバーに つなぐ</button>' +
+      (inAuth
+        ? '<p class="fineprint">上のボタンで、このサーバーへの接続と登録（またはログイン）をまとめて行います。</p>'
+        : '<button class="btn primary block" type="submit">この サーバーに つなぐ</button>') +
     '</form>' +
     '<p class="fineprint">ラズパイで server.py を うごかして、この URL を 入れてください（同じ Wi-Fi なら http://papabank.local:8080、外から使うなら Tailscale などの URL）。' +
       (offline ? ' お試し版でも、URLを 入れると そのサーバーに つながります。' : '') + '</p>' +
@@ -4778,7 +4780,9 @@ function serverPickHTML(){
     '</details>';
   } else {
     body += (base
-      ? '<button class="btn primary block" data-act="server-cloud">クラウド版に つなぎかえる</button>'
+      ? (inAuth
+          ? '<p class="fineprint">上のボタンを押すとクラウド版につなぎかえて進みます。</p>'
+          : '<button class="btn primary block" data-act="server-cloud">クラウド版に つなぎかえる</button>')
       : '<p class="fineprint">このまま「あたらしく とうろく」または「ろぐいん する」へ すすんでください。</p>');
   }
   body += '<p class="fineprint">パパバンクの データは サーバーごとに べつです。あとからでも ここで いつでも かえられます。</p>' +
@@ -5894,8 +5898,8 @@ function familyCardHTML(){
     '<div class="section-head"><h2>ファミリー</h2><span class="muted">' + esc(masked) + '</span></div>' +
     '<div class="card">' +
       '<p class="fineprint" style="margin-top:0">' + esc(note) + '</p>' +
-      '<button class="btn ghost block" data-act="family-logout">この端末を ファミリーから はずす</button>' +
-      '<p class="fineprint">はずすと、つぎは メールアドレスと パスワードで ログインします（こども・残高の データは そのまま）。</p>' +
+      '<button class="btn ghost block" data-act="family-logout">🚪 ログアウト</button>' +
+      '<p class="fineprint">ログアウトすると、つぎは メールアドレスと パスワードで ログインします（こども・残高の データは そのまま残ります）。</p>' +
       '<div class="divider"></div>' +
       '<button class="btn danger block" data-act="family-delete">🗑️ ' +
         (MODE === 'offline' ? 'お試し版のデータを すべて消す' : 'アカウント（ファミリー）を削除する') + '</button>' +
@@ -7061,6 +7065,32 @@ function onClick(e){
   }
 }
 
+function applyPendingServerPick(){
+  var mode = ui.serverMode || (readServerBase() ? 'private' : 'cloud');
+  if(mode === 'private'){
+    var inp = document.querySelector('form[data-form="server-target"] input[name="url"]');
+    var raw = inp ? (inp.value || '').toString().trim() : readServerBase();
+    var u = normalizeServerBase(raw);
+    if(!u){ toast('プライベート版の 接続先 URL を 入れてください', 'err'); if(inp) inp.focus(); return false; }
+    if(u !== readServerBase()){
+      saveServerBase(u);
+      saveFamily(null);
+      try{ localStorage.removeItem('papaBank.demo'); }catch(e){}
+      ui.demo = false;
+      startStore();
+    }
+    return true;
+  }
+  if(readServerBase()){
+    saveServerBase('');
+    saveFamily(null);
+    try{ localStorage.removeItem('papaBank.demo'); }catch(e){}
+    ui.demo = false;
+    startStore();
+  }
+  return true;
+}
+
 function onSubmit(e){
   var f = e.target.closest('form[data-form]');
   if(!f) return;
@@ -7075,6 +7105,7 @@ function onSubmit(e){
     if(!fem){ toast('メールアドレスを入れてください', 'err'); return; }
     if(fpw.length < 6){ toast('パスワードは6文字以上にしてください', 'err'); return; }
     if(fpw !== fcf){ toast('パスワードが 2回とも おなじになるように 入れてください', 'err'); return; }
+    if(!applyPendingServerPick()) return;
     store.request('POST', '/api/family/register', {email:fem, password:fpw}).then(function(res){
       if(!res || !res.token){ toast('とうろくできませんでした', 'err'); return; }
       ui.family = {token:res.token, email:res.email || fem};
@@ -7096,6 +7127,7 @@ function onSubmit(e){
     var lpw = (fd.get('password') || '').toString();
     if(!lem){ toast('メールアドレスを入れてください', 'err'); return; }
     if(!lpw){ toast('パスワードを入れてください', 'err'); return; }
+    if(!applyPendingServerPick()) return;
     store.request('POST', '/api/family/login', {email:lem, password:lpw}).then(function(res){
       if(!res || !res.token){ toast('つなげませんでした', 'err'); return; }
       ui.family = {token:res.token, email:res.email || lem};
