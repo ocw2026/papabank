@@ -4309,7 +4309,7 @@ function familyLogout(){
   ui.papaChildId = null;
   ui.sheet = null;
   ui.tab = 'kid';
-  if(hasServerBase() && store) store.adminToken = null;
+  if(usingRemoteServer() && store) store.adminToken = null;
   syncStoreAuth();
   store.request('POST', '/api/family/logout', {token:token, family_token:token}).catch(function(){});
   render();
@@ -7480,7 +7480,7 @@ function adminLoginSubmit(payload, form){
   store.request('POST', '/api/admin/login', payload).then(function(res){
     ui.adminAuthed = true;
     ui.adminToken = res.token || null;
-    if(hasServerBase() && store) store.adminToken = res.token || null;
+    if(usingRemoteServer() && store) store.adminToken = res.token || null;
     if(res.admin && S) S.admin = res.admin;
     if(res.admin && res.admin.me){
       ui.adminName = res.admin.me.name || '';
@@ -7519,7 +7519,7 @@ function submitPasswordChange(form, fd){
   }).then(function(res){
     if(res.token){
       ui.adminToken = res.token;
-      if(hasServerBase() && store) store.adminToken = res.token;
+      if(usingRemoteServer() && store) store.adminToken = res.token;
     }
     if(res.admin && S) S.admin = res.admin;
     form.reset();
@@ -7556,7 +7556,7 @@ function lockAdmin(silent){
   ui.papaView = 'top';
   ui.papaChildId = null;
   ui.kidUnlocked = null;   /* パパがロックしたら こども画面も とじる */
-  if(hasServerBase() && store) store.adminToken = null;
+  if(usingRemoteServer() && store) store.adminToken = null;
   pushSwToken('');
   if(store && store.request){
     store.request('POST', '/api/admin/logout', token ? {admin_token:token} : {}).catch(function(){});
