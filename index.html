@@ -1107,20 +1107,21 @@ function rateOf(c){
 }
 
 /* 今月のかせぎの 内訳（基本給ぶん・お手伝いぶん）
-   サーバーの base_in_pool / chore_in_pool を つかう（なければ 計算で おぎなう）。
-   おなじ金額を 画面の 2か所に 出さないため、内訳は ここで 1回だけ そろえる。 */
+   画面の「今月の基本給」「今月のお手伝い」「今月のかせぎ」（赤丸・緑カード）は
+   かならず この 3つから 作る（合計＝基本給＋お手伝い が いつでも 一致する）。 */
 function baseThisMonth(c){
-  var earned = Math.max(0, Number((c && c.earned_this_month) || 0));
-  var base = (c && c.base_in_pool != null) ? (Number(c.base_in_pool) || 0)
-           : ((c && c.salary_paid) ? (Number(c.base_salary) || 0) : 0);
-  return Math.max(0, Math.min(base, earned));   /* 今月のかせぎ（合計）より 大きくしない */
+  /* 今月の基本給（その子に きめてある 月の基本給） */
+  return Math.max(0, Number((c && c.base_salary) || 0));
 }
 function choreThisMonth(c){
+  if(c && c.chore_in_pool != null) return Math.max(0, Number(c.chore_in_pool) || 0);
   var earned = Math.max(0, Number((c && c.earned_this_month) || 0));
-  var base = baseThisMonth(c);
-  var chore = (c && c.chore_in_pool != null) ? Math.max(0, Number(c.chore_in_pool) || 0)
-            : Math.max(0, earned - base);
-  return Math.max(0, Math.min(chore, earned - base));   /* 基本給＋お手伝い＝合計 に そろえる */
+  var paidBase = (c && c.salary_paid) ? Math.max(0, Number(c.base_salary) || 0) : 0;
+  return Math.max(0, earned - paidBase);
+}
+/* 今月のかせぎ（合計）＝ 基本給 ＋ お手伝い */
+function earnedThisMonth(c){
+  return baseThisMonth(c) + choreThisMonth(c);
 }
 
 /* 金額（パパバンクの日割り平均残高）に対する利息（1円未満切り捨て） */
@@ -4948,7 +4949,7 @@ function kidPageHTML(c){
       '<div class="hero-id"><div class="hero-name">'+esc(c.name)+'</div><div class="hero-sub">今月のかせぎ（基本給 '+yen(baseThisMonth(c))+' ＋ お手伝い '+yen(choreThisMonth(c))+'）</div></div>' +
       (live ? '<span class="hero-chip"><i></i>ボタン入力中</span>' : '') +
     '</div>' +
-    '<div class="hero-amount">'+yen(c.earned_this_month)+'</div>' +
+    '<div class="hero-amount">'+yen(earnedThisMonth(c))+'</div>' +
     '<div class="hero-meta">' +
       '<span>パパバンク '+yen(c.savings)+'</span>' +
       '<span>きょう お手伝い '+c.chores_today+'回</span>' +
@@ -5962,13 +5963,13 @@ function papaChildHTML(c){
       '<div><div class="ph-name">' + esc(c.name) + '</div>' +
         '<div class="ph-sub">きょう ' + c.chores_today + '回</div></div></div>' +
     '<div class="ph-money">' +
-      '<div><div class="ph-label">今月のかせぎ</div><div class="ph-val">' + yen(c.earned_this_month) + '</div></div>' +
+      '<div><div class="ph-label">今月のかせぎ</div><div class="ph-val">' + yen(earnedThisMonth(c)) + '</div></div>' +
       '<div><div class="ph-label">パパバンク</div><div class="ph-val">' + yen(c.savings) + '</div></div>' +
       '<div><div class="ph-label">つぎの利息（月利' + rateOf(c) + '%）</div><div class="ph-val">+' + yen(c.next_interest) + '</div></div>' +
     '</div>' +
   '</section>' +
   '<div class="stat-grid" style="margin-top:12px">' +
-    '<div class="stat"><div class="stat-label">今月の基本給</div><div class="stat-val">' + yen(c.base_salary) + '</div></div>' +
+    '<div class="stat"><div class="stat-label">今月の基本給</div><div class="stat-val">' + yen(baseThisMonth(c)) + '</div></div>' +
     '<div class="stat"><div class="stat-label">今月のお手伝い</div><div class="stat-val">' + yen(choreThisMonth(c)) + '</div></div>' +
     '<div class="stat"><div class="stat-label">今月のへいきん残高（日わり）</div><div class="stat-val" style="font-size:16px">' + yen(c.avg_balance) +
       '<span style="font-size:9px;font-weight:700;color:var(--muted)"> ' + (c.avg_days||0) + '日</span></div></div>' +
