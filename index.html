@@ -1105,6 +1105,19 @@ function rateOf(c){
   if(isNaN(r) || r < 0 || r > 100) r = RATE;
   return Math.round(r);
 }
+
+/* 今月のかせぎの 内訳（基本給ぶん・お手伝いぶん）
+   サーバーの base_in_pool / chore_in_pool を つかう（なければ 計算で おぎなう）。
+   おなじ金額を 画面の 2か所に 出さないため、内訳は ここで 1回だけ そろえる。 */
+function baseThisMonth(c){
+  if(c && c.base_in_pool != null) return Number(c.base_in_pool) || 0;
+  return (c && c.salary_paid) ? (Number(c.base_salary) || 0) : 0;
+}
+function choreThisMonth(c){
+  if(c && c.chore_in_pool != null) return Math.max(0, Number(c.chore_in_pool) || 0);
+  return Math.max(0, Number((c && c.earned_this_month) || 0) - baseThisMonth(c));
+}
+
 /* 金額（パパバンクの日割り平均残高）に対する利息（1円未満切り捨て） */
 function interestOn(amount, c){
   var base = Number(amount == null ? 0 : amount);
@@ -4895,21 +4908,22 @@ function kidPageHTML(c){
   } else if(bonus.next){
     var nKind = bonus.next.kind;
     var nCalc = (nKind && c.points) ? c.points[nKind] : null;
+    /* よそう額・いまの点数は 上の「いまの おてつだい点数」カードに 出ているので、
+       ここは 「いつ もらえるか」だけ。点数カードが 出ないときだけ 金額も 出す。 */
+    var pointsShown = !!(c.points && c.points.current);
     var nAmt = nCalc ? nCalc.amount : (Number(c.base_salary) || 0);
     bonusLine = '<div class="bonus-line">' + (nKind === 'annual' ? '🎍' : '🎁') +
-      ' つぎの ' + (nKind === 'annual' ? 'お年玉' : 'ボーナス') + ' <b>' +
+      ' つぎの ' + (nKind === 'annual' ? 'お年玉' : 'ボーナス') + ' は <b>' +
       esc(bonus.next.pay_label || bonus.next.month_label) + '</b>' +
       (nKind && nKind !== 'annual' ? '（' + esc(bonus.next.kind_label || '') + '）' : '') +
-      (nAmt > 0 ? ' よそう +' + yen(nAmt) : '') +
-      (nCalc ? '<br><span class="muted">いま ' + fmtPoints(pointsTenths(nCalc.points)) + '点</span>' : '') +
+      (!pointsShown && nAmt > 0 ? ' よそう +' + yen(nAmt) : '') +
       '</div>';
   } else if(Number(c.base_salary) > 0){
     bonusLine = '<div class="bonus-line">🎁 ボーナス ' + yen(c.base_salary) + '（'+esc(bonus.label || 'なし')+'）</div>';
   }
   var payLine = '<div class="payline">' +
-      '💸 つぎの 支払日 <b>'+esc(sched.next_pay_label||'')+'</b>' +
-      '<br>こんげつのかせぎ（きゅうりょう '+yen(c.base_in_pool||0)+' ＋ おてつだい '+yen(c.chore_in_pool||0)+'）' +
-      ' ＋ 利息 '+yen(c.next_interest) + ' → パパバンクに入るよ' +
+      '💸 つぎの 支払日 <b>'+esc(sched.next_pay_label||'')+'</b> に 「今月のかせぎ」と「利息」が ' +
+      'パパバンクに入るよ' +
       '<br><span class="muted">締め日 '+esc(sched.close_label||'')+'（次回 '+esc(sched.next_close_label||'')+'）</span>' +
     '</div>';
 
@@ -4926,14 +4940,13 @@ function kidPageHTML(c){
   '<section class="hero" style="--c:'+esc(c.color)+';--c2:'+mixWhite(c.color,.4)+'">' +
     '<div class="hero-top">' +
       '<div class="avatar">'+esc(c.emoji)+'</div>' +
-      '<div class="hero-id"><div class="hero-name">'+esc(c.name)+'</div><div class="hero-sub">今月のかせぎ（きゅうりょう＋おてつだい）</div></div>' +
+      '<div class="hero-id"><div class="hero-name">'+esc(c.name)+'</div><div class="hero-sub">今月のかせぎ（基本給 '+yen(baseThisMonth(c))+' ＋ お手伝い '+yen(choreThisMonth(c))+'）</div></div>' +
       (live ? '<span class="hero-chip"><i></i>ボタン入力中</span>' : '') +
     '</div>' +
     '<div class="hero-amount">'+yen(c.earned_this_month)+'</div>' +
     '<div class="hero-meta">' +
       '<span>パパバンク '+yen(c.savings)+'</span>' +
       '<span>きょう お手伝い '+c.chores_today+'回</span>' +
-      '<span>あわせて '+yen(c.savings + (c.earned_this_month||0))+'</span>' +
       (c.pending_count > 0 ? '<span>⏳ しょうにんまち '+c.pending_count+'件</span>' : '') +
     '</div>' +
   '</section>' +
@@ -4950,11 +4963,6 @@ function kidPageHTML(c){
       '<div><div class="label">あずけているお金</div><div class="bank-amount">'+yen(c.savings)+'</div></div>' +
       '<div class="bank-next"><div class="label">つぎの 利息</div>' +
         '<div class="next-amount">+'+yen(c.next_interest)+'</div></div>' +
-    '</div>' +
-    '<div class="chore-pool">' +
-      '<div class="cp-head"><span class="label">今月のかせぎ</span><span class="cp-amount">'+yen(c.earned_this_month)+'</span></div>' +
-      '<div class="cp-break">きゅうりょう '+yen(c.base_in_pool||0)+' ＋ おてつだい '+yen(c.chore_in_pool||0)+'</div>' +
-      '<div class="cp-note">つぎの 支払日（'+esc(sched.next_pay_label||'')+'）に まとめて パパバンクへ はいるよ（それまでは あずけられません）。</div>' +
     '</div>' +
     '<div class="bank-avg">' +
       '<span class="ba-label">今月の へいきん残高（日わり）</span>' +
@@ -5947,7 +5955,7 @@ function papaChildHTML(c){
   '<section class="pchild-hero" style="--c:' + esc(c.color) + ';--c2:' + mixWhite(c.color, .42) + '">' +
     '<div class="ph-top"><div class="ph-av">' + esc(c.emoji) + '</div>' +
       '<div><div class="ph-name">' + esc(c.name) + '</div>' +
-        '<div class="ph-sub">あわせて ' + yen(c.savings + (c.earned_this_month||0)) + ' ・ きょう ' + c.chores_today + '回</div></div></div>' +
+        '<div class="ph-sub">きょう ' + c.chores_today + '回</div></div></div>' +
     '<div class="ph-money">' +
       '<div><div class="ph-label">今月のかせぎ</div><div class="ph-val">' + yen(c.earned_this_month) + '</div></div>' +
       '<div><div class="ph-label">パパバンク</div><div class="ph-val">' + yen(c.savings) + '</div></div>' +
@@ -5955,9 +5963,8 @@ function papaChildHTML(c){
     '</div>' +
   '</section>' +
   '<div class="stat-grid" style="margin-top:12px">' +
-    '<div class="stat"><div class="stat-label">今月のきゅうりょう</div><div class="stat-val">' + yen(c.base_salary) +
-      '<span style="font-size:9px;font-weight:700;color:var(--muted)"> ' + (c.salary_paid ? 'かせぎ入り' : 'まだ') + '</span></div></div>' +
-    '<div class="stat"><div class="stat-label">今月のかせぎ（きゅうりょう＋おてつだい）</div><div class="stat-val">' + yen(c.earned_this_month) + '</div></div>' +
+    '<div class="stat"><div class="stat-label">今月の基本給</div><div class="stat-val">' + yen(c.base_salary) + '</div></div>' +
+    '<div class="stat"><div class="stat-label">今月のお手伝い</div><div class="stat-val">' + yen(choreThisMonth(c)) + '</div></div>' +
     '<div class="stat"><div class="stat-label">今月のへいきん残高（日わり）</div><div class="stat-val" style="font-size:16px">' + yen(c.avg_balance) +
       '<span style="font-size:9px;font-weight:700;color:var(--muted)"> ' + (c.avg_days||0) + '日</span></div></div>' +
   '</div>' +
