@@ -1110,12 +1110,17 @@ function rateOf(c){
    サーバーの base_in_pool / chore_in_pool を つかう（なければ 計算で おぎなう）。
    おなじ金額を 画面の 2か所に 出さないため、内訳は ここで 1回だけ そろえる。 */
 function baseThisMonth(c){
-  if(c && c.base_in_pool != null) return Number(c.base_in_pool) || 0;
-  return (c && c.salary_paid) ? (Number(c.base_salary) || 0) : 0;
+  var earned = Math.max(0, Number((c && c.earned_this_month) || 0));
+  var base = (c && c.base_in_pool != null) ? (Number(c.base_in_pool) || 0)
+           : ((c && c.salary_paid) ? (Number(c.base_salary) || 0) : 0);
+  return Math.max(0, Math.min(base, earned));   /* 今月のかせぎ（合計）より 大きくしない */
 }
 function choreThisMonth(c){
-  if(c && c.chore_in_pool != null) return Math.max(0, Number(c.chore_in_pool) || 0);
-  return Math.max(0, Number((c && c.earned_this_month) || 0) - baseThisMonth(c));
+  var earned = Math.max(0, Number((c && c.earned_this_month) || 0));
+  var base = baseThisMonth(c);
+  var chore = (c && c.chore_in_pool != null) ? Math.max(0, Number(c.chore_in_pool) || 0)
+            : Math.max(0, earned - base);
+  return Math.max(0, Math.min(chore, earned - base));   /* 基本給＋お手伝い＝合計 に そろえる */
 }
 
 /* 金額（パパバンクの日割り平均残高）に対する利息（1円未満切り捨て） */
